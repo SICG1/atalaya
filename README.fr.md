@@ -57,8 +57,8 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 1. Un outil donne son nom ou y cache une attaque.
 2. En dix minutes arrivent deux types de signal différents, dans des requêtes séparées, dont une attaque.
 3. Quelqu'un cherche des secrets, les panneaux de plusieurs produits et beaucoup de pages inexistantes.
-4. Quelqu'un demande en une minute 20 pages différentes qui n'existent pas, sans venir d'aucun lien.
-5. Quelqu'un échoue 30 fois en une minute à la page de connexion.
+4. Un outil qui n'est pas un navigateur demande en une minute 20 pages différentes qui n'existent pas, sans venir d'aucun lien.
+5. Un outil qui n'est pas un navigateur échoue 30 fois en une minute à la page de connexion.
 
 ## Comparaison
 

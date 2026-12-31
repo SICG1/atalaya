@@ -20,6 +20,8 @@ LOGIN = re.compile(r"/(?:[\w-]*(?:log-?[io]n|sign-?in)[\w.-]*|xmlrpc\.php)/?$", 
 # After a site moves, search engines ask for hundreds of old pages. shortcut: a forged name also passes this one rule;
 # check the name with the DNS when somebody is seen using it.
 CRAWLER = re.compile(r"bot\b|crawl|spider|slurp", re.IGNORECASE)
+# A page on another site can make a visitor's browser ask for anything, but it cannot change the name of the browser.
+BROWSER = re.compile(r"^Mozilla/5\.0 \([^)]*\).*(?:AppleWebKit/|Gecko/)")
 MAX_ITEMS = 500     # per source, so one client cannot fill the memory
 MAX_SOURCES = 50000 # and neither can many
 
@@ -80,12 +82,13 @@ class Detector:
             technology = TECHNOLOGY.search(page)
             if technology:
                 self._count(s, "technologies", technology.lastindex, e.time)
-            # Not 401: an open tab whose session has expired repeats it, and nobody is attacking.
-            if e.status != 401 and e.referer in ("", "-") and not STATIC.search(page) and not CRAWLER.search(e.agent):
-                self._count(s, "guessed_pages", DIGITS.sub("0", page).lower(), e.time)
-            if e.method == "POST" and e.status in (401, 403) and LOGIN.search(page):
-                self._attempts += 1
-                self._count(s, "failed_logins", self._attempts, e.time)
+            if not BROWSER.search(e.agent):
+                # Not 401: an application whose session has expired repeats it, and nobody is attacking.
+                if e.status != 401 and e.referer in ("", "-") and not STATIC.search(page) and not CRAWLER.search(e.agent):
+                    self._count(s, "guessed_pages", DIGITS.sub("0", page).lower(), e.time)
+                if e.method == "POST" and e.status in (401, 403) and LOGIN.search(page):
+                    self._attempts += 1
+                    self._count(s, "failed_logins", self._attempts, e.time)
         self._count(s, "agents", e.agent, e.time)
         for r in self.counting:
             seen = s.counters.get(r.counter, {})

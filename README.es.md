@@ -76,8 +76,10 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 1. Una herramienta dice su nombre o esconde un ataque en él. Basta una petición.
 2. En diez minutos llegan dos tipos distintos de señal, en peticiones separadas, y una es un ataque. Por ejemplo: buscar `/.env` e intentar una inyección SQL.
 3. Alguien busca secretos, paneles de administración de varios productos y muchas páginas que no existen. Eso es un diccionario de páginas ocultas.
-4. Alguien pide 20 páginas distintas que no existen en un minuto, sin venir de ningún enlace. No cuentan las imágenes, las páginas numeradas ni los buscadores.
-5. Alguien falla 30 veces en un minuto en una página de acceso. Sirve si su sitio responde 401 o 403.
+4. Alguien pide 20 páginas distintas que no existen en un minuto, sin venir de ningún enlace. No cuentan las imágenes, las páginas numeradas, los buscadores ni los navegadores.
+5. Alguien falla 30 veces en un minuto en una página de acceso. Sirve si su sitio responde 401 o 403. Aquí tampoco cuentan los navegadores.
+
+Las reglas 4 y 5 dejan fuera a quien dice ser un navegador, porque una página ajena puede hacer que el navegador de un visitante envíe esas peticiones. A un atacante que finge ser un navegador solo lo bloquean las tres primeras.
 
 Un solo enlace falso nunca bloquea. Pedir despacio páginas que no existen tampoco: los buscadores también lo hacen.
 
@@ -142,9 +144,9 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 
 | Prueba | Resultado |
 |---|---|
-| Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Cinco en la primera petición, Nuclei en la 5, dirsearch en la 17 y Nikto en la 26 |
+| Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Cinco en la primera petición, Nuclei en la 5, dirsearch en la 17 y Nikto en la 37 |
 | 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 1 aviso |
-| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 133 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
+| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 129 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nginx 1.24 detrás de un proxy, con `--nginx` | Cuatro atacantes recibieron 403, el visitante siguió viendo la página y el desbloqueo funcionó |
 | nftables, IPv4 e IPv6, en una red aislada | El atacante quedó fuera, sus vecinos no, y el desbloqueo funcionó |
 

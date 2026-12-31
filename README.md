@@ -76,8 +76,10 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 1. A tool says its own name, or hides an attack in it. One request is enough.
 2. Within ten minutes, two different kinds of signal arrive in separate requests and one is an attack. For example: looking for `/.env` and trying an SQL injection.
 3. Someone looks for secrets, for administration panels of several products and for many missing pages. That is a dictionary of hidden pages.
-4. Someone asks for 20 different missing pages in one minute, without coming from any link. Images, numbered pages and search engines do not count.
-5. Someone fails 30 times in one minute on a login page. This works if your site answers 401 or 403.
+4. Someone asks for 20 different missing pages in one minute, without coming from any link. Images, numbered pages, search engines and browsers do not count.
+5. Someone fails 30 times in one minute on a login page. This works if your site answers 401 or 403. Browsers do not count here either.
+
+Rules 4 and 5 leave out whoever says it is a browser, because a page on another site can make a visitor's browser send those requests. An attacker who pretends to be a browser is only blocked by the first three.
 
 A single forged link never blocks. Slow visits to missing pages do not block either: search engines make them too.
 
@@ -142,9 +144,9 @@ These products do things that Atalaya does not: they stop a request before it ar
 
 | Test | Result |
 |---|---|
-| Eight real tools against a test site, one short run each | All blocked. Five on the first request, Nuclei on the 5th, dirsearch on the 17th, Nikto on the 26th |
+| Eight real tools against a test site, one short run each | All blocked. Five on the first request, Nuclei on the 5th, dirsearch on the 17th, Nikto on the 37th |
 | 10,000 real requests to a public site (2015) | 0 blocked, 1 notice |
-| 237,184 real requests to another public site (2017 to 2022) | 133 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
+| 237,184 real requests to another public site (2017 to 2022) | 129 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
 | nginx 1.24 behind a proxy, with `--nginx` | Four attackers got 403, the visitor kept getting the page, and unblocking worked |
 | nftables, IPv4 and IPv6, in an isolated network | The attacker was cut off, its neighbours were not, and unblocking worked |
 

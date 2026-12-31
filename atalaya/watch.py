@@ -62,6 +62,8 @@ class Guard:
         record = {"time": int(decision.time), "source": decision.source, "action": decision.action,
                   "reasons": decision.reasons}
         if decision.action == "block":
+            if self.block and self._already(decision.source):
+                return None            # nginx keeps logging who is blocked; it must not spend the hourly limit
             record |= self._apply(decision) if self.block else {"applied": False, "why": t("observing")}
             if self.block and not record["applied"]:
                 self.detector.retry_soon(decision.source)
@@ -70,6 +72,12 @@ class Guard:
                             + ("" if self.block else f" ({t('observing')})"))
         print(json.dumps(record, ensure_ascii=True), file=self.out, flush=True)
         return record
+
+    def _already(self, source):
+        try:
+            return hasattr(self.fw, "expire") and source in dict(self.fw.blocked())
+        except OSError:
+            return False
 
     def _apply(self, d):
         now = self.clock()

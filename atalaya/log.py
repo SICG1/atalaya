@@ -13,6 +13,7 @@ LINE = re.compile(_START + r'"((?:[^"\\]|\\.)*)" (\d{3}) \S+(?: "((?:[^"\\]|\\.)
 # A request with unescaped quotes must not become invisible: read it anyway, as widely as possible.
 LOOSE = re.compile(_START + r'"(.*)" (\d{3}) \S+(?: "(.*?)" "(.*)")?\s*$')
 ESCAPE = re.compile(r'\\(?:x([0-9A-Fa-f]{2})|(["\\]))')
+MAX_JSON = 8388608  # Caddy and Traefik accept a megabyte of headers, and JSON cut in half cannot be read
 MAX_LINE = 262144   # escaping multiplies by four what nginx and Apache accept
 MAX_FIELD = 8192    # what they accept by default for one line of the request
 
@@ -69,10 +70,21 @@ def _first(data, *names):
     return ""
 
 
+# nginx without escape=json writes \x22 for a quote, which is not JSON: one quote in its name would hide an attacker.
+HEX = re.compile(r"\\(?:x([0-9A-Fa-f]{2})|.)")
+
+
+def _load(line):
+    try:
+        return json.loads(line)
+    except ValueError:
+        return json.loads(HEX.sub(lambda m: "\\u00" + m[1] if m[1] else m[0], line))
+
+
 def _parse_json(line):
     """The first name of each line is Caddy's, then Traefik's, then the usual ones in nginx."""
     try:
-        d = json.loads(line)
+        d = _load(line)
         source = source_of(str(_first(d, "request/client_ip", "request/remote_ip", "ClientHost", "remote_addr")))
         when = _first(d, "ts", "StartUTC", "time_iso8601", "time_local", "msec", "time")
         try:
@@ -95,9 +107,9 @@ def _parse_json(line):
 
 
 def parse(line):
-    line = line[:MAX_LINE]
     if line.startswith("{"):
-        return _parse_json(line)
+        return _parse_json(line[:MAX_JSON])
+    line = line[:MAX_LINE]
     m = LINE.match(line) or LOOSE.match(line)
     if not m:
         return None

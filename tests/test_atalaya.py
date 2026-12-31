@@ -117,6 +117,12 @@ class Log(unittest.TestCase):
         for name, line in dict(caddy=caddy, traefik=traefik, nginx=nginx).items():
             self.assertEqual(log.parse(json.dumps(line)), want, name)
 
+    def test_a_quote_or_a_long_header_does_not_hide_a_json_request(self):
+        line = (r'{"remote_addr":"203.0.113.9","time_iso8601":"2026-12-31T13:00:00+00:00","request":"GET /a\x5Cb HTTP/1.1",'
+                r'"status":"404","http_user_agent":"sqlmap\x22%s"}')
+        self.assertEqual(log.parse(line % "").agent, 'sqlmap"')
+        self.assertTrue(log.parse(line % ("A" * 1_000_000)).agent.startswith("sqlmap"))
+
     def test_strange_json_is_not_an_event(self):
         for line in ("{", "{}", '{"request": 5, "status": 200}', '{"a":' * 5000, '{"ts": 1e999, "status": 1}',
                      '{"ClientHost": "x", "StartUTC": 1, "RequestPath": "/", "DownstreamStatus": 200}'):
@@ -136,18 +142,20 @@ class Detection(unittest.TestCase):
 
     def test_guessing_pages_blocks(self):
         words = "admin panel old new shop test dev api beta data user login portal intranet mail store demo lab docs app".split()
-        guesses = [ev(f"/{w}/", 404, t=i) for i, w in enumerate(words)]
+        guesses = [ev(f"/{w}/", 404, "okhttp/3.3.1", t=i) for i, w in enumerate(words)]
         self.assertEqual([d.action for d in feed(guesses)], ["block"])
         slow = [e._replace(time=i * 10) for i, e in enumerate(guesses)]
         engine = [e._replace(agent="Mozilla/5.0 (compatible; Googlebot/2.1)") for e in guesses]
         broken_menu = [e._replace(referer="https://example.org/") for e in guesses]
         expired_session = [e._replace(status=401) for e in guesses]
-        for name, events in dict(slow=slow, engine=engine, menu=broken_menu, session=expired_session).items():
+        forged = [e._replace(agent=CHROME) for e in guesses]     # images in a page of another site
+        for name, events in dict(slow=slow, forged=forged, engine=engine, menu=broken_menu, session=expired_session).items():
             self.assertNotIn("block", [d.action for d in feed(events)], name)
 
     def test_many_passwords_block(self):
-        tries = [ev("/account/login", 401, t=i, method="POST") for i in range(40)]
+        tries = [ev("/account/login", 401, "python-requests/2.32", t=i, method="POST") for i in range(40)]
         self.assertIn("block", [d.action for d in feed(tries)])
+        self.assertNotIn("block", [d.action for d in feed([e._replace(agent=CHROME) for e in tries])])
         self.assertEqual(feed(tries[:10]), [])                                       # somebody who forgot it
         self.assertEqual(feed([e._replace(path="/api/feed") for e in tries]), [])    # a tab whose session expired
 
@@ -312,6 +320,15 @@ class BlockingInNginx(unittest.TestCase):
         self.assertEqual(len(self.ran), reloads, "without a change it does not touch the server")
         self.wall.unblock("2001:db8::/64")
         self.assertNotIn("deny", self.path.read_text())
+
+    def test_one_attacker_does_not_spend_the_hourly_limit(self):
+        guard = watch.Guard(Detector(RULES), True, io.StringIO(), lambda: self.now, self.wall)
+        for second in range(3500):          # nginx logs each 403 while the block lasts
+            self.now = 1000 + second
+            decision = guard.detector.feed(ev(agent="sqlmap/1.10", status=403, t=self.now))
+            if decision:
+                guard.handle(decision)
+        self.assertEqual((len(guard.applied), self.wall.blocked()[0][1]), (1, 3600 - 3499))
 
     def test_a_refused_file_is_taken_back(self):
         self.wall.block("203.0.113.9", 60)

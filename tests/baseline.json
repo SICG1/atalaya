@@ -4,7 +4,7 @@
     "feroxbuster": 1,
     "ffuf": 1,
     "gobuster": 1,
-    "nikto": 26,
+    "nikto": 37,
     "nuclei": 5,
     "sqlmap": 1,
     "whatweb": 1

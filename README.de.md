@@ -57,8 +57,8 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 1. Ein Werkzeug nennt seinen Namen oder versteckt darin einen Angriff.
 2. Innerhalb von zehn Minuten kommen zwei verschiedene Arten von Signalen in getrennten Anfragen, und eine ist ein Angriff.
 3. Jemand sucht Geheimnisse, Verwaltungsseiten mehrerer Produkte und viele Seiten, die es nicht gibt.
-4. Jemand fragt in einer Minute 20 verschiedene Seiten ab, die es nicht gibt, ohne über einen Link zu kommen.
-5. Jemand scheitert in einer Minute 30-mal an der Anmeldeseite.
+4. Ein Werkzeug, das kein Browser ist, fragt in einer Minute 20 verschiedene Seiten ab, die es nicht gibt, ohne über einen Link zu kommen.
+5. Ein Werkzeug, das kein Browser ist, scheitert in einer Minute 30-mal an der Anmeldeseite.
 
 ## Vergleich
 

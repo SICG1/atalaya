@@ -57,8 +57,8 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 1. Uno strumento dice il proprio nome o vi nasconde un attacco.
 2. In dieci minuti arrivano due tipi diversi di segnale, in richieste separate, e uno è un attacco.
 3. Qualcuno cerca segreti, pannelli di più prodotti e molte pagine che non esistono.
-4. Qualcuno chiede in un minuto 20 pagine diverse che non esistono, senza arrivare da alcun link.
-5. Qualcuno sbaglia 30 volte in un minuto nella pagina di accesso.
+4. Uno strumento che non è un browser chiede in un minuto 20 pagine diverse che non esistono, senza arrivare da alcun link.
+5. Uno strumento che non è un browser sbaglia 30 volte in un minuto nella pagina di accesso.
 
 ## Confronto
 

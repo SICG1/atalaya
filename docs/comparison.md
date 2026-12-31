@@ -38,7 +38,7 @@ WhatWeb made a single request, and CrowdSec asks for two.
 
 - **We chose the 19 ARTEX sessions with our own rules.** The other 88 showed no sign to Atalaya. Many are visits to documentation, but some may be attacks that it missed. We did not run the other programs on them.
 - **Some of our ARTEX names come from this same installation.** Without the rules AT-0001 to AT-0004, Atalaya blocks 12 of the 19, fewer than CrowdSec.
-- **CrowdSec was sooner in the long sessions where ARTEX hid its name.** In one of them Atalaya needed 1,244 requests. CrowdSec reacts to many missing pages in a few seconds. Atalaya waits for 20 in one minute and leaves search engines out.
+- **CrowdSec was sooner in the long sessions where ARTEX hid its name.** In one of them Atalaya needed 1,244 requests. CrowdSec reacts to many missing pages in a few seconds. Atalaya waits for 20 in one minute, and leaves out search engines and whoever says it is a browser.
 - **The ARTEX logs are not public**, because they contain addresses of the sites that were tested. You cannot repeat that part.
 - The ordinary traffic is small and old. Measure on your own site before you block.
 - Of the five addresses that CrowdSec blocked in the ordinary traffic, four were crawlers and one was looking for administration pages. The bot blocker refuses many crawlers on purpose, so its 66 are not all mistakes. Fail2ban blocked two old programs.

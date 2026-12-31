@@ -57,8 +57,8 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 1. Uma ferramenta diz o próprio nome ou esconde um ataque nele.
 2. Em dez minutos chegam dois tipos diferentes de sinal, em requisições separadas, e um deles é um ataque.
 3. Alguém procura segredos, painéis de vários produtos e muitas páginas que não existem.
-4. Alguém pede em um minuto 20 páginas diferentes que não existem, sem vir de nenhum link.
-5. Alguém erra a senha 30 vezes em um minuto.
+4. Uma ferramenta que não é um navegador pede em um minuto 20 páginas diferentes que não existem, sem vir de nenhum link.
+5. Uma ferramenta que não é um navegador erra a senha 30 vezes em um minuto.
 
 ## Comparação
 

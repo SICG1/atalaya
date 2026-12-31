@@ -7,7 +7,7 @@ from pathlib import Path
 RULES_DIR = Path(__file__).parent / "rules"
 FIELDS = {"agent", "path", "referer"}
 COUNTERS = {"failed_paths", "technologies", "agents", "known_address", "guessed_pages", "failed_logins"}
-BLOCKING_COUNTERS = {"guessed_pages", "failed_logins"}   # what no person and no search engine does
+BLOCKING_COUNTERS = {"guessed_pages", "failed_logins"}   # the detector leaves browsers and search engines out of these
 ACTIONS = {"block", "observe"}
 
 

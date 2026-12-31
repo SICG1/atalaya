@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- Blocks who guesses 20 missing pages in one minute, and who fails 30 times in one minute on a login page.
+- Blocks a tool that guesses 20 missing pages in one minute, or fails 30 times in one minute on a login page. Browsers are left out, because another site can make them do it.
 - Recognizes ten published flaws of Fortinet products.
 - `--nginx` blocks inside nginx, also behind a proxy.
 - `--known` reads lists of known attackers, `--notify` tells a chat about each block, and `--html` writes a report.

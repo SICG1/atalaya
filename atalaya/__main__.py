@@ -102,7 +102,7 @@ def main(argv=None):
         if a.command == "scan":
             decisions, total, unread = scan(a.logs, addresses.read(a.allow) if a.allow else (), known=_known(a.known))
             if a.html:
-                with open(a.html, "w", encoding="utf-8") as f:
+                with open(a.html, "w", encoding="utf-8", errors="backslashreplace") as f:
                     f.write(report.page(decisions, total, unread))
             if a.json:
                 for d in decisions:
