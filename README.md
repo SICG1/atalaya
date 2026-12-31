@@ -67,7 +67,7 @@ ARTEX can label authorized tests as `ARTEX-Assessment/1.0`. Atalaya only reports
 
 **Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX names come from records of a real installation, but we have not recorded a complete ARTEX attack yet.
 
-**What it cannot see.** The access log has no request bodies and almost no headers. A malicious page could make a visitor's browser send several bad requests and get that visitor blocked for an hour. An attacker with many addresses can use up the hourly limit. With Docker, traffic to published ports may not pass through the chain that Atalaya uses. A patient attacker who changes address and looks like a browser can pass. Atalaya is one more layer; it does not replace updates or a web application firewall.
+**What it cannot see.** The access log has no request bodies and almost no headers. A malicious page could make a visitor's browser send several bad requests and get that visitor blocked for an hour. An attacker with many addresses can use up the hourly limit. If you raised the 8 KB limit that nginx and Apache put on each request line or header, the middle of longer ones is not inspected. With Docker, traffic to published ports may not pass through the chain that Atalaya uses. A patient attacker who changes address and looks like a browser can pass. Atalaya is one more layer; it does not replace updates or a web application firewall.
 
 ## Help make it better
 
