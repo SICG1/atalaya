@@ -28,6 +28,19 @@ class Event(NamedTuple):
     agent: str
     referer: str = ""
     address: str = ""              # the full one, when the source is an IPv6 network
+    host: str = ""                 # the server where it happened, when it is another one
+
+
+# A line of the system log: when, server, program and text.
+SYSTEM = re.compile(r"(\d{4}-\d\d-\d\dT\S+|[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d) (\S+) ([^\s\[:]+)(?:\[\d+\])?: (.*)")
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+# The user name is chosen by the attacker and may contain " from 192.0.2.1 port 22": the true address is the last one.
+FAILED = re.compile(r"(?:message repeated \d+ times: \[ )?Failed (?!publickey|none)\S+ for (?:invalid user )?(?P<user>.*)"
+                    r" from (?P<ip>\S+) port (?P<port>\d+) ssh2\]?"
+                    r"|Invalid user (?P<user2>.*) from (?P<ip2>\S+) port (?P<port2>\d+)"
+                    r"|(?:Connection (?:closed|reset) by|Disconnected from) (?:authenticating|invalid) user (?P<user3>.*)"
+                    r" (?P<ip3>\S+) port (?P<port3>\d+) \[preauth\]")
+ENTERED = re.compile(r"Accepted (\S+) for (.*) from (\S+) port (\d+) ssh2(?:: .*)?")
 
 
 @lru_cache(8192)
@@ -116,13 +129,48 @@ def _parse_json(line):
                  address if "/" in source else "")
 
 
+@lru_cache(64)
+def _system_stamp(when):
+    if when[0].isdigit():
+        return datetime.fromisoformat(when).timestamp()
+    # The old format has no year and uses the clock of the server.
+    month, day, clock = when[:3], int(when[4:6]), [int(x) for x in when[7:].split(":")]
+    now = datetime.now()
+    then = datetime(now.year, MONTHS.index(month) + 1, day, *clock)
+    return (then if then.timestamp() < now.timestamp() + 86400 else then.replace(year=now.year - 1)).timestamp()
+
+
+def _parse_system(line):
+    """Logins become requests of an address; the rest is something that happened in a server."""
+    m = SYSTEM.fullmatch(line.rstrip("\n"))
+    if not m:
+        return None
+    when, host, program, text = m.groups()
+    try:
+        time = _system_stamp(when)
+        if program in ("sshd", "sshd-session"):
+            if f := FAILED.fullmatch(text):
+                user, address, port = (f["user"] or f["user2"] or f["user3"] or "", f["ip"] or f["ip2"] or f["ip3"],
+                                       f["port"] or f["port2"] or f["port3"])
+                source = source_of(address)
+                if f["port"]:              # a password. The other lines only say that the connection failed
+                    port += f"/{time}"
+                return Event(source, time, "LOGIN", user[:100], 401, "ssh", port, address if "/" in source else "")
+            if e := ENTERED.fullmatch(text):
+                source = source_of(e[3])
+                return Event(source, time, "LOGIN", e[2][:100], 200, "ssh, " + e[1], e[4], e[3] if "/" in source else "")
+    except ValueError:
+        return None
+    return Event("@" + host[:100], time, "SYSTEM", f"{program}: {text}"[:2000], 0, "")
+
+
 def parse(line):
     if line.startswith("{"):
         return _parse_json(line[:MAX_JSON])
     line = line[:MAX_LINE]
     m = LINE.match(line) or LOOSE.match(line)
     if not m:
-        return None
+        return _parse_system(line)
     address, when, request, status, referer, agent = m.groups()
     try:
         source = source_of(address)

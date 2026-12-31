@@ -2,6 +2,7 @@ id = "AT-0042"
 title = "Guesses pages of several technologies on one site"
 family = "automation"
 action = "observe"
+technique = "T1595.003"
 counter = "technologies"
 threshold = 2
 window = 300

@@ -1,0 +1,16 @@
+id = "AT-0074"
+title = "Every program will now load a library that was not there"
+family = "file-persistence"
+action = "alarm"
+technique = "T1574.006"
+field = "file"
+pattern = '''^(added|changed) /etc/ld\.so\.preload$'''
+detects = [
+  '''added /etc/ld.so.preload''',
+  '''changed /etc/ld.so.preload''',
+]
+ignores = [
+  '''changed /etc/ld.so.cache''',
+  '''changed /etc/ld.so.conf''',
+  '''deleted /etc/ld.so.preload''',
+]

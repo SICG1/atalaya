@@ -2,7 +2,7 @@
 
 [English](README.md) | **Español** | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-Atalaya lee el registro de su servidor web, reconoce herramientas ofensivas como ARTEX, HexStrike, sqlmap o Nuclei, y puede bloquearlas con nftables. Es un programa pequeño en Python, sin dependencias.
+Atalaya lee el registro de su servidor web, reconoce herramientas ofensivas como ARTEX, HexStrike, sqlmap o Nuclei, y puede bloquearlas con nftables. También vigila el propio servidor: quién entra, qué archivos cambian y qué programas tienen fallas conocidas. Es un programa pequeño en Python, sin dependencias.
 
 Muchas herramientas ya no dicen su nombre: Nuclei, Nikto y dirsearch se presentan como un navegador normal. Atalaya mira también lo que hacen, y cada decisión explica su motivo.
 
@@ -91,6 +91,23 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 - `--nginx` escribe los bloqueos en un archivo y recarga nginx. Funciona detrás de un proxy si nginx conoce la dirección real (`real_ip`). Si nginx rechaza el archivo, Atalaya lo deshace. nginx no revisa los bloqueos en un `location` que solo usa `return`.
 - Para dejarla funcionando, use el ejemplo de [docs/atalaya.service](docs/atalaya.service).
 
+## Vigile también el servidor
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log /var/log/auth.log --files /etc --files /var/www --programs
+python3 -m atalaya panel journal: ssh://web1/var/log/nginx/access.log ssh://web2/journal:
+python3 -m atalaya programs
+```
+
+- **Quién entra.** Indíquele `/var/log/auth.log`, o `journal:` donde no exista ese archivo. Bloquea a quien falla 8 claves en diez minutos o 20 en un día, también en el puerto 22. Siempre avisa cuando alguien entra después de muchos intentos fallidos. Antes, ponga su propia dirección en el archivo de permitidas.
+- **Cuentas.** Avisa de cuentas nuevas, de nuevos administradores y de claves de administrador fallidas.
+- **Archivos.** `--files` revisa una carpeta cada minuto y dice qué se agregó, cambió o borró. Da la alarma si aparece un programa donde los visitantes suben archivos. Para excluir archivos, use `--ignore '*.log'`.
+- **Programas.** `--programs` consulta una vez al día qué programas instalados tienen fallas conocidas, cuáles tienen una actualización lista y cuáles están usando los atacantes. Funciona en Debian y Ubuntu. Envía los nombres y versiones de sus programas a osv.dev.
+- **Otros servidores.** `ssh://servidor/ruta` lee un registro por SSH, con sus propias llaves. Allá no se instala nada. Solo vigila: para bloquear, ejecute Atalaya en ese servidor.
+- Cada señal lleva su número en MITRE ATT&CK.
+
+Límites: no se ve un archivo que aparece y desaparece dentro del mismo minuto, y quien ya es root puede engañar a cualquier programa de ese servidor. Ejecútelo como root para leer esos registros.
+
 ## Cuándo bloquea
 
 1. Una herramienta dice su nombre, esconde un ataque en él o finge ser un navegador que no existe. Basta una petición.
@@ -131,7 +148,7 @@ Atalaya fue el único que no bloqueó a nadie en el tráfico normal. De las cinc
 | Del ataque al aviso, caso mediano | **18 ms** | 1.628 ms; 647 ms después de ajustarlo |
 | Del ataque a la respuesta, caso mediano | **12 ms** | 1.084 ms; 101 ms después de ajustarlo |
 
-Wazuh hace mucho más que leer un registro web: vigila archivos, equipos y vulnerabilidades. Atalaya no lo reemplaza. Elegimos parte de nuestras reglas mirando algunos de estos registros, así que las dos primeras filas nos favorecen. [Cómo medimos](docs/comparison.md#next-to-wazuh).
+Wazuh abarca mucho más: Windows y macOS, decenas de tipos de registro, revisión de configuraciones e informes de cumplimiento. Atalaya no lo reemplaza. Elegimos parte de nuestras reglas mirando algunos de estos registros, así que las dos primeras filas nos favorecen. [Cómo medimos](docs/comparison.md#next-to-wazuh).
 
 **Otros doce proyectos, función por función.** ✅ sí, 🟡 en parte o con otro producto, — no lo encontramos en su documentación.
 
@@ -183,11 +200,13 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 | nginx 1.24 detrás de un proxy, con `--nginx` | Cuatro atacantes recibieron 403, el visitante siguió viendo la página y el desbloqueo funcionó |
 | 30 herramientas ofensivas contra un servidor local, una corrida de cada una con listas pequeñas | 22 bloqueadas, 4 con aviso (Arjun, Dalfox, dirsearch y un escáner de Metasploit) y 4 que no se distinguen de un visitante, porque solo hicieron de una a tres peticiones normales (EyeWitness, GoSpider, hakrawler y katana) |
 | Del ataque al bloqueo, con nginx | 26 milisegundos en el caso mediano y 34 en el peor de veinte |
+| Hydra con 60 claves contra un servidor SSH real, la correcta en el lugar 45 | Bloqueado tras 8, nadie entró y un vecino siguió conectándose. Solo observando, una lista más corta logró entrar y Atalaya lo dijo |
+| Archivos, en un servidor real: 1.605 en `/etc` | 0,2 segundos la primera vez y 0,01 las siguientes |
 | nftables, IPv4 e IPv6, en una red aislada | El atacante quedó fuera, sus vecinos no, y el desbloqueo funcionó |
 
 **Límites de estas cifras.** La mitad del segundo sitio se usó para ajustar las reglas. La otra mitad se mantuvo aparte y, después de mirarla, hicimos más estricto el criterio de bloqueo. La regla de las 20 páginas se eligió mirando ambas mitades. Ambos sitios son pequeños y técnicos, así que mida en el suyo antes de bloquear. No contamos los ataques que pasaron inadvertidos. Las sesiones de ARTEX salen de nuestra propia instalación y no son públicas, porque contienen direcciones de los sitios probados. Parte de los nombres de nuestras reglas también sale de esa instalación: sin esas reglas, Atalaya bloquea 12 de las 19.
 
-**Qué consulta afuera.** Cuando un programa dice ser Google, Bing, Apple, Yandex o Baidu, `watch` y `panel` preguntan a su DNS si esa dirección les pertenece. Nada más sale de su servidor, salvo que usted active `--notify`.
+**Qué consulta afuera.** Cuando un programa dice ser Google, Bing, Apple, Yandex o Baidu, `watch` y `panel` preguntan a su DNS si esa dirección les pertenece. Nada más sale de su servidor, salvo que usted active `--notify` o `--programs`.
 
 **Qué no puede ver.** El registro de acceso no trae el contenido de la petición y casi ninguna cabecera. Una página maliciosa podría hacer que el navegador de un visitante envíe varias peticiones dañinas, y ese visitante quedaría bloqueado una hora. Un atacante con muchas direcciones puede agotar el límite por hora. Si usted aumentó el límite de 8 KB que nginx y Apache ponen a cada línea o cabecera, el centro de las más largas no se revisa. Con Docker, el tráfico hacia los puertos publicados puede no pasar por la cadena que usa Atalaya. Un atacante paciente, que cambia de dirección y parece un navegador, puede pasar. Atalaya es una capa más; no reemplaza las actualizaciones ni un cortafuegos de aplicaciones web.
 

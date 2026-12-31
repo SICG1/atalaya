@@ -2,6 +2,7 @@ id = "AT-0032"
 title = "Tries to read files outside the site"
 family = "attack-traversal"
 action = "observe"
+technique = "T1190"
 field = "path"
 pattern = '''(?:\.\.[/\\]){2,}|/etc/(?:passwd|shadow|hosts)\b|\bwin\.ini\b|/proc/self/(?:environ|cmdline|fd)|\bphp://(?:filter|input)|\bfile:///'''
 detects = [

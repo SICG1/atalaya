@@ -53,7 +53,21 @@ We installed the manager of Wazuh 4.14.12 from its official image in an isolated
 - **Most of the 165 alerts are not mistakes in the rules.** 161 are level 5 notices about pages that failed, and Wazuh does not block for them.
 - **Time.** We wrote one attack at a time and measured until the notice was in the output, and until the response started: a script in Wazuh, the `deny` file in Atalaya. Ten attacks for Wazuh, twelve for Atalaya. Wazuh reads each log every two seconds by default. With `logcollector.loop_timeout=1` it was faster, although two of the ten notices took more than four seconds to be written.
 
-What Wazuh does and Atalaya does not: it watches files, processes, computers and vulnerabilities, reads many kinds of logs and gathers a whole network in one place. If you already have it, keep it and use Atalaya next to it for the website.
+**Feature by feature, with Atalaya 0.5.0.** We read the documentation of Wazuh; we did not measure these.
+
+| | Atalaya | Wazuh |
+|---|---|---|
+| Attacks on a website | yes | yes |
+| Offensive tools by name and by behaviour, ARTEX included | yes | in part: it sees the attacks, not which tool it was |
+| Logins, new accounts and administrators | Linux | Linux, Windows and macOS |
+| Changes in files | Linux, once a minute | yes, also at the moment and saying who did it |
+| Programs with known flaws | Debian and Ubuntu | many systems |
+| Several servers | over SSH, without installing anything, only watching | an agent on each one, which can also block |
+| MITRE ATT&CK | yes | yes |
+| Configuration checks, compliance reports, cloud services | no | yes |
+| What you install | one program without dependencies | manager, indexer, dashboard and agents |
+
+If you already have Wazuh, keep it and use Atalaya next to it for the website.
 
 ## The table of features
 

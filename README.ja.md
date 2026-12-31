@@ -61,6 +61,19 @@ python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notif
 python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
 ```
 
+## サーバーも見張る
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log /var/log/auth.log --files /etc --files /var/www --programs
+python3 -m atalaya panel journal: ssh://web1/var/log/nginx/access.log ssh://web2/journal:
+python3 -m atalaya programs
+```
+
+- **ログイン。** `/var/log/auth.log` を指定します。そのファイルがなければ `journal:` を使います。10 分間に 8 回、または 1 日に 20 回パスワードを間違えると、22 番ポートも含めて遮断します。何度も失敗した後に誰かが入った場合は必ず知らせます。先に自分のアドレスを許可ファイルに書いてください。
+- **アカウントとファイル。** 新しいアカウントと管理者を知らせます。`--files` はフォルダーを毎分確認します。
+- **プログラム。** `--programs` は既知の欠陥を 1 日 1 回調べます。Debian と Ubuntu で動作し、プログラム名とバージョンを osv.dev に送ります。
+- **ほかのサーバー。** `ssh://サーバー/パス` は SSH でログを読みます。相手側には何もインストールしません。見張るだけで、遮断はしません。
+
 ## 遮断する条件
 
 1. ツールが名乗るか、名前の中に攻撃を隠している。

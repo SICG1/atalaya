@@ -2,6 +2,7 @@ id = "AT-0021"
 title = "Looks for credentials of AI assistants"
 family = "secrets"
 action = "observe"
+technique = "T1552.001"
 field = "path"
 pattern = '''/\.(claude|cursor|codex|gemini|continue|aider)[/.][\w./-]*|/\.?mcp\.json([?&#]|$)'''
 detects = [

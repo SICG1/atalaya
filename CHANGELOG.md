@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Watches the server too: passwords tried over SSH, who enters after many failures, new accounts and administrators.
+- `--files` tells which files are added, changed or deleted, and raises the alarm for a program among the uploads.
+- `--programs` lists installed programs with known flaws, on Debian and Ubuntu.
+- Reads the log of other servers with `ssh://server/path`, and the system journal with `journal:`.
+- Each rule has its number in MITRE ATT&CK, and rules can be written for the system log and for files.
+
 ## 0.4.0
 
 - A web panel, `atalaya panel`, with a view for the analyst, the investigator, the team lead and the administrator.

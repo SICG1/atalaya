@@ -2,6 +2,7 @@ id = "AT-0006"
 title = "Attack hidden in the program name"
 family = "attack-command"
 action = "block"
+technique = "T1190"
 field = "agent"
 pattern = '''\(\)\s*\{\s*(?::\s*)?;\s*\}\s*;|\$\{(jndi|\$\{|env:|lower:)|<\?php\s|<script[\s>]'''
 detects = [

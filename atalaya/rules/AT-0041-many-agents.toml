@@ -2,6 +2,7 @@ id = "AT-0041"
 title = "Changes its name again and again"
 family = "automation"
 action = "observe"
+technique = "T1036"
 counter = "agents"
 threshold = 15
 window = 300

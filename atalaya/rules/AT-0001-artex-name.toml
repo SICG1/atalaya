@@ -2,6 +2,7 @@ id = "AT-0001"
 title = "ARTEX names itself"
 family = "tool-name"
 action = "block"
+technique = "T1595.002"
 field = "agent"
 pattern = '''(?<![a-z0-9])artex(?![a-z0-9])(?!-assessment/)'''
 detects = [

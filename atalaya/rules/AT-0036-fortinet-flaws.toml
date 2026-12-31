@@ -2,6 +2,7 @@ id = "AT-0036"
 title = "Tries published flaws of Fortinet products"
 family = "attack-fortinet"
 action = "observe"
+technique = "T1190"
 field = "path"
 pattern = '''/remote/fgt_lang\?lang=.{0,20}\.\./|/api/v2(\.0)?/cmdb/|/cgi-bin/fwbcgi\b|[?&]local_access_token=|/api/fabric/device/status\b|/api/v1/fabric_device_auth/|/configwizard/keyupload\.jsp|/fortisandbox/job-detail/|/ems/cgi-bin/ezrf_'''
 detects = [

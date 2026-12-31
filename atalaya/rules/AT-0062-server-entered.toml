@@ -1,0 +1,8 @@
+id = "AT-0062"
+title = "Entered the server after many failures"
+family = "attack-server-entry"
+action = "block"
+technique = "T1078"
+counter = "login_after_failures"
+threshold = 10
+window = 86400

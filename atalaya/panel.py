@@ -5,6 +5,8 @@ import hmac
 import io
 import json
 import secrets
+import socket
+import sqlite3
 import sys
 import threading
 import time
@@ -14,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import __version__, i18n, log, tools, watch
+from . import __version__, files, i18n, log, programs, tools, watch
 from .detector import Decision
 
 UI = Path(__file__).with_name("ui")
@@ -23,6 +25,8 @@ BEFORE = 20                   # requests of each address kept in case it becomes
 REMEMBERED = 5000             # addresses
 MAX_BODY = 65536
 MAX_LISTENERS = 50
+LOOK_EVERY = 60               # seconds between two looks at the watched files
+ASK_EVERY = 86400             # and between two questions about the installed programs
 HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
                                       "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}
@@ -31,24 +35,31 @@ HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"
 class Engine:
     """Reads the logs and turns decisions into alerts."""
 
-    def __init__(self, store, detector, guard, paths, keep_days=90):
+    def __init__(self, store, detector, guard, paths, keep_days=90, watched=(), ignore=(), programs=False):
         self.store, self.detector, self.guard, self.paths, self.keep = store, detector, guard, paths, keep_days * 86400
-        self.rules = [*detector.agent_patterns, *detector.patterns, *detector.counting]
+        self.rules = [*detector.agent_patterns, *detector.patterns, *detector.counting, *detector.login_rules, *detector.host_patterns]
         self.lock = threading.RLock()           # the detector is not made for two threads
         self.recent, self.live, self.minutes = {}, {}, {}
         self.logs = {p: {"path": p, "read": 0, "unread": 0, "last": None, "error": "", "ready": False} for p in paths}
         self.version, self.changed = 0, threading.Condition()
+        self.files = files.Watched(store, watched, ignore)
+        self.folders = {r: {"path": r, "files": 0, "last": None, "error": ""} for r in self.files.roots}
+        self.programs = {"on": programs, "last": None, "error": "", "list": []}
+        self.name = "@" + socket.gethostname()
 
     def announce(self):
         with self.changed:
             self.version += 1
             self.changed.notify_all()
 
-    def feed(self, event, act=True):
-        """Returns True when an alert was opened or changed."""
-        count = self.minutes.setdefault(int(event.time // 60), [0, 0])
-        count[0] += 1
-        count[1] += event.status >= 400
+    def feed(self, event, act=True, tell=False):
+        """Returns True when an alert was opened or changed. With tell, nobody is blocked but the team is told."""
+        if event.source.startswith("@"):
+            return self._inside(event, act or tell)
+        if event.method != "LOGIN":
+            count = self.minutes.setdefault(int(event.time // 60), [0, 0])
+            count[0] += 1
+            count[1] += event.status >= 400
         alert_id, seen = self.live.get(event.source, (None, 0))
         if alert_id and event.time - seen > 3600:
             alert_id = None
@@ -70,6 +81,8 @@ class Engine:
         self.live[event.source] = (alert_id, event.time)
         if len(self.live) > REMEMBERED:
             del self.live[next(iter(self.live))]
+        if tell and decision.action == "block":
+            self.guard.tell(decision, f" ({event.host})" if event.host else "")
         if act and decision.action == "block":
             record = self.guard.handle(decision)
             if record and record["applied"]:
@@ -78,6 +91,22 @@ class Engine:
             elif record and self.guard.block:
                 self.store.note(alert_id, "Atalaya", "refused", record["why"])
         return True
+
+    def _inside(self, event, tell):
+        if event.host:
+            event = event._replace(source="@" + event.host)
+        decision = self.detector.feed(event)
+        if decision is None:
+            return False
+        self.store.request(self.store.report(decision, None, []), event)
+        if tell and decision.action == "alarm":
+            self.guard.tell(decision)
+        return True
+
+    def happened(self, method, text, tell=True):
+        """Something seen in this computer that no log says."""
+        with self.lock:
+            return self.feed(log.Event(self.name, time.time(), method, text, 0, ""), act=False, tell=tell)
 
     def flush(self):
         self.store.minutes(self.minutes)
@@ -104,11 +133,26 @@ class Engine:
         state["last"], state["ready"] = last or None, True
         self.announce()
 
-    def follow(self, path):
-        state, pending, told = self.logs[path], 0, time.monotonic()
+    def follow(self, path, distant=None):
+        """A log of this computer is acted upon. One from another server is only watched: nobody can be blocked from here."""
+        state, pending, told, started, until, began = self.logs[path], 0, time.monotonic(), time.time(), 0.0, None
+        host = distant[0] if distant else ""
+
+        def begin():
+            nonlocal until, began
+            until = max(self.store.read_until(path), state["last"] or 0)
+            state["ready"], began = False, time.monotonic()
+
+        def trouble(text):
+            state["error"] = text
+            self.announce()
 
         def settle():
             nonlocal pending, told
+            # A quiet log may have nothing to say, but give the connection some time first.
+            if distant and not state["ready"] and (began is None or time.monotonic() - began > 15) and not state["error"]:
+                state["ready"] = True
+                self.announce()
             if pending:
                 with self.lock:
                     self.flush()
@@ -121,26 +165,36 @@ class Engine:
             except (RuntimeError, OSError) as e:
                 state["error"] = str(e)
 
-        for line in watch.follow(path, idle=settle):
+        lines = watch.stream(lambda: watch.command(path)[1], idle=settle, begin=begin, trouble=trouble) if distant \
+            else watch.follow(path, idle=settle)
+        for line in lines:
             event = log.parse(line)
             if event is None:
                 state["unread"] += 1
                 continue
+            if distant:
+                state["error"], began = "", None
+                if event.time <= until:        # it starts with what we already read
+                    continue
+                event = event._replace(host=host)
             state["read"] += 1
             state["last"] = event.time
             pending += 1
+            fresh = not distant or event.time > started
             with self.lock:
-                self.feed(event)
+                self.feed(event, act=fresh and not host, tell=bool(host) and event.time > time.time() - watch.RECENT)
             if time.monotonic() - told > 1:
                 settle()
 
     def run(self):
         def work(path):
             try:
+                if distant := watch.command(path):
+                    return self.follow(path, distant)
                 self.load(path)
                 if not path.endswith(".gz"):
                     self.follow(path)
-            except (OSError, EOFError) as e:
+            except (OSError, EOFError, ValueError) as e:
                 self.logs[path]["error"] = str(e)
                 self.announce()
         for path in self.paths:
@@ -151,17 +205,56 @@ class Engine:
                 self.store.forget(time.time() - self.keep)
                 time.sleep(3600)
         threading.Thread(target=clean, daemon=True).start()
+        if self.folders:
+            threading.Thread(target=self._repeat, args=(self.look, LOOK_EVERY), daemon=True).start()
+        if self.programs["on"]:
+            threading.Thread(target=self._repeat, args=(self.ask, ASK_EVERY), daemon=True).start()
+
+    @staticmethod
+    def _repeat(work, seconds):
+        while True:
+            work()
+            time.sleep(seconds)
+
+    def look(self):
+        for root, state in self.folders.items():
+            try:
+                state["files"], found = self.files.changes(root)
+                state["error"] = ""
+            except (OSError, ValueError, sqlite3.Error) as e:
+                state["error"], found = str(e), []
+            with self.lock, self.store.batch():
+                for what, path, _ in found:
+                    self.happened("FILE", f"{what} {path}")
+            state["last"] = time.time()
+            if found:
+                self.announce()
+
+    def ask(self):
+        state = self.programs
+        try:
+            found = programs.check()
+            state["error"] = i18n.t("no_programs") if found is None else ""
+        except (OSError, RuntimeError, ValueError, KeyError) as e:
+            state["error"], found = str(e), None
+        if found is not None:
+            before = {(p["name"], c) for p in state["list"] for c in p["exploited"]}
+            for p in found:
+                if any((p["name"], c) not in before for c in p["exploited"]):
+                    self.happened("PROGRAM", f"{p['name']} {p['version']} exploited {' '.join(p['exploited'])}")
+            state["list"], state["last"] = found, time.time()
+        self.announce()
 
     # what a person asks for
 
     def block(self, alert_id, who):
         a = self.store.alert(alert_id)
-        if not a:
+        if not a or a["source"].startswith("@"):
             return None
         if not self.guard.block:
             return {"applied": False, "why": "observing"}
         with self.lock:
-            done = self.guard.apply(Decision(a["source"], time.time(), "block", []))
+            done = self.guard.apply(Decision(a["source"], time.time(), "block", [], "failed" if a["door"] else ""))
         self.store.note(alert_id, who, "block" if done["applied"] else "refused", done.get("why", ""))
         if done["applied"]:
             self.store.block(alert_id, "on")
@@ -186,7 +279,8 @@ class Engine:
         return {"version": __version__, "blocking": self.guard.block, "logs": list(self.logs.values()), "blocked": blocked,
                 "error": error, "keep": self.keep // 86400, "now": time.time(), "applied": len(self.guard.applied),
                 "limit": watch.MAX_PER_HOUR, "allow": [str(n) for n in self.detector.allow],
-                "rules": [{"id": r.id, "action": r.action} for r in self.rules]}
+                "rules": [{"id": r.id, "action": r.action, "technique": r.technique} for r in self.rules],
+                "folders": list(self.folders.values()), "programs": self.programs}
 
 
 def _csv(alerts):

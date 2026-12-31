@@ -2,6 +2,7 @@ id = "AT-0045"
 title = "Something that says it is a browser guesses pages"
 family = "automation"
 action = "observe"
+technique = "T1595.003"
 counter = "browser_guesses"
 threshold = 20
 window = 60

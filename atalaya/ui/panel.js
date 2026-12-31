@@ -48,7 +48,18 @@ const done = a => a.state === "attack" || a.state === "false";
 const look = a => done(a) ? "done" : a.attack ? "attack" : "notice";
 const sign = a => s("svg", { class: "sign " + look(a), viewBox: "-8 -11 16 19", role: "img", "aria-label": w(done(a) ? "s_" + a.state : a.attack ? "attack" : "notice") }, s("path", { d: FLAME }));
 const tool = a => a.tool ? a.tool + (a.maybe ? "?" : "") : null;
-const title = a => tool(a) || rule((a.rules[0] || {}).rule);
+const inside = a => a.source[0] === "@";     // it happened in a server: there is no address
+const place = a => inside(a) ? a.source.slice(1) : a.source;
+const RANK = { alarm: 2, block: 1, observe: 0 };
+function gravest(a) {        // of the most serious signals, the last one: it is how far the attacker got
+  const rank = r => RANK[(S.health.rules.find(x => x.id === r.rule) || {}).action] || 0;
+  return a.rules.reduce((best, r) => rank(r) >= rank(best) ? r : best, a.rules[0] || {});
+}
+const title = a => tool(a) || rule(gravest(a).rule);
+function technique(id) {
+  const t = (S.health.rules.find(r => r.id === id) || {}).technique;
+  return t ? h("a", { href: `https://attack.mitre.org/techniques/${t.replace(".", "/")}/`, target: "_blank", rel: "noreferrer noopener" }, t) : "";
+}
 
 /* ---- top ---- */
 function top() {
@@ -79,7 +90,7 @@ function horizon() {
     const px = Math.min(W - 6, Math.max(6, x(Math.max(a.first, sum.since)))), base = up(Math.floor(px / W * n));
     let row = 0; while (last[row] !== undefined && px - last[row] < 11 && row < 4) row++;
     last[row] = px;
-    const y = Math.max(12, base - 20 - row * 13), name = `${a.tool || w(a.attack ? "attack" : "notice")}, ${a.source}, ${clock(a.first, true)}`;
+    const y = Math.max(12, base - 20 - row * 13), name = `${a.tool || w(a.attack ? "attack" : "notice")}, ${place(a)}, ${clock(a.first, true)}`;
     return s("g", { class: "fire " + look(a) + (a.id === S.pick ? " picked" : ""), onclick: () => open(a.id) },
       s("title", {}, name), s("line", { class: "mast", x1: px, x2: px, y1: y + 5, y2: base }), s("path", { d: FLAME, transform: `translate(${px.toFixed(1)} ${y.toFixed(1)})` }));
   });
@@ -114,22 +125,22 @@ function detail() {
   const note = h("textarea", { "aria-label": w("note"), placeholder: w("note"), value: S.typing, oninput: e => S.typing = e.target.value });
   return h("article", { class: "detail" + (a.attack ? "" : " notice-only") },
     h("button", { class: "back", onclick: () => { S.alert = S.pick = null; view(); } }, w("back")),
-    h("div", {}, h("h1", {}, title(a), " ", h("span", { class: "muted" }, a.source)),
+    h("div", {}, h("h1", {}, title(a), " ", h("span", { class: "muted" }, place(a))),
       a.kind && h("p", {}, w("kind_" + a.kind) + "."),
-      h("p", { class: "muted" }, a.requests < 2 ? w("fact_one") : w("facts", { n: num(a.requests), t: span(a.last - a.first) }), " ", w("last_seen"), " ", time(a.last), ". ",
+      h("p", { class: "muted" }, inside(a) ? w("events", { n: num(a.requests) }) : a.requests < 2 ? w("fact_one") : w("facts", { n: num(a.requests), t: span(a.last - a.first) }), " ", w("last_seen"), " ", time(a.last), ". ",
         w("s_" + a.state) + (a.owner ? ", " + a.owner : "") + ".", a.maybe ? " " + w("maybe") : "")),
     h("div", { class: "gap" },
       a.state === "new" && h("button", { class: "main", onclick: () => set("open", "taken") }, w("take")),
       !done(a) && h("button", { class: a.state === "open" ? "main" : null, onclick: () => set("attack", "closed_attack") }, w("was_attack")),
       !done(a) && h("button", { onclick: () => set("false", "closed_false") }, w("was_false")),
       done(a) && h("button", { onclick: () => set("open", "reopened") }, w("reopen")),
-      a.block === "on" ? h("button", { onclick: () => act("unblock", { source: a.source }, "released") }, w("release"))
+      inside(a) ? null : a.block === "on" ? h("button", { onclick: () => act("unblock", { source: a.source }, "released") }, w("release"))
         : h("button", { onclick: () => act(`alert/${a.id}/block`, {}, "blocked_ok") }, w("block"))),
-    h("section", {}, h("h2", {}, w("why")), h("ul", { class: "why" }, a.rules.map(r => h("li", {}, rule(r.rule), h("br"), h("code", {}, r.evidence), " ", h("span", { class: "muted" }, r.rule))))),
-    h("section", {}, h("h2", {}, w("requests")),
-      h("div", { class: "lines", tabindex: 0 }, h("table", { class: "mono" }, h("tbody", {}, a.lines.map(l => h("tr", {}, h("td", { class: "muted" }, clock(l.time)), h("td", {}, l.method), h("td", { class: "num" + (l.status >= 500 ? " bad" : "") }, l.status), h("td", {}, l.path)))))),
+    h("section", {}, h("h2", {}, w("why")), h("ul", { class: "why" }, a.rules.map(r => h("li", {}, rule(r.rule), h("br"), h("code", {}, r.evidence), " ", h("span", { class: "muted" }, r.rule, " ", technique(r.rule)))))),
+    h("section", {}, h("h2", {}, w(inside(a) ? "happened" : "requests")),
+      h("div", { class: "lines", tabindex: 0 }, h("table", { class: "mono" }, h("tbody", {}, a.lines.map(l => h("tr", {}, h("td", { class: "muted" }, clock(l.time)), h("td", {}, l.method), h("td", { class: "num" + (l.status >= 500 ? " bad" : "") }, l.status || ""), a.lines.some(x => x.host) && h("td", { class: "muted" }, l.host), h("td", {}, l.path)))))),
       a.requests > a.lines.length && h("p", { class: "muted" }, w("first_only", { n: num(a.lines.length) })),
-      h("p", { class: "muted" }, w("said_to_be"), " ", h("code", {}, [...new Set(a.lines.map(l => l.agent))].slice(0, 4).join("  |  ") || "-"))),
+      !inside(a) && h("p", { class: "muted" }, w("said_to_be"), " ", h("code", {}, [...new Set(a.lines.map(l => l.agent))].slice(0, 4).join("  |  ") || "-"))),
     h("section", {}, h("h2", {}, w("history")),
       h("ol", { class: "notes" }, a.notes.map(n => h("li", {}, h("strong", {}, n.who), " ", h("span", { class: "muted" }, w("n_" + n.what), ", ", time(n.time)), n.text && h("div", {}, n.text)))),
       note, h("button", { onclick: () => S.typing.trim() && act("alert/" + a.id, { text: S.typing }, "noted") }, w("add_note"))),
@@ -141,7 +152,7 @@ const views = {
   analyst() {
     const queue = S.list.map(a => h("li", {}, h("button", { "aria-current": a.id === S.pick ? "true" : null, "data-id": a.id, onclick: () => open(a.id) },
       sign(a), h("strong", {}, title(a)), h("span", { class: "muted" }, ago(a.last)),
-      h("span", { class: "low" }, h("span", { class: "mono" }, a.source), h("span", {}, a.block === "on" ? w("is_blocked") : a.owner || w("s_" + a.state))))));
+      h("span", { class: "low" }, h("span", { class: "mono" }, place(a)), h("span", {}, a.block === "on" ? w("is_blocked") : a.owner || w("s_" + a.state))))));
     return h("div", { class: "watch" + (S.alert ? " open" : "") },
       h("div", { class: "side" }, h("h2", {}, w("waiting", { n: num(S.list.length) })),
         queue.length ? h("ul", { class: "queue" }, queue) : h("div", { class: "empty" }, h("h2", {}, w("quiet")), h("p", { class: "muted" }, w("quiet_more"))),
@@ -158,7 +169,7 @@ const views = {
         h("a", { href: "/api/alerts.csv?" + query(1000), download: "atalaya.csv" }, w("export"))),
       S.alert ? [h("button", { class: "link", onclick: () => { S.alert = S.pick = null; view(); } }, w("back_results")), detail()] :
       S.found && S.found.length ? h("table", { class: "rows" }, h("thead", {}, h("tr", {}, [w("when"), w("address"), w("tool"), w("why")].map(x => h("th", {}, x)), h("th", { class: "num" }, w("asked")), h("th", {}, w("state")))),
-        h("tbody", {}, S.found.map(a => h("tr", { tabindex: 0, onclick: () => open(a.id), onkeydown: e => e.key === "Enter" && open(a.id) }, h("td", {}, clock(a.last, true)), h("td", { class: "mono" }, a.source), h("td", {}, sign(a), " ", tool(a) || ""), h("td", {}, a.rules.map(r => rule(r.rule)).join("; ")), h("td", { class: "num" }, num(a.requests)), h("td", {}, w("s_" + a.state))))))
+        h("tbody", {}, S.found.map(a => h("tr", { tabindex: 0, onclick: () => open(a.id), onkeydown: e => e.key === "Enter" && open(a.id) }, h("td", {}, clock(a.last, true)), h("td", { class: "mono" }, place(a)), h("td", {}, sign(a), " ", tool(a) || ""), h("td", {}, a.rules.map(r => rule(r.rule)).join("; ")), h("td", { class: "num" }, num(a.requests)), h("td", {}, w("s_" + a.state))))))
         : h("div", { class: "empty" }, h("h2", {}, w("nothing")), h("p", { class: "muted" }, w("nothing_more"))));
   },
   lead() {
@@ -180,12 +191,25 @@ const views = {
       h("div", { class: "two" },
         h("section", {}, h("h2", {}, w("logs")), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, w("file")), h("th", { class: "num" }, w("read")), h("th", { class: "num" }, w("unread")), h("th", {}, w("last_line")))),
           h("tbody", {}, x.logs.map(l => h("tr", {}, h("td", { class: "mono" }, l.path, l.error && h("div", { class: "trouble" }, l.error)), h("td", { class: "num" }, num(l.read)), h("td", { class: "num" }, num(l.unread)), h("td", {}, l.last ? time(l.last) : l.ready ? "-" : w("reading")))))), x.logs.some(l => l.unread > l.read) && h("p", { class: "trouble" }, w("bad_format"))),
+        h("section", {}, h("h2", {}, w("files")), x.folders.length ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, w("folder")), h("th", { class: "num" }, w("how_many")), h("th", {}, w("last_look")))),
+          h("tbody", {}, x.folders.map(f => h("tr", {}, h("td", { class: "mono" }, f.path, f.error && h("div", { class: "trouble" }, f.error)), h("td", { class: "num" }, num(f.files)), h("td", {}, f.last ? time(f.last) : w("reading")))))) : h("p", { class: "muted" }, w("files_none"))),
         h("section", {}, h("h2", {}, w("blocked_now", { n: num(x.blocked.length) })), x.blocked.length ? h("table", {}, h("tbody", {}, x.blocked.map(b => h("tr", {}, h("td", { class: "mono" }, b.source), h("td", {}, b.left ? w("left", { t: span(b.left) }) : ""), h("td", {}, h("button", { onclick: () => act("unblock", { source: b.source }, "released") }, w("release"))))))) : h("p", { class: "muted" }, w("blocked_none"))),
         h("section", {}, h("h2", {}, w("allowed")), x.allow.length ? h("p", { class: "mono" }, x.allow.join(", ")) : h("p", { class: "muted" }, w("allowed_none")), h("p", { class: "muted" }, w("kept", { n: x.keep }), " Atalaya ", x.version))),
+      weak(x.programs),
       h("section", { class: "after" }, h("h2", {}, w("rules_all")), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, w("rule")), h("th", {}, w("does")), h("th", { class: "num" }, w("alerts")), h("th", { class: "num" }, w("false_alarms")))),
-        h("tbody", {}, [...x.rules].sort((a, b) => a.id < b.id ? -1 : 1).map(r => h("tr", {}, h("td", {}, rule(r.id), " ", h("span", { class: "muted mono" }, r.id)), h("td", {}, w(r.action === "block" ? "does_block" : "does_observe")), count(r.id).map(n => h("td", { class: "num" }, num(n)))))))));
+        h("tbody", {}, [...x.rules].sort((a, b) => a.id < b.id ? -1 : 1).map(r => h("tr", {}, h("td", {}, rule(r.id), " ", h("span", { class: "muted mono" }, r.id, " ", technique(r.id))), h("td", {}, w("does_" + r.action)), count(r.id).map(n => h("td", { class: "num" }, num(n)))))))));
   }
 };
+function weak(p) {
+  const some = p.list.filter(x => x.exploited.length || x.update || S.all);
+  return h("section", { class: "after" }, h("h2", {}, w("programs")), p.error && h("p", { class: "trouble" }, p.error),
+    !p.on ? h("p", { class: "muted" }, w("programs_none")) : !p.last ? !p.error && h("p", { class: "muted" }, w("reading")) : [
+      h("p", {}, w("programs_facts", { n: num(p.list.length), u: num(p.list.filter(x => x.update).length), k: num(p.list.filter(x => x.exploited.length).length) }), " ", h("span", { class: "muted" }, w("last_look"), " ", time(p.last))),
+      some.length > 0 && h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, w("program")), h("th", {}, w("version")), h("th", { class: "num" }, w("flaws")), h("th", {}, w("what_to_do")))),
+        h("tbody", {}, some.map(x => h("tr", {}, h("td", {}, x.name), h("td", { class: "mono" }, x.version), h("td", { class: "num", title: x.flaws.slice(0, 40).join(" ") }, num(x.flaws.length)),
+          h("td", { class: x.exploited.length ? "trouble" : null }, [x.exploited.length && w("exploited") + " " + x.exploited.join(", ") + ".", x.update ? w("update_ready") : w("no_update")].filter(Boolean).join(" ")))))),
+      p.list.length > some.length && h("button", { onclick: () => { S.all = true; view(); } }, w("show_all"))]);
+}
 const query = limit => new URLSearchParams({ ...S.q, since: now() - S.hours * 3600, limit }).toString();
 async function find() { S.alert = S.pick = null; S.found = await ask("alerts?" + query(300)); view(); $("q")?.focus(); }
 
@@ -224,7 +248,7 @@ document.addEventListener("keydown", e => {
   if (k === "t" && a.state === "new") act("alert/" + a.id, { state: "open" }, "taken");
   if (k === "a") act("alert/" + a.id, { state: "attack" }, "closed_attack");
   if (k === "f") act("alert/" + a.id, { state: "false" }, "closed_false");
-  if (k === "b" && a.block !== "on") act(`alert/${a.id}/block`, {}, "blocked_ok");
+  if (k === "b" && a.block !== "on" && !inside(a)) act(`alert/${a.id}/block`, {}, "blocked_ok");
 });
 
 function gate(wrong) {

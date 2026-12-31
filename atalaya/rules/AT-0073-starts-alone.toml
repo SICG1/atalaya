@@ -1,0 +1,17 @@
+id = "AT-0073"
+title = "Something will now start on its own"
+family = "file-persistence"
+action = "observe"
+technique = "T1053.003"
+field = "file"
+pattern = '''^(added|changed) (/etc/(cron\.[a-z]+/.+|crontab|rc\.local|profile\.d/.+)|/var/spool/cron/.+|(/etc|/usr/lib|/lib)/systemd/system/.+\.(service|timer))$'''
+detects = [
+  '''added /etc/cron.d/update''',
+  '''added /etc/systemd/system/miner.service''',
+  '''changed /var/spool/cron/crontabs/root''',
+]
+ignores = [
+  '''deleted /etc/cron.d/update''',
+  '''changed /etc/hosts''',
+  '''added /etc/systemd/system/readme.txt''',
+]

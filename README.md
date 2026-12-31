@@ -2,7 +2,7 @@
 
 **English** | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-Atalaya reads your web server log, recognizes offensive tools such as ARTEX, HexStrike, sqlmap or Nuclei, and can block them with nftables. It is a small Python program with no dependencies.
+Atalaya reads your web server log, recognizes offensive tools such as ARTEX, HexStrike, sqlmap or Nuclei, and can block them with nftables. It also watches the server itself: who enters, which files change and which programs have known flaws. It is a small Python program with no dependencies.
 
 Many tools no longer say their name: Nuclei, Nikto and dirsearch present themselves as a normal browser. Atalaya also looks at what they do, and every decision says why it was taken.
 
@@ -91,6 +91,23 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 - `--nginx` writes the blocks to a file and reloads nginx. It works behind a proxy if nginx knows the real address (`real_ip`). If nginx refuses the file, Atalaya takes it back. nginx does not check blocks in a `location` that only uses `return`.
 - To keep it running, use the example in [docs/atalaya.service](docs/atalaya.service).
 
+## Watch the server too
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log /var/log/auth.log --files /etc --files /var/www --programs
+python3 -m atalaya panel journal: ssh://web1/var/log/nginx/access.log ssh://web2/journal:
+python3 -m atalaya programs
+```
+
+- **Who enters.** Give it `/var/log/auth.log`, or `journal:` where there is no such file. It blocks who fails 8 passwords in ten minutes or 20 in a day, also on port 22. It always tells you when somebody enters after many failures. Put your own address in the allow file first.
+- **Accounts.** It tells you about new accounts, new administrators and failed administrator passwords.
+- **Files.** `--files` looks at a folder every minute and tells you what was added, changed or deleted. It raises the alarm when a program appears where visitors upload files. Leave files out with `--ignore '*.log'`.
+- **Programs.** `--programs` asks once a day which installed programs have known flaws, which have an update ready and which ones attackers are using. It works on Debian and Ubuntu. It sends the names and versions of your programs to osv.dev.
+- **Other servers.** `ssh://server/path` reads a log over SSH, with your own keys. Nothing is installed there. It only watches: to block, run Atalaya on that server.
+- Each signal carries its number in MITRE ATT&CK.
+
+Limits: a file that appears and disappears within a minute is not seen, and whoever is already root can deceive any program on that server. Run it as root to read those logs.
+
 ## When it blocks
 
 1. A tool says its own name, hides an attack in it, or pretends to be a browser that does not exist. One request is enough.
@@ -131,7 +148,7 @@ Atalaya was the only one that blocked nobody in the ordinary traffic. Of the fiv
 | From the attack to the notice, middle case | **18 ms** | 1,628 ms; 647 ms after adjusting it |
 | From the attack to the response, middle case | **12 ms** | 1,084 ms; 101 ms after adjusting it |
 
-Wazuh does much more than read a web log: it watches files, computers and vulnerabilities. Atalaya does not replace it. We chose part of our rules looking at some of these logs, so the first two rows favour us. [How we measured](docs/comparison.md#next-to-wazuh).
+Wazuh covers far more: Windows and macOS, dozens of kinds of logs, configuration checks and compliance reports. Atalaya does not replace it. We chose part of our rules looking at some of these logs, so the first two rows favour us. [How we measured](docs/comparison.md#next-to-wazuh).
 
 **Twelve other projects, feature by feature.** ✅ yes, 🟡 in part or with another product, — we did not find it in its documentation.
 
@@ -183,11 +200,13 @@ These products do things that Atalaya does not: they stop a request before it ar
 | nginx 1.24 behind a proxy, with `--nginx` | Four attackers got 403, the visitor kept getting the page, and unblocking worked |
 | 30 offensive tools against a local server, one run each with small lists | 22 blocked, 4 noticed (Arjun, Dalfox, dirsearch and a Metasploit scanner) and 4 not told apart from a visitor, because they only made one to three ordinary requests (EyeWitness, GoSpider, hakrawler and katana) |
 | From the attack to the block, with nginx | 26 milliseconds in the middle case, 34 in the worst of twenty |
+| Hydra with 60 passwords against a real SSH server, the right one in place 45 | Blocked after 8, nobody entered and a neighbour could still connect. Only watching, a shorter list got in and Atalaya said so |
+| Files, on a real server: 1,605 in `/etc` | 0.2 seconds the first time, 0.01 the next ones |
 | nftables, IPv4 and IPv6, in an isolated network | The attacker was cut off, its neighbours were not, and unblocking worked |
 
 **Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. The rule about 20 missing pages was chosen looking at both halves. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX sessions come from our own installation and are not public, because they contain addresses of the sites tested. Part of the names in our rules also comes from that installation: without those rules, Atalaya blocks 12 of the 19.
 
-**What it asks outside.** When a program says it is Google, Bing, Apple, Yandex or Baidu, `watch` and `panel` ask your DNS whether that address belongs to them. Nothing else leaves your server unless you turn on `--notify`.
+**What it asks outside.** When a program says it is Google, Bing, Apple, Yandex or Baidu, `watch` and `panel` ask your DNS whether that address belongs to them. Nothing else leaves your server unless you turn on `--notify` or `--programs`.
 
 **What it cannot see.** The access log has no request bodies and almost no headers. A malicious page could make a visitor's browser send several bad requests and get that visitor blocked for an hour. An attacker with many addresses can use up the hourly limit. If you raised the 8 KB limit that nginx and Apache put on each request line or header, the middle of longer ones is not inspected. With Docker, traffic to published ports may not pass through the chain that Atalaya uses. A patient attacker who changes address and looks like a browser can pass. Atalaya is one more layer; it does not replace updates or a web application firewall.
 

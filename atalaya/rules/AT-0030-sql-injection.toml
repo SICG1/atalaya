@@ -2,6 +2,7 @@ id = "AT-0030"
 title = "SQL injection attempt"
 family = "attack-sql"
 action = "observe"
+technique = "T1190"
 field = "path"
 pattern = '''(?:union(?:(?:\s|/\*(?:[^*]|\*(?!/))*\*/)|\*/|\()+(?:all(?:(?:\s|/\*(?:[^*]|\*(?!/))*\*/)|\()+)?|/\*!\d*\s*union\s*\*/(?:\s|/\*(?:[^*]|\*(?!/))*\*/)*)select\b|(?:['\")]|\b\d+)\s*(?:--\s*)?(?:and|or)\s*[\w'\"(]{1,40}\s*(?:=|like\b|between\b)\s*['\"(\w]|\border\s+by\s+\d+\s*(?:--|#|$)|\b(?:sleep|benchmark|pg_sleep|extractvalue|updatexml)\s*\(\s*['\"\d(]|\bwaitfor\s+delay\b|\bfrom\s+information_schema\.'''
 detects = [

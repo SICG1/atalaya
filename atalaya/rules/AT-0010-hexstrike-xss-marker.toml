@@ -2,6 +2,7 @@ id = "AT-0010"
 title = "HexStrike test marker"
 family = "tool-marker"
 action = "observe"
+technique = "T1595.002"
 field = "path"
 pattern = '''hexstrikeXSSTest\d+'''
 detects = [

@@ -1,0 +1,18 @@
+id = "AT-0071"
+title = "A program appeared where visitors upload files"
+family = "file-webshell"
+action = "alarm"
+technique = "T1505.003"
+field = "file"
+pattern = '''^(added|changed) .*/(uploads?|media|images?|img|attachments)/(.*/)?[^/]*\.(php\d?|phtml|phar|jspx?|aspx?|ashx|cgi)$'''
+detects = [
+  '''added /var/www/html/wp-content/uploads/2026/12/a.php''',
+  '''changed /srv/site/images/logo.png.phtml''',
+  '''added /opt/tomcat/webapps/app/upload/x.jsp''',
+]
+ignores = [
+  '''added /var/www/html/wp-content/uploads/2026/12/photo.jpg''',
+  '''added /var/www/html/wp-content/plugins/media/media.php.txt''',
+  '''deleted /var/www/html/uploads/a.php''',
+  '''added /var/www/html/index.php''',
+]

@@ -2,6 +2,7 @@ id = "AT-0003"
 title = "HexStrike or NyxStrike names itself"
 family = "tool-name"
 action = "block"
+technique = "T1595.002"
 field = "agent"
 pattern = '''(?<![a-z0-9])(hexstrike|nyxstrike)(?![a-z0-9])|^security-(http-framework|browseragent)/|\(compatible exploit\)'''
 detects = [

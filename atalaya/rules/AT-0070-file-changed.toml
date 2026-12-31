@@ -1,0 +1,17 @@
+id = "AT-0070"
+title = "A watched file changed"
+family = "file-change"
+action = "observe"
+technique = "T1565.001"
+field = "file"
+pattern = '''^(added|changed|deleted|permissions) .+'''
+detects = [
+  '''changed /etc/hosts''',
+  '''added /etc/cron.d/update''',
+  '''deleted /var/www/index.html''',
+  '''permissions /etc/shadow''',
+]
+ignores = [
+  '''unreadable /etc/shadow''',
+  '''changed''',
+]

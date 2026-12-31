@@ -8,7 +8,7 @@ import secrets
 import sys
 from collections import Counter
 
-from . import __version__, addresses, crawlers, firewall, i18n, log, panel, report, rules, watch
+from . import __version__, addresses, crawlers, firewall, i18n, log, panel, programs, report, rules, watch
 from .detector import Detector
 from .i18n import t
 from .nginx import Nginx
@@ -83,6 +83,9 @@ def _parser():
     u.add_argument("--all", action="store_true", help=t("all"))
     n = command("panel")
     n.add_argument("logs", nargs="+")
+    n.add_argument("--files", metavar="FOLDER", action="append", help=t("files"))
+    n.add_argument("--ignore", metavar="PATTERN", action="append", help=t("ignore"))
+    n.add_argument("--programs", action="store_true", help=t("programs"))
     n.add_argument("--port", type=int, default=8460, help=t("port"))
     n.add_argument("--db", metavar="FILE", default="atalaya.db", help=t("db"))
     n.add_argument("--keep", metavar="DAYS", type=int, default=90, help=t("keep"))
@@ -91,6 +94,7 @@ def _parser():
     n.add_argument("--notify", metavar="URL", help=t("notify"))
     n.add_argument("--block", action="store_true", help=t("block"))
     n.add_argument("--nginx", metavar="FILE", help=t("nginx"))
+    command("programs").add_argument("--json", action="store_true", help=t("json"))
     command("check")
     return p
 
@@ -112,6 +116,18 @@ def main(argv=None):
             errors = rules.check(ruleset)
             print("\n".join(errors) or t("rules_ok", n=len(ruleset)))
             return 1 if errors else 0
+        if a.command == "programs":
+            found = programs.check()
+            if found is None:
+                raise RuntimeError(t("no_programs"))
+            for x in found:
+                if a.json:
+                    print(json.dumps(x))
+                elif x["exploited"] or x["update"]:
+                    print(x["name"], x["version"], f"({len(x['flaws'])})", *x["exploited"])
+            if not a.json:
+                print(t("programs_summary", n=len(found), u=sum(x["update"] for x in found), k=sum(bool(x["exploited"]) for x in found)))
+            return 0
         if a.command == "scan":
             decisions, total, unread = scan(a.logs, addresses.read(a.allow) if a.allow else (), known=_known(a.known))
             if a.html:
@@ -130,6 +146,8 @@ def main(argv=None):
         if a.command in ("watch", "panel"):
             allow = addresses.read(a.allow) if a.allow else []
             notify = Notifier(a.notify) if a.notify else None
+            if a.command == "watch" and a.block and watch.command(a.log) and a.log != watch.JOURNAL:
+                p.error(t("only_watched"))
             if a.block:
                 if not allow:
                     p.error(t("need_allow"))
@@ -143,7 +161,7 @@ def main(argv=None):
             for name in (a.db, a.db + "-wal", a.db + "-shm"):
                 if os.path.exists(name):
                     os.chmod(name, 0o600)      # it may come from an older version
-            engine = panel.Engine(Store(a.db), detector, guard, a.logs, a.keep)
+            engine = panel.Engine(Store(a.db), detector, guard, a.logs, a.keep, a.files or (), a.ignore or (), a.programs)
             key = secrets.token_urlsafe(18)
             http = panel.server(engine, a.port, key)
             engine.run()

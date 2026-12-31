@@ -61,6 +61,19 @@ python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notif
 python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
 ```
 
+## 서버도 지켜보기
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log /var/log/auth.log --files /etc --files /var/www --programs
+python3 -m atalaya panel journal: ssh://web1/var/log/nginx/access.log ssh://web2/journal:
+python3 -m atalaya programs
+```
+
+- **로그인.** `/var/log/auth.log`를 지정하고, 그 파일이 없으면 `journal:`을 사용합니다. 10분에 8번 또는 하루에 20번 비밀번호를 틀리면 22번 포트까지 차단합니다. 여러 번 실패한 뒤 누군가 들어오면 항상 알립니다. 먼저 자신의 주소를 허용 파일에 적으십시오.
+- **계정과 파일.** 새 계정과 새 관리자를 알립니다. `--files`는 폴더를 매분 확인합니다.
+- **프로그램.** `--programs`는 알려진 결함을 하루에 한 번 조회합니다. Debian과 Ubuntu에서 작동하며 프로그램 이름과 버전을 osv.dev로 보냅니다.
+- **다른 서버.** `ssh://서버/경로`는 SSH로 로그를 읽으며 그곳에 아무것도 설치하지 않습니다. 지켜보기만 하고 차단하지 않습니다.
+
 ## 차단하는 경우
 
 1. 도구가 이름을 밝히거나 이름 안에 공격을 숨긴 경우.

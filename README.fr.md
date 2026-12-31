@@ -61,6 +61,19 @@ python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notif
 python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
 ```
 
+## Surveillez aussi le serveur
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log /var/log/auth.log --files /etc --files /var/www --programs
+python3 -m atalaya panel journal: ssh://web1/var/log/nginx/access.log ssh://web2/journal:
+python3 -m atalaya programs
+```
+
+- **Qui entre.** Indiquez `/var/log/auth.log`, ou `journal:` si ce fichier n'existe pas. Il bloque après 8 mots de passe erronés en dix minutes ou 20 en un jour, y compris sur le port 22, et prévient toujours quand quelqu'un entre après de nombreux échecs. Ajoutez d'abord votre adresse au fichier des adresses autorisées.
+- **Comptes et fichiers.** Il signale les nouveaux comptes et administrateurs. `--files` contrôle un dossier chaque minute.
+- **Programmes.** `--programs` consulte une fois par jour les failles connues. Fonctionne sur Debian et Ubuntu et envoie les noms et versions des programmes à osv.dev.
+- **Autres serveurs.** `ssh://serveur/chemin` lit un journal par SSH, sans rien installer. Il surveille seulement, sans bloquer.
+
 ## Quand il bloque
 
 1. Un outil donne son nom ou y cache une attaque.

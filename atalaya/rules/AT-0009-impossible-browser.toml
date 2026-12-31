@@ -2,6 +2,7 @@ id = "AT-0009"
 title = "It pretends to be a browser that does not exist"
 family = "attack-disguise"
 action = "block"
+technique = "T1595.002"
 field = "agent"
 pattern = '''^mozilla/5\.0 \((ZZ|SS|Knoppix|CentOS|Fedora|Debian|Kubuntu|Ubuntu); Linux [\w ]+\) AppleWebKit/[\d.]+ \(KHTML, like Gecko\) Chrome/[\d.]+ Safari/[\d.]+$|msie 10\.0; windows 3\.1\)|\bversion/[\d.]+ firefox/|^chrome\. mozilla/5\.0|safari/537\.3$'''
 detects = [

@@ -2,6 +2,7 @@ id = "AT-0007"
 title = "Internet census program, also used by universities"
 family = "census"
 action = "observe"
+technique = "T1595"
 field = "agent"
 pattern = '''(?<![a-z0-9])(zgrab|masscan|zmap)(?![a-z0-9])'''
 detects = [

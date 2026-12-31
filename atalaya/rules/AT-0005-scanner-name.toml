@@ -2,6 +2,7 @@ id = "AT-0005"
 title = "An offensive scanner names itself"
 family = "tool-name"
 action = "block"
+technique = "T1595.002"
 field = "agent"
 pattern = '''^(sqlmap|gobuster|feroxbuster|wpscan|whatweb|wfuzz|dalfox|commix|nuclei)(?![a-z0-9])|^fuzz faster u fool|(?<![a-z0-9])(nikto|sqlmap|nuclei|wpscan|openvas|havij|acunetix|nmap scripting engine|dirbuster|joomscan|arachni|skipfish)(?![a-z0-9])|\(hydra\)|^dav\.pm/'''
 detects = [

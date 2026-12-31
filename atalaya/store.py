@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS note(alert INTEGER NOT NULL, time REAL, who TEXT, wha
 CREATE INDEX IF NOT EXISTS note_alert ON note(alert);
 CREATE TABLE IF NOT EXISTS minute(minute INTEGER PRIMARY KEY, requests INTEGER, errors INTEGER);
 CREATE TABLE IF NOT EXISTS log(path TEXT PRIMARY KEY, time REAL);
+CREATE TABLE IF NOT EXISTS file(root TEXT NOT NULL, path TEXT NOT NULL, mark TEXT NOT NULL, PRIMARY KEY(root, path)) WITHOUT ROWID;
 """
 STATES = ("new", "open", "attack", "false")     # waiting, somebody has it, closed as an attack, closed as a false alarm
 QUIET = 3600                                    # after an hour of silence, the same address opens another alert
@@ -37,6 +38,8 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript(SCHEMA)
+        if "host" not in {r["name"] for r in self.db.execute("PRAGMA table_info(request)")}:       # made by an older version
+            self.db.execute("ALTER TABLE request ADD COLUMN host TEXT NOT NULL DEFAULT ''")
 
     @contextmanager
     def batch(self):
@@ -67,7 +70,7 @@ class Store:
 
     def report(self, decision, tool, before):
         """Open an alert, or add what is new to the one that is open. `before` are the requests that led here."""
-        now, attack = decision.time, decision.action == "block"
+        now, attack = decision.time, decision.action != "observe"
         reasons = [{"rule": r["rule"], "evidence": r["evidence"], "time": now} for r in decision.reasons]
         name, kind, maybe = tool or (None, None, False)
         with self.lock:
@@ -91,8 +94,8 @@ class Store:
 
     def request(self, alert_id, e):
         self._run("UPDATE alert SET requests=requests+1, last=max(last, ?) WHERE id=?", e.time, alert_id)
-        self._run("INSERT INTO request SELECT ?,?,?,?,?,? WHERE (SELECT requests FROM alert WHERE id=?)<=?",
-                  alert_id, e.time, e.method, e.path[:2000], e.status, e.agent[:500], alert_id, MAX_REQUESTS)
+        self._run("INSERT INTO request(alert, time, method, path, status, agent, host) SELECT ?,?,?,?,?,?,? WHERE (SELECT requests FROM alert WHERE id=?)<=?",
+                  alert_id, e.time, e.method, e.path[:2000], e.status, e.agent[:500], e.host, alert_id, MAX_REQUESTS)
 
     def minutes(self, counts):
         for minute, (requests, errors) in counts.items():
@@ -104,6 +107,16 @@ class Store:
             self._run("INSERT INTO log VALUES(?,?) ON CONFLICT(path) DO UPDATE SET time=max(time, excluded.time)", path, value)
         found = self._all("SELECT time FROM log WHERE path=?", path)
         return found[0]["time"] if found else 0.0
+
+    def files(self, root):
+        return self._all("SELECT path, mark FROM file WHERE root=?", root)
+
+    def save_files(self, root, changed, gone):
+        with self.batch():
+            self.db.executemany("INSERT INTO file VALUES(?,?,?) ON CONFLICT(root, path) DO UPDATE SET mark=excluded.mark",
+                                [(root, p, m) for p, m in changed.items()])
+            self.db.executemany("DELETE FROM file WHERE root=? AND path=?", [(root, p) for p in gone])
+            self.read_until("files:" + root, time.time())
 
     # used by people
 
@@ -134,7 +147,8 @@ class Store:
         if not found:
             return None
         a = self._shape(found[0])
-        a["lines"] = self._all("SELECT time, method, path, status, agent FROM request WHERE alert=? ORDER BY time, rowid", alert_id)
+        a["lines"] = self._all("SELECT time, method, path, status, agent, host FROM request WHERE alert=? ORDER BY time, rowid", alert_id)
+        a["door"] = any(line["method"] == "LOGIN" for line in a["lines"])
         a["notes"] = self._all("SELECT time, who, what, text FROM note WHERE alert=? ORDER BY time, rowid", alert_id)
         a["before"] = self._all("SELECT id, last, state, tool FROM alert WHERE source=? AND id<>? ORDER BY last DESC LIMIT 10",
                                 a["source"], alert_id)

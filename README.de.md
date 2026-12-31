@@ -61,6 +61,19 @@ python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notif
 python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
 ```
 
+## Überwachen Sie auch den Server
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log /var/log/auth.log --files /etc --files /var/www --programs
+python3 -m atalaya panel journal: ssh://web1/var/log/nginx/access.log ssh://web2/journal:
+python3 -m atalaya programs
+```
+
+- **Wer hineinkommt.** Geben Sie `/var/log/auth.log` an, oder `journal:`, wenn es diese Datei nicht gibt. Gesperrt wird nach 8 falschen Passwörtern in zehn Minuten oder 20 an einem Tag, auch auf Port 22. Gelingt nach vielen Fehlversuchen eine Anmeldung, wird das immer gemeldet. Tragen Sie zuerst Ihre eigene Adresse in die Erlaubnisdatei ein.
+- **Konten und Dateien.** Neue Konten und Administratoren werden gemeldet. `--files` prüft einen Ordner jede Minute.
+- **Programme.** `--programs` fragt einmal täglich nach bekannten Lücken. Es funktioniert unter Debian und Ubuntu und sendet Namen und Versionen der Programme an osv.dev.
+- **Andere Server.** `ssh://server/pfad` liest ein Protokoll über SSH, ohne dort etwas zu installieren. Es überwacht nur und sperrt nicht.
+
 ## Wann gesperrt wird
 
 1. Ein Werkzeug nennt seinen Namen oder versteckt darin einen Angriff.

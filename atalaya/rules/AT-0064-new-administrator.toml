@@ -1,0 +1,16 @@
+id = "AT-0064"
+title = "An account can now administer the server"
+family = "server-account"
+action = "alarm"
+technique = "T1098.007"
+field = "system"
+pattern = '''^(usermod|useradd|gpasswd): (add '[^']+' to (shadow )?group '(sudo|wheel|admin|docker)'|user \S+ added by \S+ to group (sudo|wheel|admin|docker)$)'''
+detects = [
+  '''usermod: add 'eve' to group 'sudo'''',
+  '''gpasswd: user eve added by root to group wheel''',
+]
+ignores = [
+  '''usermod: add 'eve' to group 'audio'''',
+  '''groupadd: new group: name=sudo, GID=27''',
+  '''sudo: root : COMMAND=/usr/sbin/usermod -aG sudo eve''',
+]

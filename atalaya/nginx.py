@@ -42,7 +42,7 @@ class Nginx:
             self._replace("# Written by Atalaya. Do not edit.\n")
         self._write(self._live())
 
-    def block(self, source, seconds):
+    def block(self, source, seconds, login=False):
         self._write(self._live() | {source: int(self.clock() + seconds)})
 
     def expire(self):

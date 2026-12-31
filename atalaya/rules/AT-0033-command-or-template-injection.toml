@@ -2,6 +2,7 @@ id = "AT-0033"
 title = "Command or template injection attempt"
 family = "attack-command"
 action = "observe"
+technique = "T1190"
 field = "path"
 pattern = '''(?:[;|`]|&&)\s*(?:id|ls|whoami|uname|cat|curl|wget|nc|bash|sh|ping|sleep)\b(?=\s|$|[;|`&])|\$\((?:id|ls|whoami|curl|wget|sleep|cat|uname)\b|\$\{(?:jndi|env|sys):|\{\{\s*\d+\s*\*\s*\d+\s*\}\}|\$\{\s*\d+\s*\*\s*\d+\s*\}'''
 detects = [

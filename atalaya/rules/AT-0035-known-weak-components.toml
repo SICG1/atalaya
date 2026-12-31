@@ -2,6 +2,7 @@ id = "AT-0035"
 title = "Looks for components with well-known flaws"
 family = "attack-component"
 action = "observe"
+technique = "T1595.002"
 field = "path"
 pattern = '''/phpunit/.{0,200}eval-stdin\.php|/fckeditor\d*/editor/|/plus/(mytag_js|recommend|ajax_officebuilding)\.php|/hnap1(/|$)|think.app/invokefunction|/cgi-bin/luci/;|/(setup|goform)\.cgi\?.{0,300}(cmd|wget)|/_ignition/execute-solution'''
 detects = [

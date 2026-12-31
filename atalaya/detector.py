@@ -6,6 +6,7 @@ from functools import lru_cache
 
 from . import crawlers, i18n
 from .addresses import Lookup
+from .rules import HOST_FIELDS, LOGIN_COUNTERS
 
 WINDOW = 600        # seconds that a signal is remembered
 FAMILIES = 2        # signals of this many different families, together, mean an attack
@@ -33,6 +34,7 @@ class Decision:
     time: float
     action: str
     reasons: list
+    login: str = ""          # "failed" or "entered": it came through the door of the administrator, not of the website
 
 
 @dataclass
@@ -46,9 +48,12 @@ class _State:
 
 class Detector:
     def __init__(self, rules, allow=(), known=(), impostor=lambda source, agent: False):
-        self.patterns = [r for r in rules if not r.counter and r.field != "agent"]
+        self.patterns = [r for r in rules if not r.counter and r.field != "agent" and r.field not in HOST_FIELDS]
+        self.host_patterns = [r for r in rules if r.field in HOST_FIELDS]
         self.agent_patterns = [r for r in rules if r.field == "agent"]
-        self.counting = [r for r in rules if r.counter]
+        self.counting = [r for r in rules if r.counter and r.counter not in LOGIN_COUNTERS]
+        self.login_rules = [r for r in rules if r.counter in LOGIN_COUNTERS]
+        self.logins = {}               # address -> its failed connections; kept a day, because some try slowly
         self.allow = [ipaddress.ip_network(n, strict=False) for n in allow]
         self.known = Lookup(known)
         self._attempts = 0
@@ -69,6 +74,8 @@ class Detector:
         return any(net.version == a.version and net.overlaps(a) for a in self.allow)
 
     def feed(self, e):
+        if e.source.startswith("@"):
+            return self._inside(e)
         if self._allowed(e.source):
             return None
         self._cleanup(e.time)
@@ -79,6 +86,8 @@ class Detector:
         s.last = e.time
         if self.known.sizes and e.source in self.known:
             self._count(s, "known_address", e.source, e.time)
+        if e.method == "LOGIN":
+            return self._login(e, s)
 
         agent = self._by_agent(e.agent) if len(e.agent) < 600 else self._agent_matches(e.agent)
         for r, evidence in agent:
@@ -118,6 +127,43 @@ class Detector:
                 if n >= r.threshold:
                     s.signals[r.id] = (e.time, r.family, r, f"{n} / {r.window} s")
         return self._decide(e, s)
+
+    def _inside(self, e):
+        """Something that happened in a server. Nobody to block, so each match is told."""
+        found = [(r, m) for r in self.host_patterns if r.field == e.method.lower() and (m := r.pattern.search(e.path))]
+        if not found:
+            return None
+        return Decision(e.source, e.time, "alarm" if any(r.action == "alarm" for r, _ in found) else "observe",
+                        self._reasons((e.time, r.family, r, m.group(0)[:200]) for r, m in found))
+
+    def _login(self, e, s):
+        """Each password counts, and a connection without passwords counts once, however many lines it writes."""
+        entered = e.status == 200
+        seen = self.logins.pop(e.source, {})
+        port, password, _ = e.referer.partition("/")
+        if not entered and (password or not any(k.startswith(port + "/") for k in seen)):
+            seen.pop(port, None)
+            seen[e.referer] = e.time
+            if len(seen) > MAX_ITEMS:
+                del seen[next(iter(seen))]
+        if seen:
+            self.logins[e.source] = seen
+            if len(self.logins) > MAX_SOURCES:
+                del self.logins[next(iter(self.logins))]
+        login = "failed"
+        for r in self.login_rules:
+            n = sum(abs(e.time - t) <= r.window for t in seen.values())
+            if n >= r.threshold and entered == (r.counter == "login_after_failures"):
+                s.signals[r.id] = (e.time, r.family, r, f"{e.path!a}, {n} / {r.window} s")
+                login = "entered" if entered else "failed"
+                break                  # the first one says it; the slow rule is for those who wait
+        if login == "entered":
+            s.blocked_at = float("-inf")     # even if it was blocked: somebody is inside
+            del self.logins[e.source]
+        decision = self._decide(e, s)
+        if decision:
+            decision.login = login
+        return decision
 
     @staticmethod
     def _count(s, name, value, time):
@@ -160,7 +206,8 @@ class Detector:
 
     @staticmethod
     def _reasons(values):
-        return [{"rule": v[2].id, "title": i18n.title(v[2]), "evidence": v[3]} for v in values]
+        return [{"rule": v[2].id, "title": i18n.title(v[2]), "evidence": v[3]}
+                | ({"technique": v[2].technique} if v[2].technique else {}) for v in values]
 
     def retry_soon(self, source, seconds=60):
         """The block was not applied: decide again in a minute instead of forgetting the source."""
@@ -188,3 +235,5 @@ class Detector:
         self._next_cleanup = now
         for k in [k for k, s in self.state.items() if abs(now - s.last) > WINDOW]:
             del self.state[k]
+        for k in [k for k, seen in self.logins.items() if abs(now - next(reversed(seen.values()))) > 86400]:
+            del self.logins[k]

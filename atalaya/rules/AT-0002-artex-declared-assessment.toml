@@ -2,6 +2,7 @@ id = "AT-0002"
 title = "ARTEX declares an assessment (check that it is authorized)"
 family = "declared-assessment"
 action = "observe"
+technique = "T1595.002"
 field = "agent"
 pattern = '''(?<![a-z0-9])artex-assessment/'''
 detects = [

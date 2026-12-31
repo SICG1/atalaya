@@ -2,6 +2,7 @@ id = "AT-0008"
 title = "Attack hidden in the referring page"
 family = "attack-command"
 action = "observe"
+technique = "T1190"
 field = "referer"
 pattern = '''\(\)\s*\{\s*(?::\s*)?;\s*\}\s*;|\$\{(jndi|\$\{|env:|lower:)'''
 detects = [

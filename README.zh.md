@@ -61,6 +61,19 @@ python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notif
 python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
 ```
 
+## 同时监视服务器
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log /var/log/auth.log --files /etc --files /var/www --programs
+python3 -m atalaya panel journal: ssh://web1/var/log/nginx/access.log ssh://web2/journal:
+python3 -m atalaya programs
+```
+
+- **谁在登录。** 指定 `/var/log/auth.log`；没有该文件时使用 `journal:`。十分钟内输错 8 次或一天内输错 20 次密码即被封锁，22 端口也一样。若有人在多次失败后成功登录，一定会通知您。请先把自己的地址写入允许文件。
+- **账户和文件。** 新账户和新管理员都会通知。`--files` 每分钟检查一次文件夹。
+- **程序。** `--programs` 每天查询一次已知漏洞。支持 Debian 和 Ubuntu，会把程序名称和版本发送到 osv.dev。
+- **其他服务器。** `ssh://服务器/路径` 通过 SSH 读取日志，无需在那里安装任何东西。只监视，不封锁。
+
 ## 何时封禁
 
 1. 工具自报名称，或在名称中隐藏攻击。

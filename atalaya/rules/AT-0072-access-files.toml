@@ -1,0 +1,17 @@
+id = "AT-0072"
+title = "A file that decides who can enter changed"
+family = "file-access"
+action = "observe"
+technique = "T1098"
+field = "file"
+pattern = '''^(added|changed|deleted|permissions) (.*/\.ssh/authorized_keys2?|/etc/(passwd|shadow|group|gshadow|sudoers|sudoers\.d/.+|ssh/sshd_config|ssh/sshd_config\.d/.+|pam\.d/.+))$'''
+detects = [
+  '''changed /root/.ssh/authorized_keys''',
+  '''added /etc/sudoers.d/eve''',
+  '''changed /etc/ssh/sshd_config''',
+]
+ignores = [
+  '''changed /etc/hosts''',
+  '''changed /root/.ssh/known_hosts''',
+  '''added /etc/passwd-''',
+]

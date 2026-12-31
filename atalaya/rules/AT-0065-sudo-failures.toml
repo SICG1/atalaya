@@ -1,0 +1,15 @@
+id = "AT-0065"
+title = "Fails the administrator password several times"
+family = "server-account"
+action = "observe"
+technique = "T1548.003"
+field = "system"
+pattern = '''^sudo: +\S+ : \d+ incorrect password attempts?'''
+detects = [
+  '''sudo:     eve : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/eve ; USER=root ; COMMAND=/usr/bin/id''',
+  '''sudo: www-data : 1 incorrect password attempt ; TTY=unknown ; PWD=/var/www ; USER=root ; COMMAND=/bin/sh''',
+]
+ignores = [
+  '''sudo:     ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/apt update''',
+  '''sudo: pam_unix(sudo:session): session opened for user root(uid=0) by ana(uid=1000)''',
+]

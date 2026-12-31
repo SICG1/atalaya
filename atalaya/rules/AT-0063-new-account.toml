@@ -1,0 +1,16 @@
+id = "AT-0063"
+title = "A new account was created in the server"
+family = "server-account"
+action = "observe"
+technique = "T1136.001"
+field = "system"
+pattern = '''^(useradd|adduser): new user: name=[^,]+'''
+detects = [
+  '''useradd: new user: name=backup2, UID=1005, GID=1005, home=/home/backup2, shell=/bin/bash, from=/dev/pts/0''',
+  '''useradd: new user: name=eve, UID=0, GID=0, home=/root, shell=/bin/bash''',
+]
+ignores = [
+  '''useradd: failed adding user 'eve', exit code: 9''',
+  '''sshd: Invalid user useradd: new user: name=eve, from 203.0.113.9 port 22''',
+  '''nginx: new user: name=eve,''',
+]
