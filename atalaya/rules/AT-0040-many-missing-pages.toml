@@ -1,6 +1,5 @@
 id = "AT-0040"
 title = "Asks for many pages that do not exist"
-title_es = "Pide muchas páginas que no existen"
 family = "automation"
 action = "observe"
 counter = "failed_paths"

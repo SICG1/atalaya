@@ -1,6 +1,5 @@
 id = "AT-0006"
 title = "Attack hidden in the program name"
-title_es = "Ataque escondido en el nombre del programa"
 family = "attack-command"
 action = "block"
 field = "agent"

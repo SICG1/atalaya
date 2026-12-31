@@ -1,6 +1,5 @@
 id = "AT-0002"
 title = "ARTEX declares an assessment (check that it is authorized)"
-title_es = "ARTEX declara una evaluación (compruebe que esté autorizada)"
 family = "declared-assessment"
 action = "observe"
 field = "agent"

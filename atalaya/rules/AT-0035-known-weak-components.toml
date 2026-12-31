@@ -1,6 +1,5 @@
 id = "AT-0035"
 title = "Looks for components with well-known flaws"
-title_es = "Busca componentes con fallas muy conocidas"
 family = "attack-component"
 action = "observe"
 field = "path"

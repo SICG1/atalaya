@@ -1,6 +1,5 @@
 id = "AT-0005"
 title = "An offensive scanner names itself"
-title_es = "Un escáner ofensivo dice su nombre"
 family = "tool-name"
 action = "block"
 field = "agent"

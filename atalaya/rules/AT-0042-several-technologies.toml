@@ -1,6 +1,5 @@
 id = "AT-0042"
 title = "Guesses pages of several technologies on one site"
-title_es = "Prueba páginas de varias tecnologías en un mismo sitio"
 family = "automation"
 action = "observe"
 counter = "technologies"

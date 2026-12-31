@@ -1,6 +1,6 @@
 # Atalaya
 
-[Español](README.es.md)
+**English** | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 Atalaya reads your web server log, recognizes offensive tools such as ARTEX, HexStrike, sqlmap or Nuclei, and can block them with nftables. It is a small Python program with no dependencies.
 
@@ -17,6 +17,17 @@ python3 -m atalaya scan /var/log/nginx/access.log
 ```
 
 It reads the *combined* format, the default in nginx and Apache, also from `.gz` files.
+
+## Choose your language
+
+Atalaya speaks ten languages: German, English, Spanish, French, Italian, Japanese, Korean, Portuguese, Russian and Chinese. It takes the language of your system. To choose another one, use `--lang` or the variable `ATALAYA_LANG`:
+
+```bash
+python3 -m atalaya --lang es scan /var/log/nginx/access.log
+export ATALAYA_LANG=es
+```
+
+Rule numbers and actions are the same in every language. To add or correct a language, edit one file: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Watch a live log
 
@@ -56,6 +67,39 @@ A single forged link or behaviour alone never blocks. Asking for many missing pa
 
 ARTEX can label authorized tests as `ARTEX-Assessment/1.0`. Atalaya only reports that label, because anyone can copy it.
 
+## How it compares
+
+**The same logs, four programs, each with the rules it ships.** Measured on 31 December 2026.
+
+| | Offensive tools blocked | ARTEX sessions blocked | Addresses blocked in ordinary traffic |
+|---|---|---|---|
+| **Atalaya** | **8 / 8** | **16 / 19** | **0** |
+| CrowdSec 1.8.3 | 7 / 8 | 16 / 19 | 5 |
+| nginx Ultimate Bad Bot Blocker | 3 / 8 | 11 / 19 | 66 |
+| Fail2ban 1.1.1 | 2 / 8 | 4 / 19 | 2 |
+
+Atalaya was the only one that blocked nobody in the ordinary traffic. Of the five addresses that CrowdSec blocked, four were crawlers and one was looking for administration pages. The bot blocker refuses many crawlers on purpose. How we measured, and what the numbers do not say: [docs/comparison.md](docs/comparison.md).
+
+**Twelve other projects, feature by feature.** ✅ yes, 🟡 in part or with another product, — we did not find it in its documentation.
+
+| Project | Knows ARTEX | Looks at behaviour | Reads the log you already have | Blocks on your server | Can start by observing | Blocks expire | Languages | What you need |
+|---|---|---|---|---|---|---|---|---|
+| **Atalaya** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **10** | **Only Python** |
+| [ai-defence-kit](https://github.com/giorgipirveli/ai-defence-kit) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx and Fail2ban |
+| [Hlín](https://github.com/kelkalot/hlin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx; Zeek for its sensor |
+| [AgentMirage](https://github.com/L4zyK0ala/AgentMirage) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | Its sensor in front of the site |
+| [CrowdSec](https://github.com/crowdsecurity/crowdsec) | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | 1 | A service and a blocking component |
+| [Stop Artex Against](https://github.com/JoasASantos/Stop-Artex-Against) | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 1 | Changes in the web server |
+| [artex-detection-kit](https://github.com/BLuef0x27/artex-detection-kit) | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 1 | A SIEM, a WAF or a cloud firewall |
+| [artex-defense-playbook](https://github.com/mytrashcan/artex-defense-playbook) | ✅ | ✅ | ✅ | ✅ | — | 🟡 | 1 | Code inside your application |
+| [AgentCapture](https://github.com/Tcotl/AgentCapture) | ✅ | ✅ | — | 🟡 | — | ✅ | 2 | A decoy platform |
+| [aipt-detections](https://github.com/theori-io/aipt-detections) | ✅ | ✅ | — | 🟡 | ✅ | — | 2 | ModSecurity, Suricata or a SIEM |
+| [Fail2ban](https://github.com/fail2ban/fail2ban) | — | 🟡 | ✅ | ✅ | — | ✅ | 1 | A service |
+| [OWASP CRS](https://github.com/coreruleset/coreruleset) | — | 🟡 | — | ✅ | 🟡 | — | 1 | A web application firewall |
+| [nginx Ultimate Bad Bot Blocker](https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker) | — | — | — | ✅ | — | — | 1 | nginx |
+
+**When another one is the better choice.** Atalaya reads a log, so it acts after the request arrived. To inspect the content of a request before it reaches your site, use OWASP CRS. To share the addresses of attackers with thousands of servers, or to protect more than a website, use CrowdSec. To also protect Wazuh, Splunk or the cloud, use ai-defence-kit. They work well together with Atalaya.
+
 ## What we measured
 
 | Test | Result |
@@ -65,7 +109,7 @@ ARTEX can label authorized tests as `ARTEX-Assessment/1.0`. Atalaya only reports
 | 237,184 real requests to another public site (2017 to 2022) | 112 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
 | nftables, IPv4 and IPv6, in an isolated network | The attacker was cut off, its neighbours were not, and unblocking worked |
 
-**Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX names come from records of a real installation, but we have not recorded a complete ARTEX attack yet.
+**Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX sessions come from our own installation and are not public, because they contain addresses of the sites tested. Part of the names in our rules also comes from that installation: without those rules, Atalaya blocks 12 of the 19.
 
 **What it cannot see.** The access log has no request bodies and almost no headers. A malicious page could make a visitor's browser send several bad requests and get that visitor blocked for an hour. An attacker with many addresses can use up the hourly limit. If you raised the 8 KB limit that nginx and Apache put on each request line or header, the middle of longer ones is not inspected. With Docker, traffic to published ports may not pass through the chain that Atalaya uses. A patient attacker who changes address and looks like a browser can pass. Atalaya is one more layer; it does not replace updates or a web application firewall.
 

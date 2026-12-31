@@ -17,7 +17,7 @@ build-backend = "setuptools.build_meta"
 packages = ["atalaya"]
 
 [tool.setuptools.package-data]
-atalaya = ["rules/*.toml"]
+atalaya = ["rules/*.toml", "locales/*.toml"]
 
 [tool.setuptools.dynamic]
 version = { attr = "atalaya.__version__" }

@@ -1,0 +1,66 @@
+# Atalaya
+
+[English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | **한국어**
+
+Atalaya는 웹 서버 로그를 읽어 ARTEX, HexStrike, sqlmap, Nuclei 같은 공격 도구를 알아보고 nftables로 차단할 수 있습니다. 의존성이 없는 작은 Python 프로그램이며, 모든 판정에는 이유가 표시됩니다.
+
+## 가지고 있는 로그로 시험하기
+
+Python 3.11 이상이 필요합니다. 이 명령은 읽기만 합니다. nginx와 Apache의 기본 형식인 *combined*를 지원하며 `.gz` 파일도 읽습니다.
+
+```bash
+git clone https://github.com/SICG1/atalaya
+cd atalaya
+python3 -m atalaya scan /var/log/nginx/access.log
+```
+
+## 언어 선택
+
+Atalaya는 시스템 언어를 사용합니다. 다른 언어를 쓰려면 `es`를 원하는 코드로 바꾸세요: `de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `pt`, `ru`, `zh`.
+
+```bash
+python3 -m atalaya --lang es scan /var/log/nginx/access.log
+export ATALAYA_LANG=es
+```
+
+## 실시간 로그 따라가기
+
+관찰만 합니다. 며칠 동안 이대로 두고 무엇이 차단되었을지 확인하세요.
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log
+```
+
+## 차단하기
+
+본인의 주소를 `allow.txt`에 한 줄에 하나씩 적으세요(사무실, 모니터링, 허가된 테스터). 그런 다음 Linux에서 root로 실행합니다:
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block
+python3 -m atalaya blocked
+python3 -m atalaya unblock 203.0.113.9
+python3 -m atalaya unblock --all
+```
+
+## 차단하는 경우
+
+1. 도구가 이름을 밝히거나 이름 안에 공격을 숨긴 경우.
+2. 10분 안에 서로 다른 요청에서 두 종류의 신호가 나타나고 그중 하나가 공격인 경우.
+3. 비밀 정보, 여러 제품의 관리 화면, 존재하지 않는 많은 페이지를 찾는 경우.
+
+## 비교
+
+| | 차단한 공격 도구 | 차단한 ARTEX 세션 | 일반 트래픽에서 차단한 주소 |
+|---|---|---|---|
+| **Atalaya** | **8 / 8** | **16 / 19** | **0** |
+| CrowdSec 1.8.3 | 7 / 8 | 16 / 19 | 5 |
+| nginx Ultimate Bad Bot Blocker | 3 / 8 | 11 / 19 | 66 |
+| Fail2ban 1.1.1 | 2 / 8 | 4 / 19 | 2 |
+
+같은 로그와 각 프로그램의 기본 규칙으로 2026년 12월 31일에 측정했습니다. 다른 12개 프로젝트와의 비교표는 [영어 안내서](README.md#how-it-compares)에 있습니다.
+
+## 한계
+
+차단은 한 시간 지속되고 반복될 때마다 최대 하루까지 늘어나며, 시간당 최대 20건입니다. 프록시나 CDN 뒤에서는 `--block` 없이 `watch`를 사용하세요. Atalaya는 요청의 내용을 볼 수 없으며, 인내심 있는 공격자는 통과할 수 있습니다. 추가 방어 계층일 뿐 업데이트를 대신하지 않습니다. 자세한 내용은 [영어 안내서](README.md)를 보세요.
+
+본인의 서버나 보호 권한이 있는 서버에서만 사용하세요. [MIT 라이선스](LICENSE). 번역 수정을 환영합니다: [CONTRIBUTING.md](CONTRIBUTING.md).

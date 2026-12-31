@@ -14,7 +14,6 @@ ACTIONS = {"block", "observe"}
 class Rule:
     id: str
     title: str
-    title_es: str
     family: str
     action: str
     field: str = ""

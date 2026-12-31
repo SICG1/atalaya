@@ -1,6 +1,5 @@
 id = "AT-0021"
 title = "Looks for credentials of AI assistants"
-title_es = "Busca credenciales de asistentes de IA"
 family = "secrets"
 action = "observe"
 field = "path"

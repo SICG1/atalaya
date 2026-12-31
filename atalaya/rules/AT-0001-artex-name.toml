@@ -1,6 +1,5 @@
 id = "AT-0001"
 title = "ARTEX names itself"
-title_es = "ARTEX dice su nombre"
 family = "tool-name"
 action = "block"
 field = "agent"

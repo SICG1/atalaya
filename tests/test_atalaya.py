@@ -1,16 +1,18 @@
 import io
 import json
 import os
+import re
 import tempfile
 import threading
 import time
 import unittest
 from pathlib import Path
 
-from atalaya import log, rules, watch
+from atalaya import i18n, log, rules, watch
 from atalaya.detector import Decision, Detector
 
-DATA = Path(__file__).parent / "data" / "tools"
+ROOT = Path(__file__).parent.parent
+DATA = ROOT / "tests" / "data" / "tools"
 RULES = rules.load()
 CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
@@ -24,6 +26,38 @@ def feed(events, **kw):
     return [x for x in map(d.feed, events) if x]
 
 
+class Languages(unittest.TestCase):
+    def tearDown(self):
+        i18n.use("en")
+
+    def test_every_language_is_complete(self):
+        english = i18n._read("en")["messages"]
+        for code in i18n.LANGUAGES:
+            with self.subTest(code):
+                data = i18n._read(code)
+                self.assertEqual(list(data["messages"]), list(english))
+                for key, text in data["messages"].items():
+                    self.assertEqual(sorted(re.findall(r"{\w+}", text)), sorted(re.findall(r"{\w+}", english[key])), key)
+                if code != "en":
+                    self.assertEqual(set(data["rules"]), {r.id for r in RULES})
+
+    def test_every_language_has_its_guide_with_the_same_commands(self):
+        def commands(name):
+            return re.findall(r"^```bash\n(.*?)^```", (ROOT / name).read_text(encoding="utf-8"), re.M | re.S)
+
+        for code in i18n.LANGUAGES:
+            with self.subTest(code):
+                self.assertEqual(commands("README.md" if code == "en" else f"README.{code}.md"), commands("README.md"))
+
+    def test_the_language_can_be_chosen(self):
+        self.assertEqual(i18n.pick({"LANG": "es_CL.UTF-8"}), "es")
+        self.assertEqual(i18n.pick({"LANG": "es_CL.UTF-8", "ATALAYA_LANG": "ja"}), "ja")
+        self.assertEqual(i18n.pick({"LANG": "C.UTF-8"}), "en")
+        i18n.use("es")
+        d = feed([ev("/", agent="sqlmap/1.8")])[0]
+        self.assertEqual(d.reasons[0]["title"], "Un escáner ofensivo dice su nombre")
+
+
 class Rules(unittest.TestCase):
     def test_every_rule_proves_itself(self):
         self.assertEqual(rules.check(RULES), [])
@@ -31,10 +65,10 @@ class Rules(unittest.TestCase):
     def test_only_the_agent_can_block_on_its_own(self):
         for field in ("path", "referer"):
             with self.assertRaises(ValueError):
-                rules._build(dict(id="X", title="x", title_es="x", family="f", action="block", field=field, pattern="x"))
+                rules._build(dict(id="X", title="x", family="f", action="block", field=field, pattern="x"))
 
     def test_a_counter_can_never_block(self):
-        raw = dict(id="X", title="x", title_es="x", family="f", action="block", counter="agents", threshold=5, window=60)
+        raw = dict(id="X", title="x", family="f", action="block", counter="agents", threshold=5, window=60)
         with self.assertRaises(ValueError):
             rules._build(raw)
 

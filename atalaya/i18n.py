@@ -1,0 +1,38 @@
+"""Messages in the reader's language. One TOML file per language; English fills any gap."""
+import os
+import tomllib
+from pathlib import Path
+
+DIR = Path(__file__).parent / "locales"
+LANGUAGES = sorted(f.stem for f in DIR.glob("*.toml"))
+
+
+def _read(code):
+    return tomllib.loads((DIR / f"{code}.toml").read_text(encoding="utf-8"))
+
+
+_english = _read("en")["messages"]
+_now = {"messages": _english}
+
+
+def pick(environment=os.environ):
+    """ATALAYA_LANG first, then the language of the system."""
+    for name in ("ATALAYA_LANG", "LC_ALL", "LC_MESSAGES", "LANG"):
+        value = environment.get(name)
+        if value:
+            code = value[:2].lower()
+            return code if code in LANGUAGES else "en"
+    return "en"
+
+
+def use(code):
+    global _now
+    _now = _read(code)
+
+
+def t(key, **values):
+    return _now["messages"].get(key, _english[key]).format(**values)
+
+
+def title(rule):
+    return _now.get("rules", {}).get(rule.id, rule.title)

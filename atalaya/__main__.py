@@ -6,8 +6,9 @@ import json
 import sys
 from collections import Counter
 
-from . import __version__, firewall, log, rules, watch
+from . import __version__, firewall, i18n, log, rules, watch
 from .detector import Detector
+from .i18n import t
 
 
 def _allow(path):
@@ -48,30 +49,51 @@ def _source(text):
     return log.source_of(str(net.network_address))
 
 
-def main(argv=None):
-    p = argparse.ArgumentParser(prog="atalaya", description=__doc__)
+def _parser():
+    # shortcut: argparse takes these words from gettext, so they are replaced there; its error texts stay in English
+    words = {"usage: ": t("usage"), "options": t("options"), "positional arguments": t("positional"),
+             "show this help message and exit": t("help"), "show program's version number and exit": t("version")}
+    argparse._ = lambda text: words.get(text, text)
+    language = argparse.ArgumentParser(add_help=False)
+    language.add_argument("--lang", choices=i18n.LANGUAGES, default=argparse.SUPPRESS, help=t("lang"))
+    p = argparse.ArgumentParser(prog="atalaya", description=t("about"), parents=[language])
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="command", required=True)
-    s = sub.add_parser("scan", help="read finished logs and say what was found")
+
+    def command(name):
+        return sub.add_parser(name, help=t(name), description=t(name), parents=[language])
+
+    s = command("scan")
     s.add_argument("logs", nargs="+")
-    s.add_argument("--allow", metavar="FILE", help="addresses that are never reported, one per line")
-    s.add_argument("--json", action="store_true")
-    w = sub.add_parser("watch", help="follow a live log; observes unless --block is given")
+    s.add_argument("--allow", metavar="FILE", help=t("allow_scan"))
+    s.add_argument("--json", action="store_true", help=t("json"))
+    w = command("watch")
     w.add_argument("log")
-    w.add_argument("--allow", metavar="FILE", help="addresses that are never blocked, one per line")
-    w.add_argument("--block", action="store_true", help="really block, with nftables (needs root and --allow)")
-    sub.add_parser("blocked", help="list what is blocked now")
-    u = sub.add_parser("unblock", help="release one address, or everything")
+    w.add_argument("--allow", metavar="FILE", help=t("allow_watch"))
+    w.add_argument("--block", action="store_true", help=t("block"))
+    command("blocked")
+    u = command("unblock")
     u.add_argument("address", nargs="?")
-    u.add_argument("--all", action="store_true")
-    sub.add_parser("check", help="prove every rule with its own examples")
+    u.add_argument("--all", action="store_true", help=t("all"))
+    command("check")
+    return p
+
+
+def main(argv=None):
+    early = argparse.ArgumentParser(add_help=False)
+    early.add_argument("--lang", choices=i18n.LANGUAGES)
+    i18n.use(early.parse_known_args(argv)[0].lang or i18n.pick())
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")   # an old terminal must not stop the program
+    p = _parser()
     a = p.parse_args(argv)
 
     try:
         if a.command == "check":
             ruleset = rules.load()
             errors = rules.check(ruleset)
-            print("\n".join(errors) or f"{len(ruleset)} rules, all examples pass")
+            print("\n".join(errors) or t("rules_ok", n=len(ruleset)))
             return 1 if errors else 0
         if a.command == "scan":
             decisions, total, unread = scan(a.logs, _allow(a.allow) if a.allow else ())
@@ -83,24 +105,23 @@ def main(argv=None):
                 if d.action == "block":
                     print(f"{d.source}: " + "; ".join(f"{r['title']} [{r['rule']}] {r['evidence']!a}" for r in d.reasons))
             count = Counter(d.action for d in decisions)
-            print(f"{total} requests read, {unread} unreadable lines, "
-                  f"{count['block']} would be blocked, {count['observe']} notices")
+            print(t("summary", total=total, unread=unread, blocked=count["block"], notices=count["observe"]))
             return 0
         if a.command == "watch":
             allow = _allow(a.allow) if a.allow else []
             if a.block:
                 if not allow:
-                    p.error("--block needs --allow with your own addresses, so you cannot lock yourself out")
+                    p.error(t("need_allow"))
                 firewall.setup()
             watch.run(a.log, watch.Guard(Detector(rules.load(), allow), a.block))
         elif a.command == "blocked":
             for source, left in firewall.blocked():
-                print(source, f"{left} s left" if left else "")
+                print(source, t("left", n=left) if left else "")
         elif a.command == "unblock":
             if a.all == bool(a.address):
-                p.error("give one address or --all")
+                p.error(t("one_or_all"))
             firewall.unblock_all() if a.all else firewall.unblock(_source(a.address))
-            print("done")
+            print(t("done"))
     except KeyboardInterrupt:
         return 0
     except (OSError, EOFError, ValueError, RuntimeError) as e:

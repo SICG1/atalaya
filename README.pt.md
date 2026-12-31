@@ -1,0 +1,66 @@
+# Atalaya
+
+[English](README.md) | [Español](README.es.md) | **Português** | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+
+Atalaya lê o registro do seu servidor web, reconhece ferramentas ofensivas como ARTEX, HexStrike, sqlmap ou Nuclei e pode bloqueá-las com nftables. É um programa pequeno em Python, sem dependências. Cada decisão explica o motivo.
+
+## Experimente com um registro que você já tem
+
+Precisa de Python 3.11 ou mais recente. Isto só lê. Aceita o formato *combined*, padrão do nginx e do Apache, também em arquivos `.gz`.
+
+```bash
+git clone https://github.com/SICG1/atalaya
+cd atalaya
+python3 -m atalaya scan /var/log/nginx/access.log
+```
+
+## Escolha o idioma
+
+Atalaya usa o idioma do sistema. Para escolher outro, troque `es` pelo código desejado: `de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `pt`, `ru` ou `zh`.
+
+```bash
+python3 -m atalaya --lang es scan /var/log/nginx/access.log
+export ATALAYA_LANG=es
+```
+
+## Acompanhe um registro ao vivo
+
+Só observa. Deixe assim alguns dias e revise o que teria sido bloqueado.
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log
+```
+
+## Bloqueie
+
+Escreva os seus próprios endereços em `allow.txt`, um por linha: escritório, monitoramento e testadores autorizados. Depois, no Linux e como root:
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block
+python3 -m atalaya blocked
+python3 -m atalaya unblock 203.0.113.9
+python3 -m atalaya unblock --all
+```
+
+## Quando bloqueia
+
+1. Uma ferramenta diz o próprio nome ou esconde um ataque nele.
+2. Em dez minutos chegam dois tipos diferentes de sinal, em requisições separadas, e um deles é um ataque.
+3. Alguém procura segredos, painéis de vários produtos e muitas páginas que não existem.
+
+## Comparação
+
+| | Ferramentas ofensivas bloqueadas | Sessões do ARTEX bloqueadas | Endereços bloqueados em tráfego normal |
+|---|---|---|---|
+| **Atalaya** | **8 / 8** | **16 / 19** | **0** |
+| CrowdSec 1.8.3 | 7 / 8 | 16 / 19 | 5 |
+| nginx Ultimate Bad Bot Blocker | 3 / 8 | 11 / 19 | 66 |
+| Fail2ban 1.1.1 | 2 / 8 | 4 / 19 | 2 |
+
+Os mesmos registros e as regras de fábrica de cada programa, em 31 de dezembro de 2026. A tabela com outros doze projetos está na [guia em inglês](README.md#how-it-compares).
+
+## Limites
+
+O bloqueio dura uma hora e aumenta a cada repetição, até um dia, com no máximo 20 por hora. Atrás de um proxy ou CDN, use `watch` sem `--block`. Atalaya não vê o conteúdo das requisições e um atacante paciente pode passar. É mais uma camada: não substitui as atualizações. Detalhes na [guia em inglês](README.md).
+
+Use em servidores próprios ou que você tenha permissão de proteger. [Licença MIT](LICENSE). Correções desta tradução são bem-vindas: [CONTRIBUTING.md](CONTRIBUTING.md).

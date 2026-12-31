@@ -1,6 +1,5 @@
 id = "AT-0008"
 title = "Attack hidden in the referring page"
-title_es = "Ataque escondido en la página de origen"
 family = "attack-command"
 action = "observe"
 field = "referer"

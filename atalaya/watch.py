@@ -7,6 +7,7 @@ import time
 from collections import deque
 
 from . import firewall, log
+from .i18n import t
 
 FIRST_BLOCK = 3600        # one hour; each repetition multiplies it
 REPEAT = 4
@@ -58,7 +59,7 @@ class Guard:
         record = {"time": int(decision.time), "source": decision.source, "action": decision.action,
                   "reasons": decision.reasons}
         if decision.action == "block":
-            record |= self._apply(decision) if self.block else {"applied": False, "why": "observation mode"}
+            record |= self._apply(decision) if self.block else {"applied": False, "why": t("observing")}
             if self.block and not record["applied"]:
                 self.detector.retry_soon(decision.source)
         print(json.dumps(record, ensure_ascii=True), file=self.out, flush=True)
@@ -70,9 +71,9 @@ class Guard:
             self.applied.popleft()
         net = ipaddress.ip_network(d.source)
         if any(net.version == n.version and net.subnet_of(n) for n in INTERNAL):
-            return {"applied": False, "why": "internal address: if it is your proxy, log the real client address"}
+            return {"applied": False, "why": t("internal")}
         if len(self.applied) >= MAX_PER_HOUR:
-            return {"applied": False, "why": f"limit of {MAX_PER_HOUR} blocks per hour reached"}
+            return {"applied": False, "why": t("cap", n=MAX_PER_HOUR)}
         times = self.history.get(d.source, 0)
         seconds = min(FIRST_BLOCK * REPEAT**times, LONGEST_BLOCK)
         try:
@@ -91,7 +92,7 @@ def run(path, guard):
         if event is None:
             unread += 1
             if unread in (1, 100, 10000):
-                print(f"atalaya: {unread} lines could not be read; is the log in the combined format?", file=sys.stderr)
+                print("atalaya: " + t("unread", n=unread), file=sys.stderr)
         decision = event and guard.detector.feed(event)
         if decision:
             guard.handle(decision)

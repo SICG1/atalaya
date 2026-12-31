@@ -1,0 +1,66 @@
+# Atalaya
+
+[English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | **中文** | [日本語](README.ja.md) | [한국어](README.ko.md)
+
+Atalaya 读取您的 Web 服务器日志，识别 ARTEX、HexStrike、sqlmap、Nuclei 等攻击工具，并可用 nftables 将其封禁。它是一个小型 Python 程序，没有任何依赖。每个决定都会说明原因。
+
+## 用已有的日志试一试
+
+需要 Python 3.11 或更高版本。此命令只读取。支持 nginx 和 Apache 默认的 *combined* 格式，也支持 `.gz` 文件。
+
+```bash
+git clone https://github.com/SICG1/atalaya
+cd atalaya
+python3 -m atalaya scan /var/log/nginx/access.log
+```
+
+## 选择语言
+
+Atalaya 使用系统语言。如需其他语言，请把 `es` 换成所需代码：`de`、`en`、`es`、`fr`、`it`、`ja`、`ko`、`pt`、`ru` 或 `zh`。
+
+```bash
+python3 -m atalaya --lang es scan /var/log/nginx/access.log
+export ATALAYA_LANG=es
+```
+
+## 跟踪实时日志
+
+它只观察。请先这样运行几天，再检查哪些地址本会被封禁。
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log
+```
+
+## 封禁
+
+把您自己的地址写入 `allow.txt`，每行一个：办公室、监控系统和获得授权的测试人员。然后在 Linux 上以 root 身份运行：
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block
+python3 -m atalaya blocked
+python3 -m atalaya unblock 203.0.113.9
+python3 -m atalaya unblock --all
+```
+
+## 何时封禁
+
+1. 工具自报名称，或在名称中隐藏攻击。
+2. 十分钟内在不同请求中出现两类不同的信号，且其中一类是攻击。
+3. 有人同时寻找机密、多种产品的管理面板和大量不存在的页面。
+
+## 对比
+
+| | 封禁的攻击工具 | 封禁的 ARTEX 会话 | 普通流量中被封禁的地址 |
+|---|---|---|---|
+| **Atalaya** | **8 / 8** | **16 / 19** | **0** |
+| CrowdSec 1.8.3 | 7 / 8 | 16 / 19 | 5 |
+| nginx Ultimate Bad Bot Blocker | 3 / 8 | 11 / 19 | 66 |
+| Fail2ban 1.1.1 | 2 / 8 | 4 / 19 | 2 |
+
+使用相同的日志和每个程序自带的规则，测量于 2026 年 12 月 31 日。与另外十二个项目的对比表见[英文指南](README.md#how-it-compares)。
+
+## 局限
+
+封禁持续一小时，每次重复都会延长，最长一天，每小时最多 20 次。如果服务器位于代理或 CDN 之后，请使用不带 `--block` 的 `watch`。Atalaya 看不到请求内容，有耐心的攻击者可能会通过。它只是多一层防护，不能代替更新。详情见[英文指南](README.md)。
+
+请仅用于您自己的或获准保护的服务器。[MIT 许可证](LICENSE)。欢迎改进本翻译：[CONTRIBUTING.md](CONTRIBUTING.md)。

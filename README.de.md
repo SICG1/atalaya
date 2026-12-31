@@ -1,0 +1,66 @@
+# Atalaya
+
+[English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | **Deutsch** | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+
+Atalaya liest das Protokoll Ihres Webservers, erkennt Angriffswerkzeuge wie ARTEX, HexStrike, sqlmap oder Nuclei und kann sie mit nftables sperren. Es ist ein kleines Python-Programm ohne Abhängigkeiten. Jede Entscheidung nennt ihren Grund.
+
+## Mit einem vorhandenen Protokoll ausprobieren
+
+Sie brauchen Python 3.11 oder neuer. Dieser Befehl liest nur. Gelesen wird das Format *combined*, der Standard von nginx und Apache, auch als `.gz`.
+
+```bash
+git clone https://github.com/SICG1/atalaya
+cd atalaya
+python3 -m atalaya scan /var/log/nginx/access.log
+```
+
+## Sprache wählen
+
+Atalaya nutzt die Sprache des Systems. Für eine andere ersetzen Sie `es` durch das gewünschte Kürzel: `de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `pt`, `ru` oder `zh`.
+
+```bash
+python3 -m atalaya --lang es scan /var/log/nginx/access.log
+export ATALAYA_LANG=es
+```
+
+## Ein laufendes Protokoll verfolgen
+
+Es beobachtet nur. Lassen Sie es einige Tage so laufen und prüfen Sie, was gesperrt worden wäre.
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log
+```
+
+## Sperren
+
+Schreiben Sie Ihre eigenen Adressen in `allow.txt`, eine pro Zeile: Büro, Überwachung und genehmigte Tester. Danach unter Linux und als root:
+
+```bash
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block
+python3 -m atalaya blocked
+python3 -m atalaya unblock 203.0.113.9
+python3 -m atalaya unblock --all
+```
+
+## Wann gesperrt wird
+
+1. Ein Werkzeug nennt seinen Namen oder versteckt darin einen Angriff.
+2. Innerhalb von zehn Minuten kommen zwei verschiedene Arten von Signalen in getrennten Anfragen, und eine ist ein Angriff.
+3. Jemand sucht Geheimnisse, Verwaltungsseiten mehrerer Produkte und viele Seiten, die es nicht gibt.
+
+## Vergleich
+
+| | Gesperrte Angriffswerkzeuge | Gesperrte ARTEX-Sitzungen | Gesperrte Adressen im normalen Verkehr |
+|---|---|---|---|
+| **Atalaya** | **8 / 8** | **16 / 19** | **0** |
+| CrowdSec 1.8.3 | 7 / 8 | 16 / 19 | 5 |
+| nginx Ultimate Bad Bot Blocker | 3 / 8 | 11 / 19 | 66 |
+| Fail2ban 1.1.1 | 2 / 8 | 4 / 19 | 2 |
+
+Dieselben Protokolle und die mitgelieferten Regeln jedes Programms, 31. Dezember 2026. Die Tabelle mit zwölf weiteren Projekten steht in der [englischen Anleitung](README.md#how-it-compares).
+
+## Grenzen
+
+Eine Sperre dauert eine Stunde und wächst mit jeder Wiederholung bis zu einem Tag, höchstens 20 pro Stunde. Hinter einem Proxy oder CDN nutzen Sie `watch` ohne `--block`. Atalaya sieht den Inhalt der Anfragen nicht, und ein geduldiger Angreifer kann durchkommen. Es ist eine weitere Schicht und ersetzt keine Aktualisierungen. Einzelheiten in der [englischen Anleitung](README.md).
+
+Nur für eigene Server oder solche, die Sie schützen dürfen. [MIT-Lizenz](LICENSE). Korrekturen dieser Übersetzung sind willkommen: [CONTRIBUTING.md](CONTRIBUTING.md).

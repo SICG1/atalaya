@@ -1,6 +1,5 @@
 id = "AT-0003"
 title = "HexStrike or NyxStrike names itself"
-title_es = "HexStrike o NyxStrike dice su nombre"
 family = "tool-name"
 action = "block"
 field = "agent"

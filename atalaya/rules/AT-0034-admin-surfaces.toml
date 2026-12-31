@@ -1,6 +1,5 @@
 id = "AT-0034"
 title = "Probes panels of several products"
-title_es = "Prueba paneles de varios productos"
 family = "admin-surfaces"
 action = "observe"
 field = "path"

@@ -1,6 +1,5 @@
 id = "AT-0032"
 title = "Tries to read files outside the site"
-title_es = "Intenta leer archivos fuera del sitio"
 family = "attack-traversal"
 action = "observe"
 field = "path"

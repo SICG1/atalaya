@@ -1,6 +1,5 @@
 id = "AT-0033"
 title = "Command or template injection attempt"
-title_es = "Intento de inyección de comandos o plantillas"
 family = "attack-command"
 action = "observe"
 field = "path"

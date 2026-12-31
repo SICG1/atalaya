@@ -1,6 +1,5 @@
 id = "AT-0031"
 title = "Script injection attempt"
-title_es = "Intento de inyección de scripts"
 family = "attack-xss"
 action = "observe"
 field = "path"

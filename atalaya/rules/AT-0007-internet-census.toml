@@ -1,6 +1,5 @@
 id = "AT-0007"
 title = "Internet census program, also used by universities"
-title_es = "Programa de censo de internet, que también usan universidades"
 family = "census"
 action = "observe"
 field = "agent"

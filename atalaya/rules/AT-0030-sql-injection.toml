@@ -1,6 +1,5 @@
 id = "AT-0030"
 title = "SQL injection attempt"
-title_es = "Intento de inyección SQL"
 family = "attack-sql"
 action = "observe"
 field = "path"

@@ -3,6 +3,8 @@ import ipaddress
 import re
 from dataclasses import dataclass, field
 
+from . import i18n
+
 WINDOW = 600        # seconds that a signal is remembered
 FAMILIES = 2        # signals of this many different families, together, mean an attack
 SEARCHING = {"secrets", "admin-surfaces", "automation"}  # all three: a dictionary of hidden pages is being tried
@@ -113,7 +115,7 @@ class Detector:
 
     @staticmethod
     def _reasons(values):
-        return [{"rule": v[2].id, "title": v[2].title, "evidence": v[3]} for v in values]
+        return [{"rule": v[2].id, "title": i18n.title(v[2]), "evidence": v[3]} for v in values]
 
     def retry_soon(self, source, seconds=60):
         """The block was not applied: decide again in a minute instead of forgetting the source."""

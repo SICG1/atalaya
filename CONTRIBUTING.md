@@ -9,7 +9,6 @@ One rule is one file in `atalaya/rules/`. Copy a similar one and change it:
 ```toml
 id = "AT-0050"
 title = "What it detects"
-title_es = "Qué detecta"
 family = "attack-sql"        # rules of the same kind share a family
 action = "observe"           # a new rule starts by observing
 field = "path"               # "path" or "agent"
@@ -29,7 +28,13 @@ python3 -m unittest discover -s tests
 python3 tests/measure.py
 ```
 
+Then add the title of the rule to every file in `atalaya/locales/`. If you do not know a language, put the English title and say so: somebody will translate it.
+
 Only rules about the agent can block on their own: another site can forge the path. A rule moves from `observe` to `block` in a separate pull request, with proof that it raised no false alarms on real traffic.
+
+## A language
+
+Each language is one file in `atalaya/locales/` and one guide, `README.<code>.md`. To add one, copy `en.toml` and a guide, and translate the text. Keep `{n}` and the commands as they are; the tests compare them. The first translations have not been reviewed by native speakers, so corrections are very welcome.
 
 ## A false alarm
 
@@ -53,8 +58,13 @@ Una regla es un archivo en `atalaya/rules/`. Copie una parecida y cámbiela, com
 2. Escriba usted la regla. No pegue reglas de otros proyectos: su licencia puede no permitirlo.
 3. No incluya direcciones, nombres ni claves de personas reales. Use `203.0.113.0/24` y `2001:db8::/32`.
 4. Ejecute las tres comprobaciones del ejemplo.
+5. Agregue el título de la regla a cada archivo de `atalaya/locales/`. Si no conoce un idioma, deje el título en inglés y dígalo: alguien lo traducirá.
 
 Solo las reglas sobre el nombre del programa pueden bloquear por sí solas, porque otro sitio puede falsificar la ruta. Una regla pasa de observar a bloquear en una propuesta aparte, con prueba de que no dio falsas alarmas en tráfico real.
+
+## Un idioma
+
+Cada idioma es un archivo en `atalaya/locales/` y una guía, `README.<código>.md`. Para agregar uno, copie `en.toml` y una guía, y traduzca el texto. Deje igual `{n}` y los comandos: las pruebas los comparan. Hablantes nativos aún no revisan las primeras traducciones, así que toda corrección es bienvenida.
 
 ## Una falsa alarma
 
