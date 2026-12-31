@@ -84,7 +84,7 @@ Atalaya fue el único que no bloqueó a nadie en el tráfico normal. De las cinc
 
 | Proyecto | Conoce a ARTEX | Mira la conducta | Lee el registro que ya tiene | Bloquea en su servidor | Puede partir observando | El bloqueo caduca | Idiomas | Qué necesita |
 |---|---|---|---|---|---|---|---|---|
-| **Atalaya** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **10** | **Solo Python** |
+| **Atalaya** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **10** | **Python; nftables para bloquear** |
 | [ai-defence-kit](https://github.com/giorgipirveli/ai-defence-kit) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx y Fail2ban |
 | [Hlín](https://github.com/kelkalot/hlin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx; Zeek para su sensor |
 | [AgentMirage](https://github.com/L4zyK0ala/AgentMirage) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | Su sensor delante del sitio |

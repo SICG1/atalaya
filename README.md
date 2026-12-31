@@ -84,7 +84,7 @@ Atalaya was the only one that blocked nobody in the ordinary traffic. Of the fiv
 
 | Project | Knows ARTEX | Looks at behaviour | Reads the log you already have | Blocks on your server | Can start by observing | Blocks expire | Languages | What you need |
 |---|---|---|---|---|---|---|---|---|
-| **Atalaya** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **10** | **Only Python** |
+| **Atalaya** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **10** | **Python; nftables to block** |
 | [ai-defence-kit](https://github.com/giorgipirveli/ai-defence-kit) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx and Fail2ban |
 | [Hlín](https://github.com/kelkalot/hlin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx; Zeek for its sensor |
 | [AgentMirage](https://github.com/L4zyK0ala/AgentMirage) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | Its sensor in front of the site |
