@@ -50,6 +50,8 @@ programs = "listet installierte Programme mit bekannten Lücken; fragt osv.dev u
 no_programs = "die Programmprüfung funktioniert nur unter Debian und Ubuntu"
 programs_summary = "{n} Programme mit bekannten Lücken, {u} mit bereiter Aktualisierung, {k} mit ausgenutzten Lücken"
 only_watched = "das Protokoll eines anderen Servers wird nur überwacht: Zum Sperren Atalaya dort starten"
+mcp = "lässt einen Assistenten wie Claude die Warnungen über MCP lesen; nur lesend"
+nginx_login = "nginx sperrt nur die Website: Nutzen Sie nftables für den Zugang zum Server"
 
 [panel]
 roles = "Rollen"

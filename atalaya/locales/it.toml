@@ -50,6 +50,8 @@ programs = "elenca i programmi installati con falle note; interroga osv.dev e gi
 no_programs = "il controllo dei programmi funziona solo su Debian e Ubuntu"
 programs_summary = "{n} programmi con falle note, {u} con aggiornamento pronto, {k} con falle già sfruttate"
 only_watched = "il registro di un altro server viene solo sorvegliato: per bloccare, esegua Atalaya lì"
+mcp = "permette a un assistente come Claude di leggere gli avvisi, con MCP; sola lettura"
+nginx_login = "nginx chiude solo il sito: usi nftables per chiudere l'accesso al server"
 
 [panel]
 roles = "Ruoli"

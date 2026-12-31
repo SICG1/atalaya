@@ -55,6 +55,7 @@ class Detector:
         self.login_rules = [r for r in rules if r.counter in LOGIN_COUNTERS]
         self.logins = {}               # address -> its failed connections; kept a day, because some try slowly
         self.allow = [ipaddress.ip_network(n, strict=False) for n in allow]
+        self.rules, self.known_list = rules, known
         self.known = Lookup(known)
         self._attempts = 0
         self.impostor = impostor
@@ -62,6 +63,10 @@ class Detector:
         self._by_agent = lru_cache(1024)(self._agent_matches)   # a few programs make most of the requests
         self.state = {}
         self._next_cleanup = 0.0
+
+    def another(self):
+        """The same rules with an empty memory. What one server says must not decide about another."""
+        return Detector(self.rules, [str(n) for n in self.allow], self.known_list, self.impostor)
 
     def _agent_matches(self, agent):
         found = ((r, r.pattern.search(agent)) for r in self.agent_patterns)
@@ -79,10 +84,12 @@ class Detector:
         if self._allowed(e.source):
             return None
         self._cleanup(e.time)
-        if e.source not in self.state and len(self.state) >= MAX_SOURCES:
+        # The website and the door of the server are apart: a block of one must not silence the other.
+        key = ("login", e.source) if e.method == "LOGIN" else e.source
+        if key not in self.state and len(self.state) >= MAX_SOURCES:
             del self.state[next(iter(self.state))]
-        s = self.state.pop(e.source, None) or _State()
-        self.state[e.source] = s       # keep the dictionary ordered by last use
+        s = self.state.pop(key, None) or _State()
+        self.state[key] = s            # keep the dictionary ordered by last use
         s.last = e.time
         if self.known.sizes and e.source in self.known:
             self._count(s, "known_address", e.source, e.time)
@@ -211,9 +218,10 @@ class Detector:
 
     def retry_soon(self, source, seconds=60):
         """The block was not applied: decide again in a minute instead of forgetting the source."""
-        if source in self.state:
-            s = self.state[source]
-            s.blocked_at = s.last - WINDOW + seconds
+        for key in (source, ("login", source)):
+            if key in self.state:
+                s = self.state[key]
+                s.blocked_at = s.last - WINDOW + seconds
 
     def _suspect(self, s, name, value, e, crawler):
         """Keep apart what a search engine asks for. If the DNS says that it is not one, all of it counts."""

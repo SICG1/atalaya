@@ -33,6 +33,8 @@ class Event(NamedTuple):
 
 # A line of the system log: when, server, program and text.
 SYSTEM = re.compile(r"(\d{4}-\d\d-\d\dT\S+|[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d) (\S+) ([^\s\[:]+)(?:\[\d+\])?: (.*)")
+SYSTEM_START = re.compile(r"\d{4}-\d\d-\d\dT|[A-Z][a-z]{2} [ \d]\d \d\d:")
+SSH = ("sshd", "sshd-session")
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # The user name is chosen by the attacker and may contain " from 192.0.2.1 port 22": the true address is the last one.
 FAILED = re.compile(r"(?:message repeated \d+ times: \[ )?Failed (?!publickey|none)\S+ for (?:invalid user )?(?P<user>.*)"
@@ -106,6 +108,8 @@ def _parse_json(line):
     """The first name of each line is Caddy's, then Traefik's, then the usual ones in nginx."""
     try:
         d = _load(line)
+        if "__REALTIME_TIMESTAMP" in d:
+            return _parse_journal(d)
         address = str(_first(d, "request/client_ip", "request/remote_ip", "ClientHost", "remote_addr"))
         source = source_of(address)
         when = _first(d, "ts", "StartUTC", "time_iso8601", "time_local", "msec", "time")
@@ -141,14 +145,30 @@ def _system_stamp(when):
 
 
 def _parse_system(line):
-    """Logins become requests of an address; the rest is something that happened in a server."""
     m = SYSTEM.fullmatch(line.rstrip("\n"))
     if not m:
         return None
     when, host, program, text = m.groups()
     try:
-        time = _system_stamp(when)
-        if program in ("sshd", "sshd-session"):
+        return _happened(_system_stamp(when), host, program, text)
+    except ValueError:
+        return None
+
+
+def _parse_journal(d):
+    """The journal says who wrote each line. In a text file any user of the server can pretend to be sshd."""
+    program, text = str(d.get("SYSLOG_IDENTIFIER") or d.get("_COMM") or ""), d.get("MESSAGE")
+    if not isinstance(text, str):                 # the journal gives a list of numbers when it is not text
+        text = bytes(text or ()).decode(errors="replace")
+    if d.get("_UID") != "0" and program != "sudo":
+        program = f"user {d.get('_UID')} as {program}"
+    return _happened(int(d["__REALTIME_TIMESTAMP"]) / 1e6, str(d.get("_HOSTNAME") or "?"), program, text)
+
+
+def _happened(time, host, program, text):
+    """Logins become requests of an address; the rest is something that happened in a server."""
+    try:
+        if program in SSH:
             if f := FAILED.fullmatch(text):
                 user, address, port = (f["user"] or f["user2"] or f["user3"] or "", f["ip"] or f["ip2"] or f["ip3"],
                                        f["port"] or f["port2"] or f["port3"])
@@ -165,12 +185,14 @@ def _parse_system(line):
 
 
 def parse(line):
+    if SYSTEM_START.match(line):                  # first: a user name may contain a whole line of a web log
+        return _parse_system(line[:MAX_LINE])
     if line.startswith("{"):
         return _parse_json(line[:MAX_JSON])
     line = line[:MAX_LINE]
     m = LINE.match(line) or LOOSE.match(line)
     if not m:
-        return _parse_system(line)
+        return None
     address, when, request, status, referer, agent = m.groups()
     try:
         source = source_of(address)

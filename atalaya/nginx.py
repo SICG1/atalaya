@@ -4,6 +4,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from .i18n import t
+
 
 class Nginx:
     def __init__(self, path, clock=time.time, run=subprocess.run):
@@ -43,6 +45,8 @@ class Nginx:
         self._write(self._live())
 
     def block(self, source, seconds, login=False):
+        if login:
+            raise RuntimeError(t("nginx_login"))
         self._write(self._live() | {source: int(self.clock() + seconds)})
 
     def expire(self):

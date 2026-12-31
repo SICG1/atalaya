@@ -4,14 +4,15 @@ family = "file-change"
 action = "observe"
 technique = "T1565.001"
 field = "file"
-pattern = '''^(added|changed|deleted|permissions) .+'''
+pattern = '''^(added|changed|deleted|permissions|unreadable) .+'''
 detects = [
   '''changed /etc/hosts''',
   '''added /etc/cron.d/update''',
   '''deleted /var/www/index.html''',
   '''permissions /etc/shadow''',
+  '''unreadable /var/www/uploads/a/''',
 ]
 ignores = [
-  '''unreadable /etc/shadow''',
+  '''nothing /etc/shadow''',
   '''changed''',
 ]

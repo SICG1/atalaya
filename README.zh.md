@@ -1,8 +1,20 @@
-# Atalaya
+<p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
+
+<p align="center">
+<a href="CHANGELOG.md"><img alt="版本 0.5.0" src="https://img.shields.io/badge/版本-0.5.0-3f9c97"></a>
+<a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
+<a href="pyproject.toml"><img alt="依赖 无" src="https://img.shields.io/badge/依赖-无-3f9c97"></a>
+<a href="CONTRIBUTING.md"><img alt="语言 10" src="https://img.shields.io/badge/语言-10-3f9c97"></a>
+<a href="atalaya/rules"><img alt="规则 41" src="https://img.shields.io/badge/规则-41-ff7a5c"></a>
+<a href="LICENSE"><img alt="许可证 MIT" src="https://img.shields.io/badge/许可证-MIT-3f9c97"></a>
+<a href="SECURITY.md"><img alt="漏洞奖励计划 名人堂" src="https://img.shields.io/badge/漏洞奖励计划-名人堂-b7770d"></a>
+</p>
 
 [English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | **中文** | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 Atalaya 读取您的 Web 服务器日志，识别 ARTEX、HexStrike、sqlmap、Nuclei 等攻击工具，并可用 nftables 将其封禁。它是一个小型 Python 程序，没有任何依赖。每个决定都会说明原因。
+
+![Atalaya 读取什么、如何判断、做什么](docs/img/flow.zh.svg)
 
 ## 用已有的日志试一试
 
@@ -74,6 +86,18 @@ python3 -m atalaya programs
 - **程序。** `--programs` 每天查询一次已知漏洞。支持 Debian 和 Ubuntu，会把程序名称和版本发送到 osv.dev。
 - **其他服务器。** `ssh://服务器/路径` 通过 SSH 读取日志，无需在那里安装任何东西。只监视，不封锁。
 
+## 向您的助手提问
+
+Claude 或其他支持 MCP 的助手可以读取警报，并回答这样的问题：昨晚有人进入服务器吗？
+
+```bash
+pipx install git+https://github.com/SICG1/atalaya
+claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
+claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+```
+
+第二条命令使用本机的面板，第三条通过 SSH 使用服务器上的面板。助手只能读取：不会封禁、不会关闭警报，也不会修改数据库。它读到的页面和名称由攻击者写成，请先核实再行动。它读到的内容会发送给提供该助手的公司。
+
 ## 何时封禁
 
 1. 工具自报名称，或在名称中隐藏攻击。
@@ -96,5 +120,7 @@ python3 -m atalaya programs
 ## 局限
 
 封禁持续一小时，每次重复都会延长，最长一天，每小时最多 20 次。在代理或 CDN 之后，请使用 `--nginx` 封禁。Atalaya 看不到请求内容，有耐心的攻击者可能会通过。它只是多一层防护，不能代替更新。详情见[英文指南](README.md)。
+
+**在 Atalaya 中发现了漏洞？** 请私下报告，您的名字将进入[名人堂](HALL_OF_FAME.md)。规则见 [SECURITY.md](SECURITY.md)。
 
 请仅用于您自己的或获准保护的服务器。[MIT 许可证](LICENSE)。欢迎改进本翻译：[CONTRIBUTING.md](CONTRIBUTING.md)。

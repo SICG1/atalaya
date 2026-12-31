@@ -40,6 +40,7 @@ class Engine:
         self.rules = [*detector.agent_patterns, *detector.patterns, *detector.counting, *detector.login_rules, *detector.host_patterns]
         self.lock = threading.RLock()           # the detector is not made for two threads
         self.recent, self.live, self.minutes = {}, {}, {}
+        self.distant = {}                       # one detector for each other server
         self.logs = {p: {"path": p, "read": 0, "unread": 0, "last": None, "error": "", "ready": False} for p in paths}
         self.version, self.changed = 0, threading.Condition()
         self.files = files.Watched(store, watched, ignore)
@@ -73,7 +74,7 @@ class Engine:
             q.append(event)
             if len(self.recent) > REMEMBERED:
                 del self.recent[next(iter(self.recent))]
-        decision = self.detector.feed(event)
+        decision = self._detector(event).feed(event)
         if decision is None:
             return bool(alert_id)
         before = [] if alert_id else list(self.recent.pop(event.source, ()))
@@ -92,10 +93,17 @@ class Engine:
                 self.store.note(alert_id, "Atalaya", "refused", record["why"])
         return True
 
+    def _detector(self, event):
+        if not event.host:
+            return self.detector
+        if event.host not in self.distant:
+            self.distant[event.host] = self.detector.another()
+        return self.distant[event.host]
+
     def _inside(self, event, tell):
         if event.host:
             event = event._replace(source="@" + event.host)
-        decision = self.detector.feed(event)
+        decision = self._detector(event).feed(event)
         if decision is None:
             return False
         self.store.request(self.store.report(decision, None, []), event)
@@ -136,7 +144,7 @@ class Engine:
     def follow(self, path, distant=None):
         """A log of this computer is acted upon. One from another server is only watched: nobody can be blocked from here."""
         state, pending, told, started, until, began = self.logs[path], 0, time.monotonic(), time.time(), 0.0, None
-        host = distant[0] if distant else ""
+        host, fresh = distant[0] if distant else "", False
 
         def begin():
             nonlocal until, began
@@ -180,8 +188,10 @@ class Engine:
             state["read"] += 1
             state["last"] = event.time
             pending += 1
-            fresh = not distant or event.time > started
+            fresh, was = not distant or event.time > started, fresh
             with self.lock:
+                if distant and fresh and not was:       # as in load(): the past blocked nobody
+                    self._detector(event).decide_again()
                 self.feed(event, act=fresh and not host, tell=bool(host) and event.time > time.time() - watch.RECENT)
             if time.monotonic() - told > 1:
                 settle()

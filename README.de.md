@@ -1,8 +1,20 @@
-# Atalaya
+<p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
+
+<p align="center">
+<a href="CHANGELOG.md"><img alt="Version 0.5.0" src="https://img.shields.io/badge/Version-0.5.0-3f9c97"></a>
+<a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
+<a href="pyproject.toml"><img alt="Abhängigkeiten keine" src="https://img.shields.io/badge/Abhängigkeiten-keine-3f9c97"></a>
+<a href="CONTRIBUTING.md"><img alt="Sprachen 10" src="https://img.shields.io/badge/Sprachen-10-3f9c97"></a>
+<a href="atalaya/rules"><img alt="Regeln 41" src="https://img.shields.io/badge/Regeln-41-ff7a5c"></a>
+<a href="LICENSE"><img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3f9c97"></a>
+<a href="SECURITY.md"><img alt="Bug Bounty Ruhmeshalle" src="https://img.shields.io/badge/Bug%20Bounty-Ruhmeshalle-b7770d"></a>
+</p>
 
 [English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | **Deutsch** | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 Atalaya liest das Protokoll Ihres Webservers, erkennt Angriffswerkzeuge wie ARTEX, HexStrike, sqlmap oder Nuclei und kann sie mit nftables sperren. Es ist ein kleines Python-Programm ohne Abhängigkeiten. Jede Entscheidung nennt ihren Grund.
+
+![Was Atalaya liest, wie es entscheidet und was es tut](docs/img/flow.de.svg)
 
 ## Mit einem vorhandenen Protokoll ausprobieren
 
@@ -74,6 +86,18 @@ python3 -m atalaya programs
 - **Programme.** `--programs` fragt einmal täglich nach bekannten Lücken. Es funktioniert unter Debian und Ubuntu und sendet Namen und Versionen der Programme an osv.dev.
 - **Andere Server.** `ssh://server/pfad` liest ein Protokoll über SSH, ohne dort etwas zu installieren. Es überwacht nur und sperrt nicht.
 
+## Fragen Sie Ihren Assistenten
+
+Claude oder ein anderer Assistent mit MCP liest die Warnungen und beantwortet Fragen wie: Ist heute Nacht jemand in den Server eingedrungen?
+
+```bash
+pipx install git+https://github.com/SICG1/atalaya
+claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
+claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+```
+
+Der zweite Befehl nutzt das Panel dieses Computers, der dritte das eines Servers über SSH. Der Assistent kann nur lesen: Er sperrt nichts, schließt keine Warnung und ändert die Datenbank nicht. Seiten und Namen, die er liest, stammen von Angreifern. Prüfen Sie also, bevor Sie handeln. Was er liest, geht an den Anbieter des Assistenten.
+
 ## Wann gesperrt wird
 
 1. Ein Werkzeug nennt seinen Namen oder versteckt darin einen Angriff.
@@ -96,5 +120,7 @@ Dieselben Protokolle und die mitgelieferten Regeln jedes Programms, 31. Dezember
 ## Grenzen
 
 Eine Sperre dauert eine Stunde und wächst mit jeder Wiederholung bis zu einem Tag, höchstens 20 pro Stunde. Hinter einem Proxy oder CDN sperren Sie mit `--nginx`. Atalaya sieht den Inhalt der Anfragen nicht, und ein geduldiger Angreifer kann durchkommen. Es ist eine weitere Schicht und ersetzt keine Aktualisierungen. Einzelheiten in der [englischen Anleitung](README.md).
+
+**Haben Sie eine Schwachstelle in Atalaya gefunden?** Melden Sie sie vertraulich und kommen Sie in die [Ruhmeshalle](HALL_OF_FAME.md). Die Regeln stehen in [SECURITY.md](SECURITY.md).
 
 Nur für eigene Server oder solche, die Sie schützen dürfen. [MIT-Lizenz](LICENSE). Korrekturen dieser Übersetzung sind willkommen: [CONTRIBUTING.md](CONTRIBUTING.md).

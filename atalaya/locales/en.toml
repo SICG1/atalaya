@@ -50,6 +50,8 @@ programs = "list installed programs with known flaws; it asks osv.dev and github
 no_programs = "checking programs only works on Debian and Ubuntu"
 programs_summary = "{n} programs with known flaws, {u} with an update ready, {k} with flaws that attackers are using"
 only_watched = "a log from another server is only watched: run Atalaya there to block"
+mcp = "let an assistant such as Claude read the alerts, with MCP; it can only read"
+nginx_login = "nginx only closes the website: use nftables to close the door of the server"
 
 [panel]
 roles = "Roles"

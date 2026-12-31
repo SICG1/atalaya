@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use Atalaya in your work, please cite it with these data."
+title: "Atalaya: detection and blocking of offensive tools from server logs"
+type: software
+authors:
+  - family-names: "Cifuentes Gómez"
+    given-names: "Sebastián Ignacio"
+    alias: SICG1
+version: 0.5.0
+date-released: 2026-12-31
+license: MIT
+repository-code: "https://github.com/SICG1/atalaya"
+keywords: [security, intrusion-detection, log-analysis, nginx, apache, nftables, mitre-attack, mcp]

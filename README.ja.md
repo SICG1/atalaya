@@ -1,8 +1,20 @@
-# Atalaya
+<p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
+
+<p align="center">
+<a href="CHANGELOG.md"><img alt="バージョン 0.5.0" src="https://img.shields.io/badge/バージョン-0.5.0-3f9c97"></a>
+<a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
+<a href="pyproject.toml"><img alt="依存 なし" src="https://img.shields.io/badge/依存-なし-3f9c97"></a>
+<a href="CONTRIBUTING.md"><img alt="言語 10" src="https://img.shields.io/badge/言語-10-3f9c97"></a>
+<a href="atalaya/rules"><img alt="ルール 41" src="https://img.shields.io/badge/ルール-41-ff7a5c"></a>
+<a href="LICENSE"><img alt="ライセンス MIT" src="https://img.shields.io/badge/ライセンス-MIT-3f9c97"></a>
+<a href="SECURITY.md"><img alt="脆弱性報告 殿堂" src="https://img.shields.io/badge/脆弱性報告-殿堂-b7770d"></a>
+</p>
 
 [English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | **日本語** | [한국어](README.ko.md)
 
 Atalaya は Web サーバーのログを読み、ARTEX、HexStrike、sqlmap、Nuclei などの攻撃ツールを見分け、nftables で遮断できます。依存関係のない小さな Python プログラムです。すべての判定に理由が示されます。
+
+![Atalaya が読むもの、判断の仕方、行うこと](docs/img/flow.ja.svg)
 
 ## 手元のログで試す
 
@@ -74,6 +86,18 @@ python3 -m atalaya programs
 - **プログラム。** `--programs` は既知の欠陥を 1 日 1 回調べます。Debian と Ubuntu で動作し、プログラム名とバージョンを osv.dev に送ります。
 - **ほかのサーバー。** `ssh://サーバー/パス` は SSH でログを読みます。相手側には何もインストールしません。見張るだけで、遮断はしません。
 
+## アシスタントに尋ねる
+
+Claude や MCP 対応のほかのアシスタントが警告を読み、「昨夜サーバーに侵入した人はいますか」のような質問に答えます。
+
+```bash
+pipx install git+https://github.com/SICG1/atalaya
+claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
+claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+```
+
+2 番目のコマンドはこのコンピューターのパネル、3 番目は SSH 経由でサーバーのパネルを使います。アシスタントは読み取り専用です。遮断も、警告の終了も、データの変更もしません。読み取るページや名前は攻撃者が書いたものなので、行動する前に確認してください。読み取った内容は、アシスタントを提供する会社に送られます。
+
 ## 遮断する条件
 
 1. ツールが名乗るか、名前の中に攻撃を隠している。
@@ -96,5 +120,7 @@ python3 -m atalaya programs
 ## 限界
 
 遮断は 1 時間続き、繰り返すたびに最長 1 日まで延びます。上限は 1 時間に 20 件です。プロキシや CDN の背後では `--nginx` で遮断してください。Atalaya はリクエストの中身を見られず、忍耐強い攻撃者は通り抜ける可能性があります。これは追加の防御層であり、更新の代わりにはなりません。詳しくは[英語版ガイド](README.md)をご覧ください。
+
+**Atalaya に脆弱性を見つけましたか。** 非公開で報告すると[殿堂](HALL_OF_FAME.md)に名前が載ります。規則は [SECURITY.md](SECURITY.md) にあります。
 
 自分のサーバー、または保護を許可されたサーバーで使ってください。[MIT ライセンス](LICENSE)。翻訳の修正を歓迎します：[CONTRIBUTING.md](CONTRIBUTING.md)。

@@ -250,7 +250,7 @@ class FakeFirewall:
     def __init__(self):
         self.calls = []
 
-    def block(self, source, seconds):
+    def block(self, source, seconds, login=False):
         self.calls.append((source, seconds))
 
 

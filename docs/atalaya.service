@@ -1,6 +1,7 @@
 # Copy to /etc/systemd/system/atalaya.service, change the paths, and run: systemctl enable --now atalaya
+# To watch the server too, add /var/log/auth.log after the web log. Some systems need it as journal:
 [Unit]
-Description=Atalaya, watches the web server log
+Description=Atalaya, watches the web server and the server
 After=network.target nftables.service nginx.service
 
 [Service]

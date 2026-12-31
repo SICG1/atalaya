@@ -6,6 +6,8 @@
 - `--files` tells which files are added, changed or deleted, and raises the alarm for a program among the uploads.
 - `--programs` lists installed programs with known flaws, on Debian and Ubuntu.
 - Reads the log of other servers with `ssh://server/path`, and the system journal with `journal:`.
+- `atalaya mcp` lets an assistant such as Claude read the alerts. It cannot change anything.
+- In the journal, only the system itself can announce a login or a new account.
 - Each rule has its number in MITRE ATT&CK, and rules can be written for the system log and for files.
 
 ## 0.4.0

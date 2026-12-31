@@ -50,6 +50,8 @@ programs = "既知の欠陥があるプログラムを一覧表示します。os
 no_programs = "プログラムの確認は Debian と Ubuntu でのみ動作します"
 programs_summary = "既知の欠陥があるプログラム {n} 件、更新あり {u} 件、悪用中の欠陥 {k} 件"
 only_watched = "別のサーバーのログは見張るだけです。遮断するにはそのサーバーで Atalaya を実行してください"
+mcp = "Claude などのアシスタントが MCP で警告を読めるようにします。読み取り専用です"
+nginx_login = "nginx が閉じるのはサイトだけです。サーバーの入口を閉じるには nftables を使ってください"
 
 [panel]
 roles = "役割"

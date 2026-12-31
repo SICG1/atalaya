@@ -1,10 +1,45 @@
-# Atalaya
+<p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
+
+<p align="center">
+<a href="CHANGELOG.md"><img alt="versión 0.5.0" src="https://img.shields.io/badge/versión-0.5.0-3f9c97"></a>
+<a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
+<a href="pyproject.toml"><img alt="dependencias ninguna" src="https://img.shields.io/badge/dependencias-ninguna-3f9c97"></a>
+<a href="CONTRIBUTING.md"><img alt="idiomas 10" src="https://img.shields.io/badge/idiomas-10-3f9c97"></a>
+<a href="atalaya/rules"><img alt="reglas 41" src="https://img.shields.io/badge/reglas-41-ff7a5c"></a>
+<a href="LICENSE"><img alt="licencia MIT" src="https://img.shields.io/badge/licencia-MIT-3f9c97"></a>
+<a href="SECURITY.md"><img alt="programa de fallas muro de la fama" src="https://img.shields.io/badge/programa%20de%20fallas-muro%20de%20la%20fama-b7770d"></a>
+</p>
 
 [English](README.md) | **Español** | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 Atalaya lee el registro de su servidor web, reconoce herramientas ofensivas como ARTEX, HexStrike, sqlmap o Nuclei, y puede bloquearlas con nftables. También vigila el propio servidor: quién entra, qué archivos cambian y qué programas tienen fallas conocidas. Es un programa pequeño en Python, sin dependencias.
 
 Muchas herramientas ya no dicen su nombre: Nuclei, Nikto y dirsearch se presentan como un navegador normal. Atalaya mira también lo que hacen, y cada decisión explica su motivo.
+
+![Qué lee Atalaya, cómo decide y qué hace](docs/img/flow.es.svg)
+
+## Por qué Atalaya
+
+- **Distingue herramientas de personas.** Notó 26 de 30 herramientas ofensivas, y en el tráfico de 1.753 direcciones normales dio un solo aviso.
+- **Es rápida.** 26 milisegundos desde el ataque hasta el bloqueo, medidos con un nginx real.
+- **Se explica.** Cada decisión muestra la regla, la evidencia y su número en MITRE ATT&CK.
+- **Empieza en un minuto.** Un comando, nada que configurar, sin dependencias, y solo observa hasta que usted diga otra cosa.
+- **Sus datos se quedan con usted.** Sin cuenta, sin nube y sin telemetría. Por sí sola, únicamente consulta su DNS sobre los buscadores; [lo demás lo activa usted](#qué-medimos).
+
+## Funciona con
+
+| | Qué hace | Probada con |
+|---|---|---|
+| nginx | Lee su registro y bloquea dentro de él | 1.24 |
+| Apache | Lee su registro | 2.4.58 |
+| Caddy | Lee su registro | 2.11.9 |
+| Traefik | Lee su registro | 3.8.3 |
+| Linux | Lee accesos y cuentas del registro del sistema o del journal, y bloquea con nftables | Ubuntu 24.04 |
+| Debian y Ubuntu | Dice qué programas instalados tienen fallas conocidas | Ubuntu 24.04 |
+| SSH | Lee los registros de otros servidores, sin instalar nada en ellos | OpenSSH |
+| Claude | Responde preguntas sobre las alertas, mediante MCP | Claude Code 2.1.346 |
+| Cualquier otro asistente con MCP | Lo mismo | MCP Inspector |
+| Slack, Discord, Mattermost | Reciben cada bloqueo, mediante un webhook | El formato de su documentación; no con cuentas reales |
 
 ## Pruébela con un registro que ya tenga
 
@@ -108,6 +143,21 @@ python3 -m atalaya programs
 
 Límites: no se ve un archivo que aparece y desaparece dentro del mismo minuto, y quien ya es root puede engañar a cualquier programa de ese servidor. Ejecútelo como root para leer esos registros.
 
+## Pregúntele a su asistente
+
+Claude, u otro asistente con MCP, lee las alertas y responde preguntas como: ¿alguien entró al servidor anoche?
+
+```bash
+pipx install git+https://github.com/SICG1/atalaya
+claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
+claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+```
+
+El segundo comando usa el panel de este computador y el tercero, el de un servidor mediante SSH. El asistente solo puede leer: no bloquea, no cierra alertas ni cambia la base de datos. Dos cosas que debe saber:
+
+- Las páginas y los nombres que lee fueron escritos por atacantes. Atalaya se lo advierte al asistente, pero compruebe antes de actuar.
+- Lo que lee se envía a la empresa que ofrece el asistente.
+
 ## Cuándo bloquea
 
 1. Una herramienta dice su nombre, esconde un ataque en él o finge ser un navegador que no existe. Basta una petición.
@@ -150,7 +200,10 @@ Atalaya fue el único que no bloqueó a nadie en el tráfico normal. De las cinc
 
 Wazuh abarca mucho más: Windows y macOS, decenas de tipos de registro, revisión de configuraciones e informes de cumplimiento. Atalaya no lo reemplaza. Elegimos parte de nuestras reglas mirando algunos de estos registros, así que las dos primeras filas nos favorecen. [Cómo medimos](docs/comparison.md#next-to-wazuh).
 
-**Otros doce proyectos, función por función.** ✅ sí, 🟡 en parte o con otro producto, — no lo encontramos en su documentación.
+<details>
+<summary><b>Otros doce proyectos, función por función</b></summary>
+
+✅ sí, 🟡 en parte o con otro producto, — no lo encontramos en su documentación.
 
 | Proyecto | Conoce a ARTEX | Mira la conducta | Lee el registro que ya tiene | Bloquea en su servidor | Puede partir observando | El bloqueo caduca | Idiomas | Qué necesita |
 |---|---|---|---|---|---|---|---|---|
@@ -168,7 +221,12 @@ Wazuh abarca mucho más: Windows y macOS, decenas de tipos de registro, revisió
 | [OWASP CRS](https://github.com/coreruleset/coreruleset) | — | 🟡 | — | ✅ | 🟡 | — | 1 | Un cortafuegos de aplicaciones web |
 | [nginx Ultimate Bad Bot Blocker](https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker) | — | — | — | ✅ | — | — | 1 | nginx |
 
-**Productos de pago, según lo que publican.** No tenemos sus licencias, así que esta tabla compara documentación, no resultados. Leída el 31 de diciembre de 2026.
+</details>
+
+<details>
+<summary><b>Productos de pago, según lo que publican</b></summary>
+
+No tenemos sus licencias, así que esta tabla compara documentación, no resultados. Leída el 31 de diciembre de 2026.
 
 | Producto | Dónde trabaja | Revisa el contenido de las peticiones | Trata los bots | Usa ataques vistos en otros sitios | Avisos o informes | Puede estar en sus servidores | Precio publicado |
 |---|---|---|---|---|---|---|---|
@@ -188,6 +246,8 @@ Wazuh abarca mucho más: Windows y macOS, decenas de tipos de registro, revisió
 
 Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de que llegue, revisan su contenido o absorben una avalancha de tráfico. Atalaya no cuesta nada, deja el tráfico en su servidor y explica cada decisión. CrowdStrike Falcon protege computadores, no sitios web; es un complemento y no una alternativa.
 
+</details>
+
 **Cuándo conviene otro.** Atalaya lee un registro, así que actúa después de que llegó la petición. Para revisar el contenido de una petición antes de que llegue al sitio, use OWASP CRS. Para compartir las direcciones de atacantes con miles de servidores, o proteger más que un sitio web, use CrowdSec. Para cubrir además Wazuh, Splunk o la nube, use ai-defence-kit. Cualquiera puede usarse junto a Atalaya; no los hemos probado en conjunto.
 
 ## Qué medimos
@@ -206,12 +266,38 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 
 **Límites de estas cifras.** La mitad del segundo sitio se usó para ajustar las reglas. La otra mitad se mantuvo aparte y, después de mirarla, hicimos más estricto el criterio de bloqueo. La regla de las 20 páginas se eligió mirando ambas mitades. Ambos sitios son pequeños y técnicos, así que mida en el suyo antes de bloquear. No contamos los ataques que pasaron inadvertidos. Las sesiones de ARTEX salen de nuestra propia instalación y no son públicas, porque contienen direcciones de los sitios probados. Parte de los nombres de nuestras reglas también sale de esa instalación: sin esas reglas, Atalaya bloquea 12 de las 19.
 
-**Qué consulta afuera.** Cuando un programa dice ser Google, Bing, Apple, Yandex o Baidu, `watch` y `panel` preguntan a su DNS si esa dirección les pertenece. Nada más sale de su servidor, salvo que usted active `--notify` o `--programs`.
+**Qué consulta afuera.** Cuando un programa dice ser Google, Bing, Apple, Yandex o Baidu, `watch` y `panel` preguntan a su DNS si esa dirección les pertenece. Nada más sale de su servidor, salvo que usted active `--notify` o `--programs`, o conecte un asistente.
 
 **Qué no puede ver.** El registro de acceso no trae el contenido de la petición y casi ninguna cabecera. Una página maliciosa podría hacer que el navegador de un visitante envíe varias peticiones dañinas, y ese visitante quedaría bloqueado una hora. Un atacante con muchas direcciones puede agotar el límite por hora. Si usted aumentó el límite de 8 KB que nginx y Apache ponen a cada línea o cabecera, el centro de las más largas no se revisa. Con Docker, el tráfico hacia los puertos publicados puede no pasar por la cadena que usa Atalaya. Un atacante paciente, que cambia de dirección y parece un navegador, puede pasar. Atalaya es una capa más; no reemplaza las actualizaciones ni un cortafuegos de aplicaciones web.
 
+## ¿Encontró una falla en Atalaya?
+
+Infórmela en privado y entre al [muro de la fama](HALL_OF_FAME.md). Qué cuenta, las reglas y lo que recibe están en [SECURITY.md](SECURITY.md#seguridad-y-programa-de-fallas).
+
+## Versiones
+
+La versión actual es **0.5.0**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
+
+## Cómo está hecha
+
+| Parte | Lenguaje |
+|---|---|
+| Motor, 2.400 líneas | Python, solo con su biblioteca estándar |
+| Panel | JavaScript, HTML y CSS, sin frameworks |
+| 41 reglas y 10 idiomas | TOML, un archivo cada uno |
+| Alertas | SQLite |
+
+## Cómo citarla y fuentes
+
+Para citar Atalaya, use el botón **Cite this repository** o [CITATION.cff](CITATION.cff). Se apoya en estas fuentes públicas:
+
+- [MITRE ATT&CK](https://attack.mitre.org/), los números de las técnicas.
+- [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), las fallas que usan los atacantes.
+- [OSV](https://osv.dev/), las fallas conocidas de cada programa.
+- [Model Context Protocol](https://modelcontextprotocol.io/specification/2026-07-28), la conexión con los asistentes.
+
 ## Ayude a mejorarla
 
-Son bienvenidas las reglas nuevas, las falsas alarmas y las correcciones: vea [CONTRIBUTING.md](CONTRIBUTING.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior. Los reconocimientos están en [CREDITS.md](CREDITS.md).
+Las reglas nuevas, las falsas alarmas y las correcciones son bienvenidas: vea [CONTRIBUTING.md](CONTRIBUTING.md). Los reconocimientos están en [CREDITS.md](CREDITS.md).
 
 Úsela en servidores propios o que tenga permiso de proteger. [Licencia MIT](LICENSE).

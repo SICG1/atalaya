@@ -5,10 +5,11 @@ import ipaddress
 import json
 import os
 import secrets
+import sqlite3
 import sys
 from collections import Counter
 
-from . import __version__, addresses, crawlers, firewall, i18n, log, panel, programs, report, rules, watch
+from . import __version__, addresses, crawlers, firewall, i18n, log, mcp, panel, programs, report, rules, watch
 from .detector import Detector
 from .i18n import t
 from .nginx import Nginx
@@ -95,6 +96,8 @@ def _parser():
     n.add_argument("--block", action="store_true", help=t("block"))
     n.add_argument("--nginx", metavar="FILE", help=t("nginx"))
     command("programs").add_argument("--json", action="store_true", help=t("json"))
+    m = command("mcp")
+    m.add_argument("--db", metavar="FILE", default="atalaya.db", help=t("db"))
     command("check")
     return p
 
@@ -116,6 +119,11 @@ def main(argv=None):
             errors = rules.check(ruleset)
             print("\n".join(errors) or t("rules_ok", n=len(ruleset)))
             return 1 if errors else 0
+        if a.command == "mcp":
+            for stream in (sys.stdin, sys.stdout):
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            mcp.serve(mcp.Server(Store(a.db, only_read=True), rules.load()))
+            return 0
         if a.command == "programs":
             found = programs.check()
             if found is None:
@@ -177,7 +185,7 @@ def main(argv=None):
             print(t("done"))
     except KeyboardInterrupt:
         return 0
-    except (OSError, EOFError, ValueError, RuntimeError) as e:
+    except (OSError, EOFError, ValueError, RuntimeError, sqlite3.Error) as e:
         print(f"atalaya: {e}", file=sys.stderr)
         return 1
     return 0

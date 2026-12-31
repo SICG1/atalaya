@@ -1,5 +1,6 @@
 """What happens inside a server: logins, files, programs and logs that arrive from another computer."""
 import io
+import json
 import os
 import sqlite3
 import sys
@@ -11,8 +12,9 @@ from pathlib import Path
 
 from atalaya import files, log, panel, programs, rules, watch
 from atalaya.detector import Detector
+from atalaya.nginx import Nginx
 from atalaya.store import Store
-from test_atalaya import FakeFirewall
+from test_atalaya import FakeFirewall, ev
 from test_panel import engine
 
 BAD = "203.0.113.9"
@@ -96,6 +98,32 @@ class Logins(unittest.TestCase):
         self.assertEqual((calls, len(told)), ([(BAD, True)] * 2, 2))
 
 
+    def test_a_line_of_the_website_inside_a_user_name_hides_nothing(self):
+        e = log.parse(auth('Failed password for invalid user - - [31/Dec/2026:12:00:00 +0000] "GET / HTTP/1.1" 200 5 from 203.0.113.9 port 4 ssh2'))
+        self.assertEqual((e.source, e.method), (BAD, "LOGIN"))
+
+    def test_a_block_of_the_website_does_not_silence_the_other_door(self):
+        d = Detector(rules.load())
+        self.assertEqual(d.feed(ev(agent="sqlmap/1.10", source=BAD, t=1798700000)).login, "")
+        self.assertEqual([x.login for x in map(d.feed, [failed(4000 + i, i) for i in range(8)]) if x], ["failed"])
+
+    def journal(self, uid, text, program="sshd"):
+        return log.parse(json.dumps({"__REALTIME_TIMESTAMP": "1798700000000000", "_HOSTNAME": "web1", "SYSLOG_IDENTIFIER": program,
+                                     "_UID": uid, "_COMM": program, "MESSAGE": text}))
+
+    def test_in_the_journal_nobody_can_pretend_to_be_the_system(self):
+        text = "Failed password for root from 203.0.113.9 port 4 ssh2"
+        self.assertEqual(self.journal("0", text).method, "LOGIN")
+        self.assertEqual(self.journal("0", list(text.encode())).method, "LOGIN")
+        fake = self.journal("1000", text)
+        self.assertEqual((fake.method, fake.path[:20]), ("SYSTEM", "user 1000 as sshd: F"))
+        self.assertIsNone(Detector(rules.load()).feed(self.journal("1000", "add 'eve' to group 'sudo'", "usermod")))
+
+    def test_nginx_does_not_claim_what_it_cannot_do(self):
+        with self.assertRaisesRegex(RuntimeError, "nftables"):
+            Nginx("nowhere").block(BAD, 60, login=True)
+
+
 class Inside(unittest.TestCase):
     def test_what_the_system_says(self):
         e = engine()
@@ -168,9 +196,49 @@ class Files(unittest.TestCase):
         self.assertEqual(e.store.alerts(), [])
         self.assertIn("no such folder", e.folders[str(self.root)]["error"])
 
+    def test_a_place_that_cannot_be_read_does_not_stop_the_rest(self):
+        (self.root / "secret").mkdir()
+        (self.root / "secret" / "a").write_text("x")
+        before = files.look(self.root, {})[1]
+        scandir = os.scandir
+
+        def refuse(folder):
+            if str(folder).endswith("secret"):
+                raise OSError(36, "File name too long")
+            return scandir(folder)
+        os.scandir = refuse
+        self.addCleanup(setattr, os, "scandir", scandir)
+        (self.root / "new.html").write_text("x")
+        changes, now = files.look(self.root, before)
+        self.assertEqual(sorted(c[0] for c in changes), ["added", "unreadable"])
+        self.assertEqual(files.look(self.root, now)[0], [], "it is told once")
+        os.scandir = scandir
+        self.assertEqual(files.look(self.root, now)[0], [])
+
+    @unittest.skipIf(os.name == "nt", "a path this long cannot be made there")
+    def test_a_path_too_long_on_purpose(self):
+        here = os.getcwd()
+        self.addCleanup(os.chdir, here)
+        os.chdir(self.root / "uploads")
+        for _ in range(25):
+            os.mkdir("d" * 200)
+            os.chdir("d" * 200)
+        Path("x.php").write_text("<?php")
+        os.chdir(here)
+        (self.root / "z.html").write_text("x")
+        changes, _ = files.look(self.root, {})
+        self.assertIn("unreadable", [c[0] for c in changes])
+        self.assertIn(str(self.root / "z.html"), [c[1] for c in changes])
+        import shutil
+        shutil.rmtree(self.root / "uploads")
+
     def test_ignored(self):
         (self.root / "a.log").write_text("x")
-        self.assertEqual(len(files.look(self.root, {}, ["*.log"])[1]), 1)
+        (self.root / "b.log").mkdir()
+        (self.root / "b.log" / "x.php").write_text("<?php")
+        names = lambda *ignore: sorted(Path(p).name for p in files.look(self.root, {}, ignore)[1])
+        self.assertEqual(names("*.log"), ["index.html", "x.php"], "a folder cannot hide behind a pattern for files")
+        self.assertEqual(names("*.log", "b.log/"), ["index.html"])
 
 
 class Programs(unittest.TestCase):
@@ -245,6 +313,15 @@ class Distant(unittest.TestCase):
         [a] = e.store.alerts()
         self.assertEqual((a["requests"], e.guard.fw.calls, len(told)), (2, [], 1))
         self.assertEqual(e.store.alert(a["id"])["lines"][0]["host"], "web1")
+
+    def test_what_another_server_says_decides_nothing_here(self):
+        e, now = engine(block=True), time.time()
+        for i in range(12):
+            e.feed(failed(4000 + i)._replace(time=now + i, host="web1"), act=False)
+        self.assertEqual((e.guard.fw.calls, e.detector.state), ([], {}))
+        for i in range(8):
+            e.feed(failed(5000 + i)._replace(time=now + 20 + i))
+        self.assertEqual(len(e.guard.fw.calls), 1, "its own failures do count")
 
     def test_a_database_of_the_last_version_still_opens(self):
         with tempfile.TemporaryDirectory() as tmp:

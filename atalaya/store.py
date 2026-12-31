@@ -4,6 +4,7 @@ import sqlite3
 import threading
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS alert(id INTEGER PRIMARY KEY, source TEXT NOT NULL, first REAL NOT NULL, last REAL NOT NULL,
@@ -31,10 +32,14 @@ def _like(text):
 
 
 class Store:
-    def __init__(self, path=":memory:"):
+    def __init__(self, path=":memory:", only_read=False):
         self.lock = threading.RLock()
-        self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        name = Path(path).resolve().as_uri() + "?mode=ro" if only_read else path
+        self.db = sqlite3.connect(name, check_same_thread=False, isolation_level=None, uri=only_read)
         self.db.row_factory = sqlite3.Row
+        if only_read:
+            self.db.execute("SELECT host FROM request LIMIT 1")       # say now, and not later, that it is not ours
+            return
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript(SCHEMA)

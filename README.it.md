@@ -1,8 +1,20 @@
-# Atalaya
+<p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
+
+<p align="center">
+<a href="CHANGELOG.md"><img alt="versione 0.5.0" src="https://img.shields.io/badge/versione-0.5.0-3f9c97"></a>
+<a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
+<a href="pyproject.toml"><img alt="dipendenze nessuna" src="https://img.shields.io/badge/dipendenze-nessuna-3f9c97"></a>
+<a href="CONTRIBUTING.md"><img alt="lingue 10" src="https://img.shields.io/badge/lingue-10-3f9c97"></a>
+<a href="atalaya/rules"><img alt="regole 41" src="https://img.shields.io/badge/regole-41-ff7a5c"></a>
+<a href="LICENSE"><img alt="licenza MIT" src="https://img.shields.io/badge/licenza-MIT-3f9c97"></a>
+<a href="SECURITY.md"><img alt="programma di falle albo d’onore" src="https://img.shields.io/badge/programma%20di%20falle-albo%20d’onore-b7770d"></a>
+</p>
 
 [English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | **Italiano** | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 Atalaya legge il registro del server web, riconosce strumenti offensivi come ARTEX, HexStrike, sqlmap o Nuclei e può bloccarli con nftables. È un piccolo programma in Python, senza dipendenze. Ogni decisione spiega il motivo.
+
+![Cosa legge Atalaya, come decide e cosa fa](docs/img/flow.it.svg)
 
 ## Provarlo con un registro esistente
 
@@ -74,6 +86,18 @@ python3 -m atalaya programs
 - **Programmi.** `--programs` chiede una volta al giorno le falle note. Funziona su Debian e Ubuntu e invia nomi e versioni dei programmi a osv.dev.
 - **Altri server.** `ssh://server/percorso` legge un registro via SSH, senza installare nulla. Sorveglia soltanto, non blocca.
 
+## Chieda al suo assistente
+
+Claude, o un altro assistente con MCP, legge gli avvisi e risponde a domande come: qualcuno è entrato nel server stanotte?
+
+```bash
+pipx install git+https://github.com/SICG1/atalaya
+claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
+claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+```
+
+Il secondo comando usa il pannello di questo computer, il terzo quello di un server tramite SSH. L'assistente può solo leggere: non blocca, non chiude avvisi e non modifica i dati. Le pagine e i nomi che legge sono stati scritti da attaccanti, quindi verifichi prima di agire. Ciò che legge viene inviato all'azienda che fornisce l'assistente.
+
 ## Quando blocca
 
 1. Uno strumento dice il proprio nome o vi nasconde un attacco.
@@ -96,5 +120,7 @@ Gli stessi registri e le regole predefinite di ogni programma, 31 dicembre 2026.
 ## Limiti
 
 Un blocco dura un'ora e cresce a ogni ripetizione, fino a un giorno, con al massimo 20 all'ora. Dietro un proxy o una CDN, blocchi con `--nginx`. Atalaya non vede il contenuto delle richieste e un attaccante paziente può passare. È un livello in più e non sostituisce gli aggiornamenti. Dettagli nella [guida in inglese](README.md).
+
+**Ha trovato una falla in Atalaya?** La segnali in privato ed entri nell'[albo d'onore](HALL_OF_FAME.md). Le regole sono in [SECURITY.md](SECURITY.md).
 
 Da usare su server propri o che si è autorizzati a proteggere. [Licenza MIT](LICENSE). Le correzioni di questa traduzione sono benvenute: [CONTRIBUTING.md](CONTRIBUTING.md).

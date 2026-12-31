@@ -50,6 +50,8 @@ programs = "lista los programas instalados con fallas conocidas; consulta a osv.
 no_programs = "revisar los programas solo funciona en Debian y Ubuntu"
 programs_summary = "{n} programas con fallas conocidas, {u} con actualización lista, {k} con fallas que los atacantes están usando"
 only_watched = "el registro de otro servidor solo se vigila: para bloquear, ejecute Atalaya allá"
+mcp = "permite que un asistente como Claude lea las alertas, con MCP; solo puede leer"
+nginx_login = "nginx solo cierra el sitio web: use nftables para cerrar la entrada del servidor"
 
 [panel]
 roles = "Funciones"

@@ -74,7 +74,8 @@ def command(path, lines=LINES):
 
 
 def _journal(lines):
-    return ["journalctl", "-q", "-f", "-n", str(lines), "-o", "short-iso"]
+    return ["journalctl", "-q", "-f", "-n", str(lines), "-o", "json",
+            "--output-fields=SYSLOG_IDENTIFIER,_COMM,_UID,_HOSTNAME,MESSAGE"]
 
 
 def stream(start, stop=lambda: False, pause=0.02, idle=lambda: None, begin=lambda: None, trouble=lambda text: None, wait=5):
@@ -139,7 +140,7 @@ class Guard:
         if decision.action == "alarm":
             self.tell(decision)
         if decision.action == "block":
-            if self.block and decision.login != "entered" and self._already(decision.source):
+            if self.block and not decision.login and self._already(decision.source):
                 self.detector.retry_soon(decision.source)
                 return None            # nginx keeps logging who is blocked; it must not spend the hourly limit
             record |= self.apply(decision) if self.block else {"applied": False, "why": t("observing")}

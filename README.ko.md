@@ -1,8 +1,20 @@
-# Atalaya
+<p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
+
+<p align="center">
+<a href="CHANGELOG.md"><img alt="버전 0.5.0" src="https://img.shields.io/badge/버전-0.5.0-3f9c97"></a>
+<a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
+<a href="pyproject.toml"><img alt="의존성 없음" src="https://img.shields.io/badge/의존성-없음-3f9c97"></a>
+<a href="CONTRIBUTING.md"><img alt="언어 10" src="https://img.shields.io/badge/언어-10-3f9c97"></a>
+<a href="atalaya/rules"><img alt="규칙 41" src="https://img.shields.io/badge/규칙-41-ff7a5c"></a>
+<a href="LICENSE"><img alt="라이선스 MIT" src="https://img.shields.io/badge/라이선스-MIT-3f9c97"></a>
+<a href="SECURITY.md"><img alt="버그 바운티 명예의 전당" src="https://img.shields.io/badge/버그%20바운티-명예의%20전당-b7770d"></a>
+</p>
 
 [English](README.md) | [Español](README.es.md) | [Português](README.pt.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md) | **한국어**
 
 Atalaya는 웹 서버 로그를 읽어 ARTEX, HexStrike, sqlmap, Nuclei 같은 공격 도구를 알아보고 nftables로 차단할 수 있습니다. 의존성이 없는 작은 Python 프로그램이며, 모든 판정에는 이유가 표시됩니다.
+
+![Atalaya가 읽는 것, 판단 방법, 하는 일](docs/img/flow.ko.svg)
 
 ## 가지고 있는 로그로 시험하기
 
@@ -74,6 +86,18 @@ python3 -m atalaya programs
 - **프로그램.** `--programs`는 알려진 결함을 하루에 한 번 조회합니다. Debian과 Ubuntu에서 작동하며 프로그램 이름과 버전을 osv.dev로 보냅니다.
 - **다른 서버.** `ssh://서버/경로`는 SSH로 로그를 읽으며 그곳에 아무것도 설치하지 않습니다. 지켜보기만 하고 차단하지 않습니다.
 
+## 도우미에게 물어보기
+
+Claude 또는 MCP를 지원하는 다른 도우미가 경보를 읽고, "어젯밤 누가 서버에 들어왔나요?" 같은 질문에 답합니다.
+
+```bash
+pipx install git+https://github.com/SICG1/atalaya
+claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
+claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+```
+
+두 번째 명령은 이 컴퓨터의 패널을, 세 번째 명령은 SSH로 서버의 패널을 사용합니다. 도우미는 읽기만 합니다. 차단하거나 경보를 닫거나 데이터를 바꾸지 않습니다. 도우미가 읽는 페이지와 이름은 공격자가 쓴 것이므로 행동하기 전에 확인하십시오. 읽은 내용은 도우미를 제공하는 회사로 전송됩니다.
+
 ## 차단하는 경우
 
 1. 도구가 이름을 밝히거나 이름 안에 공격을 숨긴 경우.
@@ -96,5 +120,7 @@ python3 -m atalaya programs
 ## 한계
 
 차단은 한 시간 지속되고 반복될 때마다 최대 하루까지 늘어나며, 시간당 최대 20건입니다. 프록시나 CDN 뒤에서는 `--nginx`로 차단하십시오. Atalaya는 요청의 내용을 볼 수 없으며, 인내심 있는 공격자는 통과할 수 있습니다. 추가 방어 계층일 뿐 업데이트를 대신하지 않습니다. 자세한 내용은 [영어 안내서](README.md)를 보세요.
+
+**Atalaya에서 취약점을 찾으셨습니까?** 비공개로 알려 주시면 [명예의 전당](HALL_OF_FAME.md)에 이름이 올라갑니다. 규칙은 [SECURITY.md](SECURITY.md)에 있습니다.
 
 본인의 서버나 보호 권한이 있는 서버에서만 사용하세요. [MIT 라이선스](LICENSE). 번역 수정을 환영합니다: [CONTRIBUTING.md](CONTRIBUTING.md).
