@@ -29,7 +29,7 @@ python3 -m unittest discover -s tests
 python3 tests/measure.py
 ```
 
-A rule moves from `observe` to `block` in a separate pull request, with proof that it raised no false alarms on real traffic.
+Only rules about the agent can block on their own: another site can forge the path. A rule moves from `observe` to `block` in a separate pull request, with proof that it raised no false alarms on real traffic.
 
 ## A false alarm
 
@@ -54,7 +54,7 @@ Una regla es un archivo en `atalaya/rules/`. Copie una parecida y cámbiela, com
 3. No incluya direcciones, nombres ni claves de personas reales. Use `203.0.113.0/24` y `2001:db8::/32`.
 4. Ejecute las tres comprobaciones del ejemplo.
 
-Una regla pasa de observar a bloquear en una propuesta aparte, con prueba de que no dio falsas alarmas en tráfico real.
+Solo las reglas sobre el nombre del programa pueden bloquear por sí solas, porque otro sitio puede falsificar la ruta. Una regla pasa de observar a bloquear en una propuesta aparte, con prueba de que no dio falsas alarmas en tráfico real.
 
 ## Una falsa alarma
 

@@ -12,7 +12,8 @@ LINE = re.compile(_START + r'"((?:[^"\\]|\\.)*)" (\d{3}) \S+(?: "((?:[^"\\]|\\.)
 # A request with unescaped quotes must not become invisible: read it anyway, as widely as possible.
 LOOSE = re.compile(_START + r'"(.*)" (\d{3}) \S+(?: "(.*?)" "(.*)")?\s*$')
 ESCAPE = re.compile(r'\\(?:x([0-9A-Fa-f]{2})|(["\\]))')
-MAX_LINE = 16384    # longer than any request the usual servers accept
+MAX_LINE = 262144   # escaping multiplies by four what nginx and Apache accept
+MAX_FIELD = 8192    # what they accept by default for one line of the request
 
 
 class Event(NamedTuple):
@@ -61,7 +62,7 @@ def parse(line):
         time = datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z").timestamp()
     except ValueError:
         return None
-    request, agent, referer = unescape(request), unescape(agent or ""), unescape(referer or "")
+    request, agent, referer = (unescape(x or "")[:MAX_FIELD] for x in (request, agent, referer))
     method, _, rest = request.partition(" ")
     path = rest.rsplit(" HTTP/", 1)[0] if rest else request
     return Event(source, time, method, clean_path(path), int(status), agent, clean_path(referer))

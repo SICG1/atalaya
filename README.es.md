@@ -48,7 +48,7 @@ python3 -m atalaya unblock --all
 
 ## Cuándo bloquea
 
-1. Una herramienta dice su nombre o deja su propia marca. Basta una petición.
+1. Una herramienta dice su nombre o esconde un ataque en él. Basta una petición.
 2. En diez minutos llegan dos tipos distintos de señal, en peticiones separadas, y una es un ataque. Por ejemplo: buscar `/.env` e intentar una inyección SQL.
 3. Alguien busca secretos, paneles de administración de varios productos y muchas páginas que no existen. Eso es un diccionario de páginas ocultas.
 
@@ -62,7 +62,7 @@ ARTEX puede marcar las pruebas autorizadas como `ARTEX-Assessment/1.0`. Atalaya 
 |---|---|
 | Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Cinco en la primera petición, Nuclei en la 5, dirsearch en la 17 y Nikto en la 37 |
 | 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 1 aviso |
-| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 127 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
+| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 128 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nftables, IPv4 e IPv6, en una red aislada | El atacante quedó fuera, sus vecinos no, y el desbloqueo funcionó |
 
 **Límites de estas cifras.** La mitad del segundo sitio se usó para ajustar las reglas. La otra mitad se mantuvo aparte y, después de mirarla, hicimos más estricto el criterio de bloqueo. Ambos sitios son pequeños y técnicos, así que mida en el suyo antes de bloquear. No contamos los ataques que pasaron inadvertidos. Los nombres de ARTEX salen de los registros de una instalación real, pero todavía no grabamos un ataque completo de ARTEX.

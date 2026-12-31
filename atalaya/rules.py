@@ -55,6 +55,8 @@ def _build(raw):
         return Rule(**raw)
     if raw["field"] not in FIELDS:
         raise ValueError(f"field must be one of {sorted(FIELDS)}")
+    if raw["action"] == "block" and raw["field"] != "agent":
+        raise ValueError("another site can forge the path and the referer: only the agent can block on its own")
     raw["pattern"] = re.compile(raw["pattern"], re.IGNORECASE)
     return Rule(**raw)
 

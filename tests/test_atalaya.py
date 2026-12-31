@@ -28,6 +28,11 @@ class Rules(unittest.TestCase):
     def test_every_rule_proves_itself(self):
         self.assertEqual(rules.check(RULES), [])
 
+    def test_only_the_agent_can_block_on_its_own(self):
+        for field in ("path", "referer"):
+            with self.assertRaises(ValueError):
+                rules._build(dict(id="X", title="x", title_es="x", family="f", action="block", field=field, pattern="x"))
+
     def test_a_counter_can_never_block(self):
         raw = dict(id="X", title="x", title_es="x", family="f", action="block", counter="agents", threshold=5, window=60)
         with self.assertRaises(ValueError):
@@ -54,6 +59,10 @@ class Log(unittest.TestCase):
         line = '203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET /?s=/Index/\\x5Cthink\\x5Capp/invokefunction HTTP/1.1" 404 9 "-" "-"\n'
         self.assertIn("\\think\\app/", log.parse(line).path)
 
+    def test_a_long_header_does_not_hide_a_request(self):
+        line = '203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET /.env HTTP/1.1" 404 9 "' + "\\x22" * 8000 + '" "sqlmap/1.10"\n'
+        self.assertEqual(log.parse(line).agent, "sqlmap/1.10")
+
     def test_garbage_is_not_an_event(self):
         for line in ("", "hello", 'x - - [bad] "GET / HTTP/1.1" 200 1 "-" "-"'):
             self.assertIsNone(log.parse(line))
@@ -78,6 +87,11 @@ class Detection(unittest.TestCase):
         for path in ("/?x=hexstrikeXSSTest1", "/.env?x=<script>", "/.git/config?id=1 UNION SELECT 1"):
             self.assertNotIn("block", [d.action for d in feed([ev(path, 404)] * 3)], path)
 
+    def test_repeating_the_last_path_does_not_undo_the_evidence(self):
+        both = "/?id=1 UNION SELECT 1&f=/etc/passwd"
+        found = feed([ev("/.env", 404), ev(both), ev(both)])
+        self.assertIn("block", [d.action for d in found])
+
     def test_people_and_search_engines_are_not_blocked(self):
         broken = [ev(f"/img/{i}.png", 404, t=i) for i in range(40)]
         for first in ("/wp-login.php", "/xmlrpc.php?rsd", "/jenkins/", "/server-status", "/captcha/api.js?onload=listo"):
@@ -92,7 +106,8 @@ class Detection(unittest.TestCase):
     def test_no_request_can_freeze_it(self):
         hostile = ["/?q=union" + "/**/" * 2000, "/" + "<svg " * 1600, "/" + "../" * 2700, "/?q=" + "'or" * 2700,
                    "/?q=1 or " * 900, "/?q=" + "union(" * 1300, "/?q=" + "%252e" * 1600, "/?q=" + "{{ " * 2700,
-                   "/phpunit/" * 900, "/setup.cgi?" * 700, "/?q=<script " * 700, "/.claude/" + "a." * 4000]
+                   "/phpunit/" * 900, "/setup.cgi?" * 700, "/?q=<script " * 700, "/.claude/" + "a." * 4000,
+                   "(){" + " " * 8000, '" 200 1 "' * 900, "\\x22" * 24000, '"' * 8000]
         d = Detector(RULES)
         for path in hostile:
             line = f'203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET {path} HTTP/1.1" 404 9 "{path}" "{path}"\n'

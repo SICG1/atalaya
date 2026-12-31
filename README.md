@@ -48,7 +48,7 @@ python3 -m atalaya unblock --all
 
 ## When it blocks
 
-1. A tool says its own name or leaves its own mark. One request is enough.
+1. A tool says its own name, or hides an attack in it. One request is enough.
 2. Within ten minutes, two different kinds of signal arrive in separate requests and one is an attack. For example: looking for `/.env` and trying an SQL injection.
 3. Someone looks for secrets, for administration panels of several products and for many missing pages. That is a dictionary of hidden pages.
 
@@ -62,7 +62,7 @@ ARTEX can label authorized tests as `ARTEX-Assessment/1.0`. Atalaya only reports
 |---|---|
 | Eight real tools against a test site, one short run each | All blocked. Five on the first request, Nuclei on the 5th, dirsearch on the 17th, Nikto on the 37th |
 | 10,000 real requests to a public site (2015) | 0 blocked, 1 notice |
-| 237,184 real requests to another public site (2017 to 2022) | 127 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
+| 237,184 real requests to another public site (2017 to 2022) | 128 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
 | nftables, IPv4 and IPv6, in an isolated network | The attacker was cut off, its neighbours were not, and unblocking worked |
 
 **Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX names come from records of a real installation, but we have not recorded a complete ARTEX attack yet.

@@ -57,7 +57,8 @@ class Detector:
         for r in self.patterns:
             m = r.pattern.search(getattr(e, r.field))
             if m:
-                s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80], e.path)
+                s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80])
+                self._count(s, "suspicious_paths", e.path, e.time)
         if e.status in FAILED:
             page = e.path.partition("?")[0]
             self._count(s, "failed_paths", page, e.time)
@@ -70,7 +71,8 @@ class Detector:
             if len(seen) >= r.threshold:
                 n = sum(abs(e.time - t) <= r.window for t in seen.values())
                 if n >= r.threshold:
-                    s.signals[r.id] = (e.time, r.family, r, f"{n} in {r.window} s", None)
+                    s.signals[r.id] = (e.time, r.family, r, f"{n} in {r.window} s")
+                    self._count(s, "suspicious_paths", None, e.time)
         return self._decide(e, s)
 
     @staticmethod
@@ -88,7 +90,7 @@ class Detector:
         if not live:
             return None
         strong = [v for v in live.values() if v[2].action == "block"]
-        if strong or self._combined(live.values()):
+        if strong or self._combined(live.values(), s, e.time):
             if abs(e.time - s.blocked_at) <= WINDOW:
                 return None
             s.blocked_at = e.time
@@ -100,15 +102,15 @@ class Detector:
         return Decision(e.source, e.time, "observe", self._reasons(new))
 
     @staticmethod
-    def _combined(signals):
+    def _combined(signals, s, now):
         """Different kinds of signal, one of them an attack, and not all in one request.
 
         A page on another site can make an innocent browser send one bad request, so one is never enough.
         """
         families = {v[1] for v in signals}
-        requests = {v[4] for v in signals}
+        paths = [t for t in s.counters["suspicious_paths"].values() if abs(now - t) <= WINDOW]
         attack = len(families) >= FAMILIES and any(f.startswith("attack-") for f in families)
-        return len(requests) > 1 and (attack or SEARCHING <= families)
+        return len(paths) > 1 and (attack or SEARCHING <= families)
 
     @staticmethod
     def _reasons(values):
