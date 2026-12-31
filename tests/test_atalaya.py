@@ -10,7 +10,7 @@ import types
 import unittest
 from pathlib import Path
 
-from atalaya import addresses, i18n, log, report, rules, watch
+from atalaya import addresses, crawlers, i18n, log, report, rules, watch
 from atalaya.detector import Decision, Detector
 from atalaya.nginx import Nginx
 from atalaya.notify import Notifier
@@ -159,6 +159,8 @@ class Detection(unittest.TestCase):
         self.assertIn("block", [d.action for d in feed(attacks)])
         for innocent in (CHROME, "Mozilla/5.0 (compatible; Googlebot/2.1)"):
             self.assertNotIn("block", [d.action for d in feed([e._replace(agent=innocent) for e in attacks])])
+        invented = [e._replace(agent="InventedBot/1.0") for e in attacks]
+        self.assertIn("block", [d.action for d in feed(invented)])
 
     def test_many_parameter_names_are_noticed(self):
         names = ["".join(chr(97 + int(c)) for c in str(i)) for i in range(300)]
@@ -298,6 +300,33 @@ class Guarding(unittest.TestCase):
         out = io.TextIOWrapper(io.BytesIO(), encoding="latin-1")
         g = watch.Guard(Detector(RULES), False, out)
         g.handle(g.detector.feed(ev("/.claude/\u6f22")))
+
+
+class Crawlers(unittest.TestCase):
+    names = {"66.249.66.1": "crawl-66-249-66-1.googlebot.com", "203.0.113.9": "googlebot.com.evil.example",
+             "203.0.113.10": "crawl-66-249-66-1.googlebot.com"}      # the last one lies in its own reverse DNS
+
+    def check(self, address, agent="Googlebot/2.1"):
+        return crawlers.genuine(address, agent, lambda a: (self.names[a],), lambda n, p: [(0, 0, 0, "", ("66.249.66.1", 0))])
+
+    def test_the_dns_says_who_is_a_search_engine(self):
+        self.assertEqual([self.check(a) for a in self.names], [True, False, False])
+        self.assertIsNone(self.check("203.0.113.9", "SmallBot/1.0"))
+
+    def test_an_impostor_loses_the_privilege(self):
+        guesses = [ev(f"/p{'x' * i}/", 404, "Googlebot/2.1", t=i / 9) for i in range(40)]
+        self.assertNotIn("block", [d.action for d in feed(guesses)])
+        self.assertIn("block", [d.action for d in feed(guesses, impostor=lambda source, agent: True)])
+        late = iter([False] * 25 + [True] * 99)            # the DNS answers after 25 requests
+        self.assertIn("block", [d.action for d in feed(guesses, impostor=lambda source, agent: next(late))])
+
+    def test_a_slow_dns_does_not_stop_the_watch(self):
+        wait = threading.Event()
+        who = crawlers.Impostors(lambda source, agent: wait.wait(5) and False)
+        self.assertFalse(who("203.0.113.9", "Googlebot"))
+        wait.set()
+        who.pool.shutdown()
+        self.assertTrue(who("203.0.113.9", "Googlebot"))
 
 
 class Addresses(unittest.TestCase):

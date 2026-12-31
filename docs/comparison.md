@@ -6,7 +6,7 @@ Measured on 31 December 2026. If a line about your project is wrong or out of da
 
 | Program | Version | What was switched on |
 |---|---|---|
-| Atalaya | 0.3.0 | Its 29 rules, as they come, without a list of known attackers |
+| Atalaya | 0.4.0 | Its 29 rules, as they come, without a list of known attackers |
 | CrowdSec | 1.8.3 | The collections `crowdsecurity/nginx`, `base-http-scenarios` and `http-cve`, replaying each log. Only scenarios that ask for a block count. Its shared list of attackers cannot be replayed, so it is not included |
 | Fail2ban | 1.1.1 | The four stock filters that can read an access log: `apache-badbots`, `nginx-botsearch`, `nginx-bad-request` and `php-url-fopen`, with their own limits |
 | nginx Ultimate Bad Bot Blocker | 31 December 2026 | Its 699 program names |
@@ -42,6 +42,18 @@ WhatWeb made a single request, and CrowdSec asks for two.
 - **The ARTEX logs are not public**, because they contain addresses of the sites that were tested. You cannot repeat that part.
 - The ordinary traffic is small and old. Measure on your own site before you block.
 - Of the five addresses that CrowdSec blocked in the ordinary traffic, four were crawlers and one was looking for administration pages. The bot blocker refuses many crawlers on purpose, so its 66 are not all mistakes. Fail2ban blocked two old programs.
+
+## Next to Wazuh
+
+We installed the manager of Wazuh 4.14.12 from its official image in an isolated Linux, with the rules it ships. We did not test version 5.0.0, published on 15 December 2026.
+
+- **Both read the same 55,408 lines**: 30 offensive tools, the 19 ARTEX sessions and the ordinary traffic. In a first try we wrote them too fast and Wazuh discarded 35,809, because its queue holds 1,024 lines. We repeated it with a longer queue and it discarded none. Those are the numbers we give.
+- **"Noticed" is any alert of level 3 or more**, the lowest that Wazuh writes by default. With level 10, Wazuh noticed 12 of the 30 tools, 11 of the 19 sessions and one address of the ordinary traffic.
+- **Wazuh noticed nothing that Atalaya missed.** Atalaya also noticed Arjun, davtest, WhatWeb, x8 and three short ARTEX sessions. It blocks 22 of the 30 tools and 16 of the 19 sessions. Wazuh gave level 10 to three that Atalaya only notices: dirsearch, the Metasploit scanner and one ARTEX session.
+- **Most of the 165 alerts are not mistakes in the rules.** 161 are level 5 notices about pages that failed, and Wazuh does not block for them.
+- **Time.** We wrote one attack at a time and measured until the notice was in the output, and until the response started: a script in Wazuh, the `deny` file in Atalaya. Ten attacks for Wazuh, twelve for Atalaya. Wazuh reads each log every two seconds by default. With `logcollector.loop_timeout=1` it was faster, although two of the ten notices took more than four seconds to be written.
+
+What Wazuh does and Atalaya does not: it watches files, processes, computers and vulnerabilities, reads many kinds of logs and gathers a whole network in one place. If you already have it, keep it and use Atalaya next to it for the website.
 
 ## The table of features
 

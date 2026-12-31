@@ -8,7 +8,7 @@ import secrets
 import sys
 from collections import Counter
 
-from . import __version__, addresses, firewall, i18n, log, panel, report, rules, watch
+from . import __version__, addresses, crawlers, firewall, i18n, log, panel, report, rules, watch
 from .detector import Detector
 from .i18n import t
 from .nginx import Nginx
@@ -134,7 +134,7 @@ def main(argv=None):
                 if not allow:
                     p.error(t("need_allow"))
                 wall.setup()
-            detector = Detector(rules.load(), allow, _known(a.known))
+            detector = Detector(rules.load(), allow, _known(a.known), crawlers.Impostors())
             if a.command == "watch":
                 watch.run(a.log, watch.Guard(detector, a.block, fw=wall, notify=notify))
                 return 0

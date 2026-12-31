@@ -121,6 +121,18 @@ ARTEX puede marcar las pruebas autorizadas como `ARTEX-Assessment/1.0`. Atalaya 
 
 Atalaya fue el único que no bloqueó a nadie en el tráfico normal. De las cinco direcciones que bloqueó CrowdSec, cuatro eran rastreadores y una buscaba páginas de administración. El bloqueador de bots rechaza muchos rastreadores a propósito. Cómo medimos, y qué no dicen las cifras: [docs/comparison.md](docs/comparison.md).
 
+**Junto a Wazuh.** Wazuh 4.14.12, una instalación nueva con las reglas que trae, leyendo los mismos registros en el mismo equipo.
+
+| | Atalaya | Wazuh 4.14.12 |
+|---|---|---|
+| Herramientas ofensivas advertidas, de 30 | **26** | 22 |
+| Sesiones de ARTEX advertidas, de 19 | **19** | 16 |
+| Tráfico normal, 1.753 direcciones | **1 aviso** | 165 alertas sobre 61 direcciones |
+| Del ataque al aviso, caso mediano | **18 ms** | 1.628 ms; 647 ms después de ajustarlo |
+| Del ataque a la respuesta, caso mediano | **12 ms** | 1.084 ms; 101 ms después de ajustarlo |
+
+Wazuh hace mucho más que leer un registro web: vigila archivos, equipos y vulnerabilidades. Atalaya no lo reemplaza. Elegimos parte de nuestras reglas mirando algunos de estos registros, así que las dos primeras filas nos favorecen. [Cómo medimos](docs/comparison.md#next-to-wazuh).
+
 **Otros doce proyectos, función por función.** ✅ sí, 🟡 en parte o con otro producto, — no lo encontramos en su documentación.
 
 | Proyecto | Conoce a ARTEX | Mira la conducta | Lee el registro que ya tiene | Bloquea en su servidor | Puede partir observando | El bloqueo caduca | Idiomas | Qué necesita |
@@ -170,10 +182,12 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 | 237.184 peticiones reales a otro sitio público (2017 a 2022) | 129 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nginx 1.24 detrás de un proxy, con `--nginx` | Cuatro atacantes recibieron 403, el visitante siguió viendo la página y el desbloqueo funcionó |
 | 30 herramientas ofensivas contra un servidor local, una corrida de cada una con listas pequeñas | 22 bloqueadas, 4 con aviso (Arjun, Dalfox, dirsearch y un escáner de Metasploit) y 4 que no se distinguen de un visitante, porque solo hicieron de una a tres peticiones normales (EyeWitness, GoSpider, hakrawler y katana) |
-| Del ataque al bloqueo, con nginx y el panel | 104 milisegundos en el caso mediano y 107 en el peor de diez |
+| Del ataque al bloqueo, con nginx | 26 milisegundos en el caso mediano y 34 en el peor de veinte |
 | nftables, IPv4 e IPv6, en una red aislada | El atacante quedó fuera, sus vecinos no, y el desbloqueo funcionó |
 
 **Límites de estas cifras.** La mitad del segundo sitio se usó para ajustar las reglas. La otra mitad se mantuvo aparte y, después de mirarla, hicimos más estricto el criterio de bloqueo. La regla de las 20 páginas se eligió mirando ambas mitades. Ambos sitios son pequeños y técnicos, así que mida en el suyo antes de bloquear. No contamos los ataques que pasaron inadvertidos. Las sesiones de ARTEX salen de nuestra propia instalación y no son públicas, porque contienen direcciones de los sitios probados. Parte de los nombres de nuestras reglas también sale de esa instalación: sin esas reglas, Atalaya bloquea 12 de las 19.
+
+**Qué consulta afuera.** Cuando un programa dice ser Google, Bing, Apple, Yandex o Baidu, `watch` y `panel` preguntan a su DNS si esa dirección les pertenece. Nada más sale de su servidor, salvo que usted active `--notify`.
 
 **Qué no puede ver.** El registro de acceso no trae el contenido de la petición y casi ninguna cabecera. Una página maliciosa podría hacer que el navegador de un visitante envíe varias peticiones dañinas, y ese visitante quedaría bloqueado una hora. Un atacante con muchas direcciones puede agotar el límite por hora. Si usted aumentó el límite de 8 KB que nginx y Apache ponen a cada línea o cabecera, el centro de las más largas no se revisa. Con Docker, el tráfico hacia los puertos publicados puede no pasar por la cadena que usa Atalaya. Un atacante paciente, que cambia de dirección y parece un navegador, puede pasar. Atalaya es una capa más; no reemplaza las actualizaciones ni un cortafuegos de aplicaciones web.
 

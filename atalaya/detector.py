@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from . import i18n
+from . import crawlers, i18n
 from .addresses import Lookup
 
 WINDOW = 600        # seconds that a signal is remembered
@@ -18,8 +18,8 @@ STATIC = re.compile(r"\.(?:css|m?js|map|png|jpe?g|gif|svg|ico|webp|avif|woff2?|t
                     re.IGNORECASE)
 DIGITS = re.compile(r"\d+")
 LOGIN = re.compile(r"/(?:[\w-]*(?:log-?[io]n|sign-?in)[\w.-]*|xmlrpc\.php)/?$", re.IGNORECASE)
-# After a site moves, search engines ask for hundreds of old pages. shortcut: a forged name also passes this one rule;
-# check the name with the DNS when somebody is seen using it.
+# After a site moves, search engines ask for hundreds of old pages. The DNS says who is really one: see crawlers.py.
+# shortcut: a small crawler without a published way to check it is believed.
 CRAWLER = re.compile(r"bot\b|crawl|spider|slurp", re.IGNORECASE)
 # A page on another site can make a visitor's browser ask for anything, but it cannot change the name of the browser.
 BROWSER = re.compile(r"^Mozilla/5\.0 \([^)]*\).*(?:AppleWebKit/|Gecko/)")
@@ -45,13 +45,14 @@ class _State:
 
 
 class Detector:
-    def __init__(self, rules, allow=(), known=()):
+    def __init__(self, rules, allow=(), known=(), impostor=lambda source, agent: False):
         self.patterns = [r for r in rules if not r.counter and r.field != "agent"]
         self.agent_patterns = [r for r in rules if r.field == "agent"]
         self.counting = [r for r in rules if r.counter]
         self.allow = [ipaddress.ip_network(n, strict=False) for n in allow]
         self.known = Lookup(known)
         self._attempts = 0
+        self.impostor = impostor
         self._allowed = lru_cache(8192)(self.allowed)
         self._by_agent = lru_cache(1024)(self._agent_matches)   # a few programs make most of the requests
         self.state = {}
@@ -89,9 +90,9 @@ class Detector:
             if m:
                 s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80])
                 self._count(s, "suspicious_paths", e.path, e.time)
-                if r.field == "path" and r.family.startswith("attack-") and not BROWSER.search(e.agent) \
-                        and not CRAWLER.search(e.agent):       # a search engine follows whatever links it finds
-                    self._count(s, "attack_paths", e.path, e.time)
+                if r.field == "path" and r.family.startswith("attack-") and not BROWSER.search(e.agent):
+                    # A search engine follows any link, but only the ones that can be checked are believed here.
+                    self._suspect(s, "attack_paths", e.path, e, crawlers.verifiable(e.agent))
         if "?" in e.path:
             for name in e.path.partition("?")[2].split("&", 300)[:300]:
                 self._count(s, "parameters", DIGITS.sub("0", name.partition("=")[0]), e.time)
@@ -103,8 +104,9 @@ class Detector:
                 self._count(s, "technologies", technology.lastindex, e.time)
             browser = BROWSER.search(e.agent)
             # Not 401: an application whose session has expired repeats it, and nobody is attacking.
-            if e.status != 401 and e.referer in ("", "-") and not STATIC.search(page) and not CRAWLER.search(e.agent):
-                self._count(s, "browser_guesses" if browser else "guessed_pages", DIGITS.sub("0", page).lower(), e.time)
+            if e.status != 401 and e.referer in ("", "-") and not STATIC.search(page):
+                self._suspect(s, "browser_guesses" if browser else "guessed_pages", DIGITS.sub("0", page).lower(), e,
+                              CRAWLER.search(e.agent))
             if e.method == "POST" and e.status in (401, 403) and LOGIN.search(page):
                 self._attempts += 1
                 self._count(s, "browser_logins" if browser else "failed_logins", self._attempts, e.time)
@@ -165,6 +167,15 @@ class Detector:
         if source in self.state:
             s = self.state[source]
             s.blocked_at = s.last - WINDOW + seconds
+
+    def _suspect(self, s, name, value, e, crawler):
+        """Keep apart what a search engine asks for. If the DNS says that it is not one, all of it counts."""
+        apart = "claimed_" + name
+        if crawler and not self.impostor(e.source, e.agent):
+            name = apart
+        elif crawler and apart in s.counters:
+            s.counters.setdefault(name, {}).update(s.counters.pop(apart))
+        self._count(s, name, value, e.time)
 
     def decide_again(self):
         """What was read from the past blocked nobody, so whoever goes on attacking must be decided now."""

@@ -6,7 +6,9 @@
 - Recognizes 32 tools by the way they present themselves. We ran most of them to check it.
 - Blocks programs that pretend to be a browser that does not exist, and programs that repeat attacks.
 - Notices who tries many parameter names, and browsers that guess pages or passwords.
-- Reads and checks logs almost twice as fast.
+- Reads and checks logs almost twice as fast, and blocks 26 milliseconds after the attack.
+- Asks the DNS whether a search engine is who it says it is.
+- Compared with Wazuh, using the same logs.
 
 ## 0.3.0
 
