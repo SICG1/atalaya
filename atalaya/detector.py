@@ -171,7 +171,7 @@ class Detector:
     def _suspect(self, s, name, value, e, crawler):
         """Keep apart what a search engine asks for. If the DNS says that it is not one, all of it counts."""
         apart = "claimed_" + name
-        if crawler and not self.impostor(e.source, e.agent):
+        if crawler and not self.impostor(e.address or e.source, e.agent):
             name = apart
         elif crawler and apart in s.counters:
             s.counters.setdefault(name, {}).update(s.counters.pop(apart))

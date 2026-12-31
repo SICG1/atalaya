@@ -1,3 +1,4 @@
+import socket
 import io
 import ipaddress
 import json
@@ -320,13 +321,45 @@ class Crawlers(unittest.TestCase):
         late = iter([False] * 25 + [True] * 99)            # the DNS answers after 25 requests
         self.assertIn("block", [d.action for d in feed(guesses, impostor=lambda source, agent: next(late))])
 
+    def ask(self, who, address, agent="Googlebot"):
+        who(address, agent)
+        for _ in range(500):
+            if not who.waiting:
+                break
+            time.sleep(0.01)
+        return who(address, agent)
+
     def test_a_slow_dns_does_not_stop_the_watch(self):
         wait = threading.Event()
-        who = crawlers.Impostors(lambda source, agent: wait.wait(5) and False)
+        who = crawlers.Impostors(lambda address, agent: wait.wait(5) and False)
         self.assertFalse(who("203.0.113.9", "Googlebot"))
         wait.set()
-        who.pool.shutdown()
-        self.assertTrue(who("203.0.113.9", "Googlebot"))
+        self.assertTrue(self.ask(who, "203.0.113.9"))
+
+    def test_each_name_is_checked_apart(self):
+        who = crawlers.Impostors(lambda address, agent: False)
+        self.assertFalse(self.ask(who, "203.0.113.9", "SmallBot/1.0"))       # nobody can check it: it must not hide the next
+        self.assertTrue(self.ask(who, "203.0.113.9"))
+
+    def test_only_a_clear_answer_condemns(self):
+        def fail(kind, code):
+            def lookup(*_):
+                raise kind(code, "")
+            return lookup
+        forward = lambda code: crawlers.genuine("66.249.66.1", "Googlebot", lambda a: (self.names[a],), fail(socket.gaierror, code))
+        reverse = lambda code: crawlers.genuine("66.249.66.1", "Googlebot", fail(socket.herror, code))
+        self.assertEqual([forward(-2), forward(-3), reverse(1), reverse(2)], [False, None, False, None])
+
+    def test_an_unanswered_question_is_asked_again(self):
+        now, answers = [0], iter([None, False])
+        who = crawlers.Impostors(lambda address, agent: next(answers), clock=lambda: now[0])
+        self.assertFalse(self.ask(who, "203.0.113.9"))
+        now[0] = 61
+        self.assertTrue(self.ask(who, "203.0.113.9"))
+
+    def test_ipv6_is_checked_with_its_whole_address(self):
+        e = log.parse('2001:db8::7 - - [31/Dec/2026:12:00:00 +0000] "GET / HTTP/1.1" 200 5 "-" "Googlebot/2.1"')
+        self.assertEqual((e.source, e.address), ("2001:db8::/64", "2001:db8::7"))
 
 
 class Addresses(unittest.TestCase):

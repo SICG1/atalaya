@@ -27,6 +27,7 @@ class Event(NamedTuple):
     status: int
     agent: str
     referer: str = ""
+    address: str = ""              # the full one, when the source is an IPv6 network
 
 
 @lru_cache(8192)
@@ -92,7 +93,8 @@ def _parse_json(line):
     """The first name of each line is Caddy's, then Traefik's, then the usual ones in nginx."""
     try:
         d = _load(line)
-        source = source_of(str(_first(d, "request/client_ip", "request/remote_ip", "ClientHost", "remote_addr")))
+        address = str(_first(d, "request/client_ip", "request/remote_ip", "ClientHost", "remote_addr"))
+        source = source_of(address)
         when = _first(d, "ts", "StartUTC", "time_iso8601", "time_local", "msec", "time")
         try:
             time = float(when)
@@ -110,7 +112,8 @@ def _parse_json(line):
     if not path:
         return None
     path, agent, referer = (_ends(str(x)) for x in (path, agent, referer))
-    return Event(source, time, method, clean_path(path), status, agent, clean_path(referer))
+    return Event(source, time, method, clean_path(path), status, agent, clean_path(referer),
+                 address if "/" in source else "")
 
 
 def parse(line):
@@ -129,4 +132,5 @@ def parse(line):
     request, agent, referer = (_ends(unescape(x or "")) for x in (request, agent, referer))
     method, _, rest = request.partition(" ")
     path = rest.rsplit(" HTTP/", 1)[0] if rest else request
-    return Event(source, time, method, clean_path(path), int(status), agent, clean_path(referer))
+    return Event(source, time, method, clean_path(path), int(status), agent, clean_path(referer),
+                 address if "/" in source else "")
