@@ -12,13 +12,14 @@ from .i18n import t
 FIRST_BLOCK = 3600        # one hour; each repetition multiplies it
 REPEAT = 4
 LONGEST_BLOCK = 86400
+CLEAN_EVERY = 30          # seconds between looks at the blocks that nginx must forget
 MAX_PER_HOUR = 20         # a mistake must not lock out the whole site
 # A private address is a proxy, a balancer or a colleague: blocking it could leave everybody outside.
 INTERNAL = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fc00::/7")]
 
 
-def follow(path, stop=lambda: False, pause=0.5):
-    """Yield new lines, also after the log is rotated or truncated."""
+def follow(path, stop=lambda: False, pause=0.5, idle=lambda: None):
+    """Yield new lines, also after the log is rotated or truncated. Calls idle() while there is nothing to read."""
     f, partial = open(path, encoding="utf-8", errors="replace"), ""
     f.seek(0, os.SEEK_END)
     rotated = 0
@@ -42,6 +43,7 @@ def follow(path, stop=lambda: False, pause=0.5):
                 f.close()
                 f, partial = open(path, encoding="utf-8", errors="replace"), ""
             else:
+                idle()
                 time.sleep(pause)
     finally:
         f.close()
@@ -50,8 +52,9 @@ def follow(path, stop=lambda: False, pause=0.5):
 class Guard:
     """Decides if a 'block' decision may really be applied."""
 
-    def __init__(self, detector, block, out=sys.stdout, clock=time.time, fw=firewall):
+    def __init__(self, detector, block, out=sys.stdout, clock=time.time, fw=firewall, notify=None):
         self.detector, self.block, self.out, self.clock, self.fw = detector, block, out, clock, fw
+        self.notify = notify
         self.history = {}
         self.applied = deque()
 
@@ -62,6 +65,9 @@ class Guard:
             record |= self._apply(decision) if self.block else {"applied": False, "why": t("observing")}
             if self.block and not record["applied"]:
                 self.detector.retry_soon(decision.source)
+            if self.notify and record["applied"] is self.block:
+                self.notify(f"Atalaya: {decision.source} - " + "; ".join(r["title"] for r in decision.reasons)
+                            + ("" if self.block else f" ({t('observing')})"))
         print(json.dumps(record, ensure_ascii=True), file=self.out, flush=True)
         return record
 
@@ -86,8 +92,19 @@ class Guard:
 
 
 def run(path, guard):
-    unread = 0
-    for line in follow(path):
+    unread, cleaned = 0, 0.0
+
+    def clean():
+        nonlocal cleaned
+        if guard.block and hasattr(guard.fw, "expire") and time.time() - cleaned > CLEAN_EVERY:
+            cleaned = time.time()
+            try:
+                guard.fw.expire()
+            except (RuntimeError, OSError) as e:
+                print(f"atalaya: {e}", file=sys.stderr)
+
+    for line in follow(path, idle=clean):
+        clean()
         event = log.parse(line)
         if event is None:
             unread += 1

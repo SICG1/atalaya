@@ -6,7 +6,8 @@ from pathlib import Path
 
 RULES_DIR = Path(__file__).parent / "rules"
 FIELDS = {"agent", "path", "referer"}
-COUNTERS = {"failed_paths", "technologies", "agents"}
+COUNTERS = {"failed_paths", "technologies", "agents", "known_address", "guessed_pages", "failed_logins"}
+BLOCKING_COUNTERS = {"guessed_pages", "failed_logins"}   # what no person and no search engine does
 ACTIONS = {"block", "observe"}
 
 
@@ -47,10 +48,11 @@ def _build(raw):
         raise ValueError(f"action must be one of {sorted(ACTIONS)}")
     raw = dict(raw, detects=tuple(raw.get("detects", ())), ignores=tuple(raw.get("ignores", ())))
     if "counter" in raw:
-        if raw["counter"] not in COUNTERS or raw["threshold"] < 2 or raw["window"] < 1:
+        least = 1 if raw["counter"] == "known_address" else 2
+        if raw["counter"] not in COUNTERS or raw["threshold"] < least or raw["window"] < 1:
             raise ValueError("invalid counter, threshold or window")
-        if raw["action"] == "block":
-            raise ValueError("a counter alone proves automation, not an attack: it can only observe")
+        if raw["action"] == "block" and raw["counter"] not in BLOCKING_COUNTERS:
+            raise ValueError("this counter proves automation, not an attack: it can only observe")
         return Rule(**raw)
     if raw["field"] not in FIELDS:
         raise ValueError(f"field must be one of {sorted(FIELDS)}")

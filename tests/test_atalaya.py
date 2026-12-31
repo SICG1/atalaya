@@ -1,15 +1,19 @@
 import io
+import ipaddress
 import json
 import os
 import re
 import tempfile
 import threading
 import time
+import types
 import unittest
 from pathlib import Path
 
-from atalaya import i18n, log, rules, watch
+from atalaya import addresses, i18n, log, report, rules, watch
 from atalaya.detector import Decision, Detector
+from atalaya.nginx import Nginx
+from atalaya.notify import Notifier
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "tests" / "data" / "tools"
@@ -17,8 +21,8 @@ RULES = rules.load()
 CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 
-def ev(path="/", status=200, agent=CHROME, source="203.0.113.9", t=0.0):
-    return log.Event(source, t, "GET", log.clean_path(path), status, agent)
+def ev(path="/", status=200, agent=CHROME, source="203.0.113.9", t=0.0, method="GET", referer="-"):
+    return log.Event(source, t, method, log.clean_path(path), status, agent, referer)
 
 
 def feed(events, **kw):
@@ -67,10 +71,10 @@ class Rules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 rules._build(dict(id="X", title="x", family="f", action="block", field=field, pattern="x"))
 
-    def test_a_counter_can_never_block(self):
-        raw = dict(id="X", title="x", family="f", action="block", counter="agents", threshold=5, window=60)
-        with self.assertRaises(ValueError):
-            rules._build(raw)
+    def test_a_counter_that_only_proves_automation_can_never_block(self):
+        for counter in rules.COUNTERS - {"guessed_pages", "failed_logins"}:
+            with self.assertRaises(ValueError):
+                rules._build(dict(id="X", title="x", family="f", action="block", counter=counter, threshold=5, window=60))
 
 
 class Log(unittest.TestCase):
@@ -101,6 +105,23 @@ class Log(unittest.TestCase):
         line = f'203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET / HTTP/1.1" 200 9 "-" "{"a" * 9000} ARTEX-Pentest"\n'
         self.assertIn("ARTEX", log.parse(line).agent)
 
+    def test_json_logs_say_the_same(self):
+        caddy = {"ts": 1798722000.5, "request": {"remote_ip": "10.0.0.1", "client_ip": "203.0.113.9", "method": "GET",
+                 "uri": "/.env", "headers": {"User-Agent": ["sqlmap/1.10"], "Referer": ["https://example.org/"]}}, "status": 404}
+        traefik = {"ClientHost": "203.0.113.9", "DownstreamStatus": 404, "RequestMethod": "GET", "RequestPath": "/.env",
+                   "StartUTC": "2026-12-31T13:00:00.500000000Z", "request_User-Agent": "sqlmap/1.10",
+                   "request_Referer": "https://example.org/"}
+        nginx = {"remote_addr": "203.0.113.9", "time_iso8601": "2026-12-31T13:00:00.5+00:00", "status": "404",
+                 "request": "GET /.env HTTP/1.1", "http_user_agent": "sqlmap/1.10", "http_referer": "https://example.org/"}
+        want = log.Event("203.0.113.9", 1798722000.5, "GET", "/.env", 404, "sqlmap/1.10", "https://example.org/")
+        for name, line in dict(caddy=caddy, traefik=traefik, nginx=nginx).items():
+            self.assertEqual(log.parse(json.dumps(line)), want, name)
+
+    def test_strange_json_is_not_an_event(self):
+        for line in ("{", "{}", '{"request": 5, "status": 200}', '{"a":' * 5000, '{"ts": 1e999, "status": 1}',
+                     '{"ClientHost": "x", "StartUTC": 1, "RequestPath": "/", "DownstreamStatus": 200}'):
+            self.assertIsNone(log.parse(line), line[:40])
+
     def test_garbage_is_not_an_event(self):
         for line in ("", "hello", 'x - - [bad] "GET / HTTP/1.1" 200 1 "-" "-"'):
             self.assertIsNone(log.parse(line))
@@ -113,7 +134,36 @@ class Detection(unittest.TestCase):
                 found = feed(e for e in map(log.parse, f) if e)
                 self.assertTrue(any(d.action == "block" for d in found))
 
-    def test_behaviour_alone_never_blocks(self):
+    def test_guessing_pages_blocks(self):
+        words = "admin panel old new shop test dev api beta data user login portal intranet mail store demo lab docs app".split()
+        guesses = [ev(f"/{w}/", 404, t=i) for i, w in enumerate(words)]
+        self.assertEqual([d.action for d in feed(guesses)], ["block"])
+        slow = [e._replace(time=i * 10) for i, e in enumerate(guesses)]
+        engine = [e._replace(agent="Mozilla/5.0 (compatible; Googlebot/2.1)") for e in guesses]
+        broken_menu = [e._replace(referer="https://example.org/") for e in guesses]
+        expired_session = [e._replace(status=401) for e in guesses]
+        for name, events in dict(slow=slow, engine=engine, menu=broken_menu, session=expired_session).items():
+            self.assertNotIn("block", [d.action for d in feed(events)], name)
+
+    def test_many_passwords_block(self):
+        tries = [ev("/account/login", 401, t=i, method="POST") for i in range(40)]
+        self.assertIn("block", [d.action for d in feed(tries)])
+        self.assertEqual(feed(tries[:10]), [])                                       # somebody who forgot it
+        self.assertEqual(feed([e._replace(path="/api/feed") for e in tries]), [])    # a tab whose session expired
+
+    def test_a_known_attacker_is_blocked_at_its_first_attack(self):
+        known = [ipaddress.ip_network("203.0.113.0/24")]
+        self.assertEqual({d.action for d in feed([ev(t=i) for i in range(50)], known=known)}, {"observe"})
+        attack = [ev("/?id=1 UNION SELECT 1,2")]
+        self.assertNotIn("block", [d.action for d in feed(attack)])
+        self.assertIn("block", [d.action for d in feed(attack, known=known)])
+
+    def test_flaws_of_security_devices_block_when_tried_together(self):
+        found = feed([ev("/remote/fgt_lang?lang=/../../../..//////////dev/cmdb/sslvpn_websession", 404),
+                      ev("/.env", 404, t=1)])
+        self.assertIn("block", [d.action for d in found])
+
+    def test_behaviour_that_people_also_show_never_blocks(self):
         crawl = [ev(f"/old/{i}.{'php' if i % 2 else 'asp'}", 404, f"bot {i % 30}", t=i * 0.1) for i in range(400)]
         self.assertEqual({d.action for d in feed(crawl)}, {"observe"})
 
@@ -225,6 +275,79 @@ class Guarding(unittest.TestCase):
         out = io.TextIOWrapper(io.BytesIO(), encoding="latin-1")
         g = watch.Guard(Detector(RULES), False, out)
         g.handle(g.detector.feed(ev("/.claude/\u6f22")))
+
+
+class Addresses(unittest.TestCase):
+    def test_lists_and_lookup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "list.txt")
+            path.write_text("# list\n203.0.113.0/24 ; SBL1\n198.51.100.7\n\n2001:db8:1:2::5\n")
+            known = addresses.Lookup(addresses.read(path))
+        for source, there in {"203.0.113.9/32": True, "198.51.100.7/32": True, "198.51.100.8/32": False,
+                              "2001:db8:1:2::/64": True, "2001:db8:1:3::/64": False}.items():
+            self.assertEqual(source in known, there, source)
+
+
+class BlockingInNginx(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.now, self.ran, self.code = 1000, [], 0
+        self.path = Path(self.tmp.name, "blocked.conf")
+        self.wall = Nginx(self.path, lambda: self.now, self.command)
+
+    def command(self, words, **kw):
+        self.ran.append(words)
+        return types.SimpleNamespace(returncode=self.code, stderr="broken")
+
+    def test_blocks_expire_and_are_removed(self):
+        self.wall.block("203.0.113.9", 60)
+        self.wall.block("2001:db8::/64", 600)
+        self.assertIn("deny 203.0.113.9;", self.path.read_text())
+        self.now += 61
+        self.wall.expire()
+        self.assertEqual(self.wall.blocked(), [("2001:db8::/64", 539)])
+        reloads = len(self.ran)
+        self.wall.expire()
+        self.assertEqual(len(self.ran), reloads, "without a change it does not touch the server")
+        self.wall.unblock("2001:db8::/64")
+        self.assertNotIn("deny", self.path.read_text())
+
+    def test_a_refused_file_is_taken_back(self):
+        self.wall.block("203.0.113.9", 60)
+        before, self.code = self.path.read_text(), 1
+        with self.assertRaises(RuntimeError):
+            self.wall.block("203.0.113.10", 60)
+        self.assertEqual(self.path.read_text(), before)
+        self.assertEqual(self.ran[-1], ["nginx", "-t"], "it does not reload a file that nginx refuses")
+
+
+class Telling(unittest.TestCase):
+    def test_each_block_is_sent_and_a_failure_does_not_stop_it(self):
+        sent = []
+
+        def opener(request, timeout):
+            sent.append(json.loads(request.data))
+            if len(sent) == 1:
+                raise OSError("no network")
+            return io.BytesIO()
+        tell = Notifier("https://chat.example.org/hook", opener)
+        guard = watch.Guard(Detector(RULES), True, io.StringIO(), lambda: 0, FakeFirewall(), tell)
+        guard.handle(Decision("203.0.113.9", 0, "block", [{"title": "a"}]))
+        guard.handle(Decision("203.0.113.10", 0, "block", [{"title": "b"}]))
+        guard.handle(Decision("203.0.113.11", 0, "observe", [{"title": "c"}]))
+        tell.waiting.join()
+        self.assertEqual(sent, [{"text": "Atalaya: 203.0.113.9 - a"}, {"text": "Atalaya: 203.0.113.10 - b"}])
+
+    def test_the_address_must_be_encrypted(self):
+        with self.assertRaises(ValueError):
+            Notifier("http://chat.example.org/hook")
+
+    def test_the_report_does_not_run_what_the_attacker_wrote(self):
+        found = feed([ev("/.env", 404), ev("/?q=<script>alert(1)</script>&id=1 UNION SELECT 1", t=5)])
+        page = report.page(found, 2, 0)
+        self.assertIn("203.0.113.9", page)
+        self.assertNotIn("<script", page)
 
 
 class Following(unittest.TestCase):

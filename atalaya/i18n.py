@@ -12,7 +12,7 @@ def _read(code):
 
 
 _english = _read("en")["messages"]
-_now = {"messages": _english}
+_now, _code = {"messages": _english}, "en"
 
 
 def pick(environment=os.environ):
@@ -26,8 +26,12 @@ def pick(environment=os.environ):
 
 
 def use(code):
-    global _now
-    _now = _read(code)
+    global _now, _code
+    _now, _code = _read(code), code
+
+
+def language():
+    return _code
 
 
 def t(key, **values):

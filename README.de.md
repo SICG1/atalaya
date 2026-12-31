@@ -42,11 +42,23 @@ python3 -m atalaya unblock 203.0.113.9
 python3 -m atalaya unblock --all
 ```
 
+## Berichte, Hinweise und Sperren in nginx
+
+`--html` schreibt einen Bericht für den Browser. `--known` liest eine Liste von Angreifern, eine Adresse pro Zeile. `--notify` meldet jede Sperre an einen Chat. `--nginx` sperrt in nginx und funktioniert hinter einem Proxy, wenn nginx die echte Adresse kennt.
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
 ## Wann gesperrt wird
 
 1. Ein Werkzeug nennt seinen Namen oder versteckt darin einen Angriff.
 2. Innerhalb von zehn Minuten kommen zwei verschiedene Arten von Signalen in getrennten Anfragen, und eine ist ein Angriff.
 3. Jemand sucht Geheimnisse, Verwaltungsseiten mehrerer Produkte und viele Seiten, die es nicht gibt.
+4. Jemand fragt in einer Minute 20 verschiedene Seiten ab, die es nicht gibt, ohne über einen Link zu kommen.
+5. Jemand scheitert in einer Minute 30-mal an der Anmeldeseite.
 
 ## Vergleich
 
@@ -61,6 +73,6 @@ Dieselben Protokolle und die mitgelieferten Regeln jedes Programms, 31. Dezember
 
 ## Grenzen
 
-Eine Sperre dauert eine Stunde und wächst mit jeder Wiederholung bis zu einem Tag, höchstens 20 pro Stunde. Hinter einem Proxy oder CDN nutzen Sie `watch` ohne `--block`. Atalaya sieht den Inhalt der Anfragen nicht, und ein geduldiger Angreifer kann durchkommen. Es ist eine weitere Schicht und ersetzt keine Aktualisierungen. Einzelheiten in der [englischen Anleitung](README.md).
+Eine Sperre dauert eine Stunde und wächst mit jeder Wiederholung bis zu einem Tag, höchstens 20 pro Stunde. Hinter einem Proxy oder CDN sperren Sie mit `--nginx`. Atalaya sieht den Inhalt der Anfragen nicht, und ein geduldiger Angreifer kann durchkommen. Es ist eine weitere Schicht und ersetzt keine Aktualisierungen. Einzelheiten in der [englischen Anleitung](README.md).
 
 Nur für eigene Server oder solche, die Sie schützen dürfen. [MIT-Lizenz](LICENSE). Korrekturen dieser Übersetzung sind willkommen: [CONTRIBUTING.md](CONTRIBUTING.md).

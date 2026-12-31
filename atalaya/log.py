@@ -1,5 +1,6 @@
-"""Read web server access logs in the combined format (nginx and Apache default)."""
+"""Read web server access logs: the combined format (nginx and Apache default) and JSON (Caddy, Traefik, nginx)."""
 import ipaddress
+import json
 import re
 from datetime import datetime
 from typing import NamedTuple
@@ -56,8 +57,47 @@ def clean_path(path):
     return path
 
 
+def _first(data, *names):
+    for name in names:
+        value = data
+        for part in name.split("/"):
+            value = value.get(part) if isinstance(value, dict) else None
+        if isinstance(value, list):
+            value = value[0] if value else None
+        if value not in (None, ""):
+            return value
+    return ""
+
+
+def _parse_json(line):
+    """The first name of each line is Caddy's, then Traefik's, then the usual ones in nginx."""
+    try:
+        d = json.loads(line)
+        source = source_of(str(_first(d, "request/client_ip", "request/remote_ip", "ClientHost", "remote_addr")))
+        when = _first(d, "ts", "StartUTC", "time_iso8601", "time_local", "msec", "time")
+        try:
+            time = float(when)
+        except ValueError:
+            time = (datetime.fromisoformat(when) if when[:4].isdigit()
+                    else datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z")).timestamp()
+        method, _, rest = str(_first(d, "request_line", "request")).partition(" ") if "remote_addr" in d else ("", "", "")
+        method = str(_first(d, "request/method", "RequestMethod", "request_method")) or method
+        path = str(_first(d, "request/uri", "RequestPath", "request_uri")) or rest.rsplit(" HTTP/", 1)[0]
+        status = int(_first(d, "status", "DownstreamStatus", "OriginStatus"))
+        agent = _first(d, "request/headers/User-Agent", "request_User-Agent", "http_user_agent")
+        referer = _first(d, "request/headers/Referer", "request_Referer", "http_referer")
+    except (ValueError, TypeError, AttributeError, RecursionError, OverflowError):
+        return None
+    if not path:
+        return None
+    path, agent, referer = (_ends(str(x)) for x in (path, agent, referer))
+    return Event(source, time, method, clean_path(path), status, agent, clean_path(referer))
+
+
 def parse(line):
     line = line[:MAX_LINE]
+    if line.startswith("{"):
+        return _parse_json(line)
     m = LINE.match(line) or LOOSE.match(line)
     if not m:
         return None

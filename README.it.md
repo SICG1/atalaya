@@ -42,11 +42,23 @@ python3 -m atalaya unblock 203.0.113.9
 python3 -m atalaya unblock --all
 ```
 
+## Rapporti, avvisi e blocco dentro nginx
+
+`--html` scrive un rapporto per il browser. `--known` legge un elenco di attaccanti, un indirizzo per riga. `--notify` avvisa una chat a ogni blocco. `--nginx` blocca dentro nginx e funziona dietro un proxy, se nginx conosce l'indirizzo reale.
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
 ## Quando blocca
 
 1. Uno strumento dice il proprio nome o vi nasconde un attacco.
 2. In dieci minuti arrivano due tipi diversi di segnale, in richieste separate, e uno è un attacco.
 3. Qualcuno cerca segreti, pannelli di più prodotti e molte pagine che non esistono.
+4. Qualcuno chiede in un minuto 20 pagine diverse che non esistono, senza arrivare da alcun link.
+5. Qualcuno sbaglia 30 volte in un minuto nella pagina di accesso.
 
 ## Confronto
 
@@ -61,6 +73,6 @@ Gli stessi registri e le regole predefinite di ogni programma, 31 dicembre 2026.
 
 ## Limiti
 
-Un blocco dura un'ora e cresce a ogni ripetizione, fino a un giorno, con al massimo 20 all'ora. Dietro un proxy o una CDN, usare `watch` senza `--block`. Atalaya non vede il contenuto delle richieste e un attaccante paziente può passare. È un livello in più e non sostituisce gli aggiornamenti. Dettagli nella [guida in inglese](README.md).
+Un blocco dura un'ora e cresce a ogni ripetizione, fino a un giorno, con al massimo 20 all'ora. Dietro un proxy o una CDN, blocchi con `--nginx`. Atalaya non vede il contenuto delle richieste e un attaccante paziente può passare. È un livello in più e non sostituisce gli aggiornamenti. Dettagli nella [guida in inglese](README.md).
 
 Da usare su server propri o che si è autorizzati a proteggere. [Licenza MIT](LICENSE). Le correzioni di questa traduzione sono benvenute: [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -42,11 +42,23 @@ python3 -m atalaya unblock 203.0.113.9
 python3 -m atalaya unblock --all
 ```
 
+## 보고서, 알림, nginx에서의 차단
+
+`--html`은 브라우저용 보고서를 작성합니다. `--known`은 한 줄에 주소 하나씩 적힌 공격자 목록을 읽습니다. `--notify`는 차단할 때마다 채팅으로 알립니다. `--nginx`는 nginx 안에서 차단하며, nginx가 실제 주소를 알고 있으면 프록시 뒤에서도 작동합니다.
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
 ## 차단하는 경우
 
 1. 도구가 이름을 밝히거나 이름 안에 공격을 숨긴 경우.
 2. 10분 안에 서로 다른 요청에서 두 종류의 신호가 나타나고 그중 하나가 공격인 경우.
 3. 비밀 정보, 여러 제품의 관리 화면, 존재하지 않는 많은 페이지를 찾는 경우.
+4. 누군가 어떤 링크도 거치지 않고 1분 안에 존재하지 않는 서로 다른 페이지 20개를 요청합니다.
+5. 누군가 로그인 페이지에서 1분 안에 30번 실패합니다.
 
 ## 비교
 
@@ -61,6 +73,6 @@ python3 -m atalaya unblock --all
 
 ## 한계
 
-차단은 한 시간 지속되고 반복될 때마다 최대 하루까지 늘어나며, 시간당 최대 20건입니다. 프록시나 CDN 뒤에서는 `--block` 없이 `watch`를 사용하세요. Atalaya는 요청의 내용을 볼 수 없으며, 인내심 있는 공격자는 통과할 수 있습니다. 추가 방어 계층일 뿐 업데이트를 대신하지 않습니다. 자세한 내용은 [영어 안내서](README.md)를 보세요.
+차단은 한 시간 지속되고 반복될 때마다 최대 하루까지 늘어나며, 시간당 최대 20건입니다. 프록시나 CDN 뒤에서는 `--nginx`로 차단하십시오. Atalaya는 요청의 내용을 볼 수 없으며, 인내심 있는 공격자는 통과할 수 있습니다. 추가 방어 계층일 뿐 업데이트를 대신하지 않습니다. 자세한 내용은 [영어 안내서](README.md)를 보세요.
 
 본인의 서버나 보호 권한이 있는 서버에서만 사용하세요. [MIT 라이선스](LICENSE). 번역 수정을 환영합니다: [CONTRIBUTING.md](CONTRIBUTING.md).

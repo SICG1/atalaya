@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, field
 
 from . import i18n
+from .addresses import Lookup
 
 WINDOW = 600        # seconds that a signal is remembered
 FAMILIES = 2        # signals of this many different families, together, mean an attack
@@ -11,6 +12,14 @@ SEARCHING = {"secrets", "admin-surfaces", "automation"}  # all three: a dictiona
 FAILED = (400, 401, 403, 404, 405)
 # One site runs one of these, so asking for several that are missing is guessing.
 TECHNOLOGY = re.compile(r"\.(?:(php\d?|phtml)|(aspx?|ashx|asmx)|(jspx?|do|action)|(cgi|pl)|(cfm))(?:[/;]|$)", re.IGNORECASE)
+# A page with broken images, or a list of old files by date, is not somebody guessing.
+STATIC = re.compile(r"\.(?:css|m?js|map|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|eot|otf|mp[34]|webm|ogg|pdf|txt|xml)$",
+                    re.IGNORECASE)
+DIGITS = re.compile(r"\d+")
+LOGIN = re.compile(r"/(?:[\w-]*(?:log-?[io]n|sign-?in)[\w.-]*|xmlrpc\.php)/?$", re.IGNORECASE)
+# After a site moves, search engines ask for hundreds of old pages. shortcut: a forged name also passes this one rule;
+# check the name with the DNS when somebody is seen using it.
+CRAWLER = re.compile(r"bot\b|crawl|spider|slurp", re.IGNORECASE)
 MAX_ITEMS = 500     # per source, so one client cannot fill the memory
 MAX_SOURCES = 50000 # and neither can many
 
@@ -33,10 +42,12 @@ class _State:
 
 
 class Detector:
-    def __init__(self, rules, allow=()):
+    def __init__(self, rules, allow=(), known=()):
         self.patterns = [r for r in rules if not r.counter]
         self.counting = [r for r in rules if r.counter]
         self.allow = [ipaddress.ip_network(n, strict=False) for n in allow]
+        self.known = Lookup(known)
+        self._attempts = 0
         self.state = {}
         self._next_cleanup = 0.0
 
@@ -55,6 +66,8 @@ class Detector:
         s = self.state.pop(e.source, None) or _State()
         self.state[e.source] = s       # keep the dictionary ordered by last use
         s.last = e.time
+        if self.known.sizes and e.source in self.known:
+            self._count(s, "known_address", e.source, e.time)
 
         for r in self.patterns:
             m = r.pattern.search(getattr(e, r.field))
@@ -67,6 +80,12 @@ class Detector:
             technology = TECHNOLOGY.search(page)
             if technology:
                 self._count(s, "technologies", technology.lastindex, e.time)
+            # Not 401: an open tab whose session has expired repeats it, and nobody is attacking.
+            if e.status != 401 and e.referer in ("", "-") and not STATIC.search(page) and not CRAWLER.search(e.agent):
+                self._count(s, "guessed_pages", DIGITS.sub("0", page).lower(), e.time)
+            if e.method == "POST" and e.status in (401, 403) and LOGIN.search(page):
+                self._attempts += 1
+                self._count(s, "failed_logins", self._attempts, e.time)
         self._count(s, "agents", e.agent, e.time)
         for r in self.counting:
             seen = s.counters.get(r.counter, {})
@@ -111,6 +130,8 @@ class Detector:
         families = {v[1] for v in signals}
         paths = [t for t in s.counters.get("suspicious_paths", {}).values() if abs(now - t) <= WINDOW]
         attack = len(families) >= FAMILIES and any(f.startswith("attack-") for f in families)
+        if attack and "known" in families:
+            return True
         return len(paths) > 1 and (attack or SEARCHING <= families)
 
     @staticmethod

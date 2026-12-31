@@ -1,0 +1,16 @@
+# Copy to /etc/systemd/system/atalaya.service, change the paths, and run: systemctl enable --now atalaya
+[Unit]
+Description=Atalaya, watches the web server log
+After=network.target nftables.service nginx.service
+
+[Service]
+WorkingDirectory=/opt/atalaya
+# Remove --block to only observe. The notices are read with: journalctl -u atalaya
+ExecStart=/usr/bin/python3 -m atalaya watch /var/log/nginx/access.log --allow /etc/atalaya/allow.txt --block
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

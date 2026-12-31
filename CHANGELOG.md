@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Blocks who guesses 20 missing pages in one minute, and who fails 30 times in one minute on a login page.
+- Recognizes ten published flaws of Fortinet products.
+- `--nginx` blocks inside nginx, also behind a proxy.
+- `--known` reads lists of known attackers, `--notify` tells a chat about each block, and `--html` writes a report.
+- Reads the JSON logs of Caddy, Traefik and nginx.
+- Comparison with twelve paid products, and an example to run it as a service.
+
 ## 0.2.0
 
 - Ten languages for the messages and the guide, with `--lang` or `ATALAYA_LANG`.

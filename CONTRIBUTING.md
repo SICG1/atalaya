@@ -30,7 +30,7 @@ python3 tests/measure.py
 
 Then add the title of the rule to every file in `atalaya/locales/`. If you do not know a language, put the English title and say so: somebody will translate it.
 
-Only rules about the agent can block on their own: another site can forge the path. A rule moves from `observe` to `block` in a separate pull request, with proof that it raised no false alarms on real traffic.
+Only rules about the agent, and two about behaviour, can block on their own: another site can forge the path. A rule moves from `observe` to `block` in a separate pull request, with proof that it raised no false alarms on real traffic.
 
 ## A language
 

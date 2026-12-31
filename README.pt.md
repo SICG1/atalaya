@@ -42,11 +42,23 @@ python3 -m atalaya unblock 203.0.113.9
 python3 -m atalaya unblock --all
 ```
 
+## Relatórios, avisos e bloqueio dentro do nginx
+
+`--html` grava um relatório para o navegador. `--known` lê uma lista de atacantes, um endereço por linha. `--notify` avisa um chat a cada bloqueio. `--nginx` bloqueia dentro do nginx e funciona atrás de um proxy, se o nginx conhecer o endereço real.
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
 ## Quando bloqueia
 
 1. Uma ferramenta diz o próprio nome ou esconde um ataque nele.
 2. Em dez minutos chegam dois tipos diferentes de sinal, em requisições separadas, e um deles é um ataque.
 3. Alguém procura segredos, painéis de vários produtos e muitas páginas que não existem.
+4. Alguém pede em um minuto 20 páginas diferentes que não existem, sem vir de nenhum link.
+5. Alguém erra a senha 30 vezes em um minuto.
 
 ## Comparação
 
@@ -61,6 +73,6 @@ Os mesmos registros e as regras de fábrica de cada programa, em 31 de dezembro 
 
 ## Limites
 
-O bloqueio dura uma hora e aumenta a cada repetição, até um dia, com no máximo 20 por hora. Atrás de um proxy ou CDN, use `watch` sem `--block`. Atalaya não vê o conteúdo das requisições e um atacante paciente pode passar. É mais uma camada: não substitui as atualizações. Detalhes na [guia em inglês](README.md).
+O bloqueio dura uma hora e aumenta a cada repetição, até um dia, com no máximo 20 por hora. Atrás de um proxy ou CDN, bloqueie com `--nginx`. Atalaya não vê o conteúdo das requisições e um atacante paciente pode passar. É mais uma camada: não substitui as atualizações. Detalhes na [guia em inglês](README.md).
 
 Use em servidores próprios ou que você tenha permissão de proteger. [Licença MIT](LICENSE). Correções desta tradução são bem-vindas: [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -42,11 +42,23 @@ python3 -m atalaya unblock 203.0.113.9
 python3 -m atalaya unblock --all
 ```
 
+## レポート、通知、nginx での遮断
+
+`--html` はブラウザー用のレポートを作成します。`--known` は攻撃者のリスト（1 行に 1 アドレス）を読み込みます。`--notify` は遮断ごとにチャットへ通知します。`--nginx` は nginx の中で遮断し、nginx が実際のアドレスを知っていればプロキシの背後でも機能します。
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
 ## 遮断する条件
 
 1. ツールが名乗るか、名前の中に攻撃を隠している。
 2. 10 分以内に、別々のリクエストで 2 種類の異なる兆候が現れ、その 1 つが攻撃である。
 3. 秘密情報、複数製品の管理画面、存在しない多数のページを探している。
+4. 1 分間に、存在しない異なるページを 20 件、リンクを経由せずに要求する。
+5. ログインページで 1 分間に 30 回失敗する。
 
 ## 比較
 
@@ -61,6 +73,6 @@ python3 -m atalaya unblock --all
 
 ## 限界
 
-遮断は 1 時間続き、繰り返すたびに最長 1 日まで延びます。上限は 1 時間に 20 件です。プロキシや CDN の背後では、`--block` を付けずに `watch` を使ってください。Atalaya はリクエストの中身を見られず、忍耐強い攻撃者は通り抜ける可能性があります。これは追加の防御層であり、更新の代わりにはなりません。詳しくは[英語版ガイド](README.md)をご覧ください。
+遮断は 1 時間続き、繰り返すたびに最長 1 日まで延びます。上限は 1 時間に 20 件です。プロキシや CDN の背後では `--nginx` で遮断してください。Atalaya はリクエストの中身を見られず、忍耐強い攻撃者は通り抜ける可能性があります。これは追加の防御層であり、更新の代わりにはなりません。詳しくは[英語版ガイド](README.md)をご覧ください。
 
 自分のサーバー、または保護を許可されたサーバーで使ってください。[MIT ライセンス](LICENSE)。翻訳の修正を歓迎します：[CONTRIBUTING.md](CONTRIBUTING.md)。

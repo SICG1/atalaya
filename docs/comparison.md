@@ -6,7 +6,7 @@ Measured on 31 December 2026. If a line about your project is wrong or out of da
 
 | Program | Version | What was switched on |
 |---|---|---|
-| Atalaya | 0.2.0 | Its 20 rules, as they come |
+| Atalaya | 0.3.0 | Its 24 rules, as they come, without a list of known attackers |
 | CrowdSec | 1.8.3 | The collections `crowdsecurity/nginx`, `base-http-scenarios` and `http-cve`, replaying each log. Only scenarios that ask for a block count. Its shared list of attackers cannot be replayed, so it is not included |
 | Fail2ban | 1.1.1 | The four stock filters that can read an access log: `apache-badbots`, `nginx-botsearch`, `nginx-bad-request` and `php-url-fopen`, with their own limits |
 | nginx Ultimate Bad Bot Blocker | 31 December 2026 | Its 699 program names |
@@ -38,7 +38,7 @@ WhatWeb made a single request, and CrowdSec asks for two.
 
 - **We chose the 19 ARTEX sessions with our own rules.** The other 88 showed no sign to Atalaya. Many are visits to documentation, but some may be attacks that it missed. We did not run the other programs on them.
 - **Some of our ARTEX names come from this same installation.** Without the rules AT-0001 to AT-0004, Atalaya blocks 12 of the 19, fewer than CrowdSec.
-- **CrowdSec was sooner in the long sessions where ARTEX hid its name.** In one of them Atalaya needed 1,244 requests. CrowdSec reacts to many missing pages in a few seconds. Atalaya does not, because search engines do that too.
+- **CrowdSec was sooner in the long sessions where ARTEX hid its name.** In one of them Atalaya needed 1,244 requests. CrowdSec reacts to many missing pages in a few seconds. Atalaya waits for 20 in one minute and leaves search engines out.
 - **The ARTEX logs are not public**, because they contain addresses of the sites that were tested. You cannot repeat that part.
 - The ordinary traffic is small and old. Measure on your own site before you block.
 - Of the five addresses that CrowdSec blocked in the ordinary traffic, four were crawlers and one was looking for administration pages. The bot blocker refuses many crawlers on purpose, so its 66 are not all mistakes. Fail2ban blocked two old programs.
@@ -46,3 +46,16 @@ WhatWeb made a single request, and CrowdSec asks for two.
 ## The table of features
 
 We read the documentation and, where we had it, the code of each project on 31 December 2026. "Blocks on your server" is in part when the block is made by another product, or when it only sends the attacker to a decoy. "Languages" counts those of the program or its guide. A dash means that we did not find it, not that it cannot be done.
+
+## The table of paid products
+
+We have no licences for these products, so nothing here was measured. We read what each company publishes about its product on 31 December 2026: the page linked in the table and, when needed, its documentation. A dash means that we did not find it there, not that it cannot be done.
+
+- "In part" for DataDome: it inspects requests to recognize bots, and your server sends the data to its service. For CrowdStrike Falcon: the agent runs on your computer and reports to its cloud.
+- "Deals with bots" says that the product offers it, sometimes at an extra price.
+- Prices are in US dollars, without taxes, and change. AWS announces a new way of charging from 1 February 2027. FortiWeb is the Fortinet product that protects websites; FortiGate is a network firewall.
+- Atalaya deals with bots only in part: it knows their names and some of their behaviour, but it cannot show a challenge.
+
+## The rule about Fortinet
+
+Rule AT-0036 looks for the web addresses used to test ten published flaws: CVE-2018-13379, CVE-2022-39952, CVE-2022-40684, CVE-2023-34993, CVE-2024-55591, CVE-2025-25257, CVE-2025-64446, CVE-2026-35616, CVE-2026-39808 and CVE-2026-142383. We took the addresses from public templates and wrote the expression ourselves. It is a sign, so it needs a second one before it blocks. If you administer a Fortinet device through this web server, put your address in the allow file.

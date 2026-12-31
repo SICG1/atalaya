@@ -1,0 +1,24 @@
+id = "AT-0036"
+title = "Tries published flaws of Fortinet products"
+family = "attack-fortinet"
+action = "observe"
+field = "path"
+pattern = '''/remote/fgt_lang\?lang=.{0,20}\.\./|/api/v2(\.0)?/cmdb/|/cgi-bin/fwbcgi\b|[?&]local_access_token=|/api/fabric/device/status\b|/api/v1/fabric_device_auth/|/configwizard/keyupload\.jsp|/fortisandbox/job-detail/|/ems/cgi-bin/ezrf_'''
+detects = [
+  '''/remote/fgt_lang?lang=/../../../..//////////dev/cmdb/sslvpn_websession''',
+  '''/api/v2/cmdb/system/admin/admin''',
+  '''/api/v2.0/cmdb/system/admin%3f/../../../../../cgi-bin/fwbcgi''',
+  '''/service-worker.js?local_access_token=x''',
+  '''/api/fabric/device/status''',
+  '''/api/v1/fabric_device_auth/fortigate/init''',
+  '''/configWizard/keyUpload.jsp''',
+  '''/fortisandbox/job-detail/tracer-behavior?jid=%7c(id)%7c''',
+  '''/ems/cgi-bin/ezrf_upgrade_images.cgi?op_type=x''',
+]
+ignores = [
+  '''/remote/logincheck''',
+  '''/service-worker.js''',
+  '''/api/v2/users''',
+  '''/blog/fortinet-fgt_lang''',
+  '''/jobs/remote''',
+]

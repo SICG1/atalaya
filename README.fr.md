@@ -42,11 +42,23 @@ python3 -m atalaya unblock 203.0.113.9
 python3 -m atalaya unblock --all
 ```
 
+## Rapports, alertes et blocage dans nginx
+
+`--html` écrit un rapport pour le navigateur. `--known` lit une liste d'attaquants, une adresse par ligne. `--notify` prévient une messagerie à chaque blocage. `--nginx` bloque dans nginx et fonctionne derrière un proxy, si nginx connaît l'adresse réelle.
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
 ## Quand il bloque
 
 1. Un outil donne son nom ou y cache une attaque.
 2. En dix minutes arrivent deux types de signal différents, dans des requêtes séparées, dont une attaque.
 3. Quelqu'un cherche des secrets, les panneaux de plusieurs produits et beaucoup de pages inexistantes.
+4. Quelqu'un demande en une minute 20 pages différentes qui n'existent pas, sans venir d'aucun lien.
+5. Quelqu'un échoue 30 fois en une minute à la page de connexion.
 
 ## Comparaison
 
@@ -61,6 +73,6 @@ Les mêmes journaux et les règles d'origine de chaque programme, le 31 décembr
 
 ## Limites
 
-Un blocage dure une heure et s'allonge à chaque répétition, jusqu'à un jour, avec 20 au plus par heure. Derrière un proxy ou un CDN, utilisez `watch` sans `--block`. Atalaya ne voit pas le contenu des requêtes et un attaquant patient peut passer. C'est une couche de plus, qui ne remplace pas les mises à jour. Détails dans le [guide en anglais](README.md).
+Un blocage dure une heure et s'allonge à chaque répétition, jusqu'à un jour, avec 20 au plus par heure. Derrière un proxy ou un CDN, bloquez avec `--nginx`. Atalaya ne voit pas le contenu des requêtes et un attaquant patient peut passer. C'est une couche de plus, qui ne remplace pas les mises à jour. Détails dans le [guide en anglais](README.md).
 
 À utiliser sur vos serveurs ou sur ceux que vous avez le droit de protéger. [Licence MIT](LICENSE). Les corrections de cette traduction sont bienvenues : [CONTRIBUTING.md](CONTRIBUTING.md).

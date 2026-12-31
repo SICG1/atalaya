@@ -16,7 +16,7 @@ cd atalaya
 python3 -m atalaya scan /var/log/nginx/access.log
 ```
 
-It reads the *combined* format, the default in nginx and Apache, also from `.gz` files.
+It reads the *combined* format, the default in nginx and Apache, and the JSON logs of Caddy, Traefik and nginx. It also opens `.gz` files.
 
 ## Choose your language
 
@@ -55,15 +55,33 @@ python3 -m atalaya unblock --all
 - An address you release by hand has ten minutes of grace before it can be blocked again.
 - Private addresses are never blocked: they are usually a proxy or a balancer. Put the public addresses of your proxy or CDN in the allow file.
 
-**Behind a proxy or a CDN**, set the real client address in your web server first. nftables cannot block a client that reaches you through a proxy, so there use `watch` without `--block`.
+**Behind a proxy or a CDN**, set the real client address in your web server first. nftables cannot block a client that reaches you through a proxy, so there use `--nginx`, explained below.
+
+## Reports, notices and blocking inside nginx
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
+- `--html` writes one page that opens in any browser. It loads nothing from outside.
+- `--known` reads a list of attackers, one address or network per line. An address on the list is blocked at its first attack. Being on the list is not enough.
+- `--notify` sends each block to a chat such as Slack, Discord or Mattermost. Without `--block` it tells you what it would have blocked.
+- `--nginx` writes the blocks to a file and reloads nginx. It works behind a proxy if nginx knows the real address (`real_ip`). If nginx refuses the file, Atalaya takes it back. nginx does not check blocks in a `location` that only uses `return`.
+- To keep it running, use the example in [docs/atalaya.service](docs/atalaya.service).
 
 ## When it blocks
 
 1. A tool says its own name, or hides an attack in it. One request is enough.
 2. Within ten minutes, two different kinds of signal arrive in separate requests and one is an attack. For example: looking for `/.env` and trying an SQL injection.
 3. Someone looks for secrets, for administration panels of several products and for many missing pages. That is a dictionary of hidden pages.
+4. Someone asks for 20 different missing pages in one minute, without coming from any link. Images, numbered pages and search engines do not count.
+5. Someone fails 30 times in one minute on a login page. This works if your site answers 401 or 403.
 
-A single forged link or behaviour alone never blocks. Asking for many missing pages proves automation, not an attack: search engines do it too.
+A single forged link never blocks. Slow visits to missing pages do not block either: search engines make them too.
+
+**Fortinet devices.** Attackers try their published flaws against any site. Atalaya recognizes the web addresses of ten of them, from CVE-2018-13379 to CVE-2026-142383, as one sign of attack. This does not patch a Fortinet device: install the vendor's updates.
 
 ARTEX can label authorized tests as `ARTEX-Assessment/1.0`. Atalaya only reports that label, because anyone can copy it.
 
@@ -84,7 +102,7 @@ Atalaya was the only one that blocked nobody in the ordinary traffic. Of the fiv
 
 | Project | Knows ARTEX | Looks at behaviour | Reads the log you already have | Blocks on your server | Can start by observing | Blocks expire | Languages | What you need |
 |---|---|---|---|---|---|---|---|---|
-| **Atalaya** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **10** | **Python; nftables to block** |
+| **Atalaya** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | **10** | **Python; nftables or nginx to block** |
 | [ai-defence-kit](https://github.com/giorgipirveli/ai-defence-kit) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx and Fail2ban |
 | [Hlín](https://github.com/kelkalot/hlin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 1 | nginx; Zeek for its sensor |
 | [AgentMirage](https://github.com/L4zyK0ala/AgentMirage) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 2 | Its sensor in front of the site |
@@ -98,18 +116,39 @@ Atalaya was the only one that blocked nobody in the ordinary traffic. Of the fiv
 | [OWASP CRS](https://github.com/coreruleset/coreruleset) | — | 🟡 | — | ✅ | 🟡 | — | 1 | A web application firewall |
 | [nginx Ultimate Bad Bot Blocker](https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker) | — | — | — | ✅ | — | — | 1 | nginx |
 
+**Paid products, by what they publish.** We have no licences for them, so this table compares documentation, not results. Read on 31 December 2026.
+
+| Product | Where it works | Reads the content of requests | Deals with bots | Uses attacks seen elsewhere | Alerts or reports | Can run on your servers | Published price |
+|---|---|---|---|---|---|---|---|
+| **Atalaya** | Your server, reading its log | — | 🟡 | 🟡 lists you give it | ✅ | ✅ | **Free, open source** |
+| [Cloudflare](https://www.cloudflare.com/plans/) | Its own cloud, in front of the site | ✅ | ✅ | ✅ | ✅ | — | Free plan; Pro $20 a month, billed yearly |
+| [AWS WAF](https://aws.amazon.com/waf/pricing/) | Its own cloud, in front of the site | ✅ | ✅ | ✅ | ✅ | — | $5 a month, $1 per rule and $0.60 per million requests; changes on 1 February 2027 |
+| [Azure WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/ag-overview) | Its own cloud, in front of the site | ✅ | ✅ | ✅ | ✅ | — | By the hour, varies by region |
+| [Google Cloud Armor](https://cloud.google.com/armor/pricing) | Its own cloud, in front of the site | ✅ | ✅ | ✅ | ✅ | — | From $0.60 per million requests, plus policies and rules |
+| [Akamai App & API Protector](https://www.akamai.com/products/app-and-api-protector) | Its cloud or your servers | ✅ | ✅ | ✅ | ✅ | ✅ | Not published |
+| [Fastly Next-Gen WAF](https://docs.fastly.com/products/fastly-next-gen-waf) | Its cloud or your servers | ✅ | ✅ | ✅ | ✅ | ✅ | Not published |
+| [Imperva WAF](https://www.imperva.com/products/web-application-firewall-waf/) | Its cloud or your servers | ✅ | ✅ | ✅ | ✅ | ✅ | Not published |
+| [Fortinet FortiWeb](https://www.fortinet.com/products/web-application-firewall/fortiweb) | Appliance, virtual machine or cloud | ✅ | ✅ | ✅ | ✅ | ✅ | Not published |
+| [Check Point WAF](https://www.checkpoint.com/cloudguard/appsec/) | Its cloud or your servers | ✅ | ✅ | ✅ | ✅ | ✅ | Not published |
+| [DataDome](https://datadome.co/products/bot-protection/) | Its cloud or your servers | 🟡 | ✅ | — | ✅ | 🟡 | From $3,830 a month |
+| [CrowdStrike Falcon](https://www.crowdstrike.com/en-us/pricing/) | An agent on each computer | — | — | ✅ | ✅ | 🟡 | From $7.99 per device and month |
+| [CrowdSec](https://www.crowdsec.net/pricing) | Your server, with an optional console | ✅ | ✅ | ✅ | ✅ | ✅ | Engine free; paid lists from $1,900 a month |
+
+These products do things that Atalaya does not: they stop a request before it arrives, check its content, or absorb a flood of traffic. Atalaya costs nothing, keeps your traffic on your server and explains each decision. CrowdStrike Falcon protects computers, not websites, so it is a complement and not an alternative.
+
 **When another one is the better choice.** Atalaya reads a log, so it acts after the request arrived. To inspect the content of a request before it reaches your site, use OWASP CRS. To share the addresses of attackers with thousands of servers, or to protect more than a website, use CrowdSec. To also protect Wazuh, Splunk or the cloud, use ai-defence-kit. Any of them can run next to Atalaya; we have not tested them together.
 
 ## What we measured
 
 | Test | Result |
 |---|---|
-| Eight real tools against a test site, one short run each | All blocked. Five on the first request, Nuclei on the 5th, dirsearch on the 17th, Nikto on the 37th |
+| Eight real tools against a test site, one short run each | All blocked. Five on the first request, Nuclei on the 5th, dirsearch on the 17th, Nikto on the 26th |
 | 10,000 real requests to a public site (2015) | 0 blocked, 1 notice |
-| 237,184 real requests to another public site (2017 to 2022) | 112 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
+| 237,184 real requests to another public site (2017 to 2022) | 133 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
+| nginx 1.24 behind a proxy, with `--nginx` | Four attackers got 403, the visitor kept getting the page, and unblocking worked |
 | nftables, IPv4 and IPv6, in an isolated network | The attacker was cut off, its neighbours were not, and unblocking worked |
 
-**Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX sessions come from our own installation and are not public, because they contain addresses of the sites tested. Part of the names in our rules also comes from that installation: without those rules, Atalaya blocks 12 of the 19.
+**Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. The rule about 20 missing pages was chosen looking at both halves. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX sessions come from our own installation and are not public, because they contain addresses of the sites tested. Part of the names in our rules also comes from that installation: without those rules, Atalaya blocks 12 of the 19.
 
 **What it cannot see.** The access log has no request bodies and almost no headers. A malicious page could make a visitor's browser send several bad requests and get that visitor blocked for an hour. An attacker with many addresses can use up the hourly limit. If you raised the 8 KB limit that nginx and Apache put on each request line or header, the middle of longer ones is not inspected. With Docker, traffic to published ports may not pass through the chain that Atalaya uses. A patient attacker who changes address and looks like a browser can pass. Atalaya is one more layer; it does not replace updates or a web application firewall.
 

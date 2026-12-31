@@ -1,0 +1,7 @@
+id = "AT-0043"
+title = "Guesses pages that nobody links to"
+family = "attack-guessing"
+action = "block"
+counter = "guessed_pages"
+threshold = 20
+window = 60

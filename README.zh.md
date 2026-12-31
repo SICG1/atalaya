@@ -42,11 +42,23 @@ python3 -m atalaya unblock 203.0.113.9
 python3 -m atalaya unblock --all
 ```
 
+## 报告、通知和在 nginx 中封禁
+
+`--html` 生成可在浏览器中打开的报告。`--known` 读取攻击者名单，每行一个地址。`--notify` 在每次封禁时通知聊天工具。`--nginx` 在 nginx 中封禁，只要 nginx 知道真实地址，在代理之后也有效。
+
+```bash
+python3 -m atalaya scan /var/log/nginx/access.log --html report.html
+python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook
+python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --nginx /etc/nginx/conf.d/atalaya.conf
+```
+
 ## 何时封禁
 
 1. 工具自报名称，或在名称中隐藏攻击。
 2. 十分钟内在不同请求中出现两类不同的信号，且其中一类是攻击。
 3. 有人同时寻找机密、多种产品的管理面板和大量不存在的页面。
+4. 有人在一分钟内请求 20 个不存在的不同页面，且不是通过任何链接进入。
+5. 有人在一分钟内在登录页面失败 30 次。
 
 ## 对比
 
@@ -61,6 +73,6 @@ python3 -m atalaya unblock --all
 
 ## 局限
 
-封禁持续一小时，每次重复都会延长，最长一天，每小时最多 20 次。如果服务器位于代理或 CDN 之后，请使用不带 `--block` 的 `watch`。Atalaya 看不到请求内容，有耐心的攻击者可能会通过。它只是多一层防护，不能代替更新。详情见[英文指南](README.md)。
+封禁持续一小时，每次重复都会延长，最长一天，每小时最多 20 次。在代理或 CDN 之后，请使用 `--nginx` 封禁。Atalaya 看不到请求内容，有耐心的攻击者可能会通过。它只是多一层防护，不能代替更新。详情见[英文指南](README.md)。
 
 请仅用于您自己的或获准保护的服务器。[MIT 许可证](LICENSE)。欢迎改进本翻译：[CONTRIBUTING.md](CONTRIBUTING.md)。

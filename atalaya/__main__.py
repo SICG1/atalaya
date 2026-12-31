@@ -6,18 +6,15 @@ import json
 import sys
 from collections import Counter
 
-from . import __version__, firewall, i18n, log, rules, watch
+from . import __version__, addresses, firewall, i18n, log, report, rules, watch
 from .detector import Detector
 from .i18n import t
+from .nginx import Nginx
+from .notify import Notifier
 
 
-def _allow(path):
-    with open(path, encoding="utf-8") as f:
-        nets = [line.partition("#")[0].strip() for line in f]
-    nets = [n for n in nets if n]
-    for n in nets:
-        ipaddress.ip_network(n, strict=False)
-    return nets
+def _known(paths):
+    return [n for path in paths or () for n in addresses.read(path)]
 
 
 def _lines(path):
@@ -27,8 +24,8 @@ def _lines(path):
     return opener(path, "rt", encoding="utf-8", errors="replace")
 
 
-def scan(paths, allow=(), ruleset=None):
-    d = Detector(ruleset or rules.load(), allow)
+def scan(paths, allow=(), ruleset=None, known=()):
+    d = Detector(ruleset or rules.load(), allow, known)
     decisions, total, unread = [], 0, 0
     for path in paths:
         with _lines(path) as f:
@@ -66,13 +63,19 @@ def _parser():
     s = command("scan")
     s.add_argument("logs", nargs="+")
     s.add_argument("--allow", metavar="FILE", help=t("allow_scan"))
+    s.add_argument("--known", metavar="FILE", action="append", help=t("known"))
     s.add_argument("--json", action="store_true", help=t("json"))
+    s.add_argument("--html", metavar="FILE", help=t("html"))
     w = command("watch")
     w.add_argument("log")
     w.add_argument("--allow", metavar="FILE", help=t("allow_watch"))
+    w.add_argument("--known", metavar="FILE", action="append", help=t("known"))
+    w.add_argument("--notify", metavar="URL", help=t("notify"))
     w.add_argument("--block", action="store_true", help=t("block"))
-    command("blocked")
+    w.add_argument("--nginx", metavar="FILE", help=t("nginx"))
+    command("blocked").add_argument("--nginx", metavar="FILE", help=t("nginx"))
     u = command("unblock")
+    u.add_argument("--nginx", metavar="FILE", help=t("nginx"))
     u.add_argument("address", nargs="?")
     u.add_argument("--all", action="store_true", help=t("all"))
     command("check")
@@ -89,6 +92,7 @@ def main(argv=None):
     p = _parser()
     a = p.parse_args(argv)
 
+    wall = Nginx(a.nginx) if getattr(a, "nginx", None) else firewall
     try:
         if a.command == "check":
             ruleset = rules.load()
@@ -96,7 +100,10 @@ def main(argv=None):
             print("\n".join(errors) or t("rules_ok", n=len(ruleset)))
             return 1 if errors else 0
         if a.command == "scan":
-            decisions, total, unread = scan(a.logs, _allow(a.allow) if a.allow else ())
+            decisions, total, unread = scan(a.logs, addresses.read(a.allow) if a.allow else (), known=_known(a.known))
+            if a.html:
+                with open(a.html, "w", encoding="utf-8") as f:
+                    f.write(report.page(decisions, total, unread))
             if a.json:
                 for d in decisions:
                     print(json.dumps(vars(d), ensure_ascii=False))
@@ -108,19 +115,21 @@ def main(argv=None):
             print(t("summary", total=total, unread=unread, blocked=count["block"], notices=count["observe"]))
             return 0
         if a.command == "watch":
-            allow = _allow(a.allow) if a.allow else []
+            allow = addresses.read(a.allow) if a.allow else []
+            notify = Notifier(a.notify) if a.notify else None
             if a.block:
                 if not allow:
                     p.error(t("need_allow"))
-                firewall.setup()
-            watch.run(a.log, watch.Guard(Detector(rules.load(), allow), a.block))
+                wall.setup()
+            detector = Detector(rules.load(), allow, _known(a.known))
+            watch.run(a.log, watch.Guard(detector, a.block, fw=wall, notify=notify))
         elif a.command == "blocked":
-            for source, left in firewall.blocked():
+            for source, left in wall.blocked():
                 print(source, t("left", n=left) if left else "")
         elif a.command == "unblock":
             if a.all == bool(a.address):
                 p.error(t("one_or_all"))
-            firewall.unblock_all() if a.all else firewall.unblock(_source(a.address))
+            wall.unblock_all() if a.all else wall.unblock(_source(a.address))
             print(t("done"))
     except KeyboardInterrupt:
         return 0

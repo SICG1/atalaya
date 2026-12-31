@@ -1,0 +1,7 @@
+id = "AT-0050"
+title = "Its address is on your list of known attackers"
+family = "known"
+action = "observe"
+counter = "known_address"
+threshold = 1
+window = 600
