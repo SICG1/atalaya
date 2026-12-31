@@ -1,10 +1,10 @@
 id = "AT-0035"
 title = "Looks for components with well-known flaws"
 title_es = "Busca componentes con fallas muy conocidas"
-family = "weak-components"
+family = "attack-component"
 action = "observe"
 field = "path"
-pattern = '''/phpunit/.*eval-stdin\.php|/fckeditor\d*/editor/|/plus/(mytag_js|recommend|ajax_officebuilding)\.php|/hnap1(/|$)|think.app/invokefunction|/cgi-bin/luci/;|/(setup|goform)\.cgi\?.*(cmd|wget)|/_ignition/execute-solution'''
+pattern = '''/phpunit/.{0,200}eval-stdin\.php|/fckeditor\d*/editor/|/plus/(mytag_js|recommend|ajax_officebuilding)\.php|/hnap1(/|$)|think.app/invokefunction|/cgi-bin/luci/;|/(setup|goform)\.cgi\?.{0,300}(cmd|wget)|/_ignition/execute-solution'''
 detects = [
   '''/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php''',
   '''//FCKeditor3/editor/filemanager/connectors/test.html''',

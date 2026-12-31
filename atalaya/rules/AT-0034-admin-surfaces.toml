@@ -4,7 +4,7 @@ title_es = "Prueba paneles de varios productos"
 family = "admin-surfaces"
 action = "observe"
 field = "path"
-pattern = '''/(phpmyadmin|adminer\.php|manager/html|actuator(/\w+)?|server-status|solr/admin|cgi-bin/[\w.-]+|xmlrpc\.php|wp-login\.php|jenkins|phpinfo\.php|boaform|console/login)([/?&#]|$)'''
+pattern = '''/(phpmyadmin|adminer\.php|manager/html|actuator(/\w+)?|server-status|solr/admin|cgi-bin/[\w.-]+|phpinfo\.php|boaform|console/login)([/?&#]|$)'''
 detects = [
   '''/phpmyadmin''',
   '''/manager/html''',
@@ -13,6 +13,8 @@ detects = [
   '''/phpinfo.php''',
 ]
 ignores = [
+  '''/xmlrpc.php?rsd''',
+  '''/wp-login.php''',
   '''/manager''',
   '''/blog/phpmyadmin-guide''',
   '''/admin''',

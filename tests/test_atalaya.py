@@ -45,6 +45,15 @@ class Log(unittest.TestCase):
         line = '203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET /a?x=\\\\"b HTTP/1.1" 404 9 "-" "sqlmap/1.10"\n'
         self.assertEqual(log.parse(line).agent, "sqlmap/1.10")
 
+    def test_a_bracket_in_the_user_name_does_not_hide_a_request(self):
+        for user in ("[", "a[b", "x] [y"):
+            line = f'203.0.113.9 - {user} [31/Dec/2026:15:54:27 +0000] "GET /.env HTTP/1.1" 404 9 "-" "sqlmap/1.10"\n'
+            self.assertEqual(log.parse(line).agent, "sqlmap/1.10", user)
+
+    def test_server_escapes_are_undone(self):
+        line = '203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET /?s=/Index/\\x5Cthink\\x5Capp/invokefunction HTTP/1.1" 404 9 "-" "-"\n'
+        self.assertIn("\\think\\app/", log.parse(line).path)
+
     def test_garbage_is_not_an_event(self):
         for line in ("", "hello", 'x - - [bad] "GET / HTTP/1.1" 200 1 "-" "-"'):
             self.assertIsNone(log.parse(line))
@@ -64,6 +73,32 @@ class Detection(unittest.TestCase):
     def test_two_different_signals_block(self):
         found = feed([ev("/.env", 404), ev("/?id=1 UNION SELECT 1,2", t=5)])
         self.assertEqual([d.action for d in found], ["observe", "block"])
+
+    def test_one_request_forged_by_another_site_does_not_block(self):
+        for path in ("/?x=hexstrikeXSSTest1", "/.env?x=<script>", "/.git/config?id=1 UNION SELECT 1"):
+            self.assertNotIn("block", [d.action for d in feed([ev(path, 404)] * 3)], path)
+
+    def test_people_and_search_engines_are_not_blocked(self):
+        broken = [ev(f"/img/{i}.png", 404, t=i) for i in range(40)]
+        for first in ("/wp-login.php", "/xmlrpc.php?rsd", "/jenkins/", "/server-status", "/captcha/api.js?onload=listo"):
+            self.assertNotIn("block", [d.action for d in feed([ev(first), *broken])], first)
+        label = [e._replace(agent="ARTEX-Assessment/1.0") for e in broken]
+        self.assertNotIn("block", [d.action for d in feed(label)])
+
+    def test_a_clock_that_goes_back_does_not_blind_it(self):
+        found = feed([ev(agent="sqlmap/1.10", t=1e6), ev(agent="sqlmap/1.10", t=0)])
+        self.assertEqual([d.action for d in found], ["block", "block"])
+
+    def test_no_request_can_freeze_it(self):
+        hostile = ["/?q=union" + "/**/" * 2000, "/" + "<svg " * 1600, "/" + "../" * 2700, "/?q=" + "'or" * 2700,
+                   "/?q=1 or " * 900, "/?q=" + "union(" * 1300, "/?q=" + "%252e" * 1600, "/?q=" + "{{ " * 2700,
+                   "/phpunit/" * 900, "/setup.cgi?" * 700, "/?q=<script " * 700, "/.claude/" + "a." * 4000]
+        d = Detector(RULES)
+        for path in hostile:
+            line = f'203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET {path} HTTP/1.1" 404 9 "{path}" "{path}"\n'
+            start = time.perf_counter()
+            d.feed(log.parse(line))
+            self.assertLess(time.perf_counter() - start, 0.3, path[:20])
 
     def test_old_signals_are_forgotten(self):
         found = feed([ev("/.env", 404), ev("/?id=1 UNION SELECT 1,2", t=5000)])
@@ -111,12 +146,28 @@ class Guarding(unittest.TestCase):
             g.handle(self.hit(f"198.51.100.{i}"))
         self.assertEqual(len(self.fw.calls), watch.MAX_PER_HOUR)
 
-    def test_own_proxy_is_not_blocked(self):
+    def test_internal_addresses_are_not_blocked(self):
         g = self.guard()
-        for i in range(300):
-            g.detector.feed(ev(t=i))
-        self.assertIn("proxy", g.handle(self.hit())["why"])
+        self.assertIn("proxy", g.handle(self.hit("10.0.0.7"))["why"])
         self.assertEqual(self.fw.calls, [])
+
+    def test_volume_does_not_buy_immunity(self):
+        g = self.guard()
+        for i in range(700):
+            g.detector.feed(ev(t=i))
+        self.assertTrue(g.handle(g.detector.feed(ev(agent="sqlmap/1.10", t=701)))["applied"])
+
+    def test_a_refused_block_is_tried_again(self):
+        g = self.guard(block=True)
+        self.fw.block = lambda *a: (_ for _ in ()).throw(RuntimeError("nft: no"))
+        self.assertFalse(g.handle(g.detector.feed(ev(agent="sqlmap/1.10")))["applied"])
+        self.assertIsNone(g.detector.feed(ev(agent="sqlmap/1.10", t=5)))
+        self.assertEqual(g.detector.feed(ev(agent="sqlmap/1.10", t=90)).action, "block")
+
+    def test_strange_characters_do_not_stop_it(self):
+        out = io.TextIOWrapper(io.BytesIO(), encoding="latin-1")
+        g = watch.Guard(Detector(RULES), False, out)
+        g.handle(g.detector.feed(ev("/.claude/\u6f22")))
 
 
 class Following(unittest.TestCase):

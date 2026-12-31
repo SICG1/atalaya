@@ -4,13 +4,15 @@ title_es = "Intento de inyección de scripts"
 family = "attack-xss"
 action = "observe"
 field = "path"
-pattern = '''<\s*(script|svg|img|iframe|body)\b[^>]*(>|\bon\w+\s*=)|\bon(error|load|mouseover|focus)\s*=\s*\S|javascript:\s*\w+\s*\('''
+pattern = '''<\s*(?:script|svg|img|iframe|body|details|video)\b(?:[^>]{0,300}?\bon\w{3,20}\s*=|\s*/?>|\s[^>]{0,300}>)|[\"']\s*on(?:error|load|mouseover|focus|toggle|click)\s*=\s*\S|javascript:\s*\w+\s*\('''
 detects = [
+  '''/s?q=<details open ontoggle=alert(1)>''',
   '''/s?q=<script>alert(1)</script>''',
   '''/s?q=%3Csvg%20onload=alert(1)%3E''',
   '''/s?q=x" onerror=alert(1)''',
 ]
 ignores = [
+  '''/captcha/api.js?onload=listo''',
   '''/s?q=script+de+python''',
   '''/s?q=a<b''',
   '''/javascript/intro''',

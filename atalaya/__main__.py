@@ -99,11 +99,11 @@ def main(argv=None):
         elif a.command == "unblock":
             if a.all == bool(a.address):
                 p.error("give one address or --all")
-            firewall.remove_all() if a.all else firewall.unblock(_source(a.address))
+            firewall.unblock_all() if a.all else firewall.unblock(_source(a.address))
             print("done")
     except KeyboardInterrupt:
         return 0
-    except (OSError, ValueError, RuntimeError) as e:
+    except (OSError, EOFError, ValueError, RuntimeError) as e:
         print(f"atalaya: {e}", file=sys.stderr)
         return 1
     return 0

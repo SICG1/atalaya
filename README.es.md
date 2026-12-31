@@ -39,18 +39,20 @@ python3 -m atalaya unblock --all
 
 - Usa su propia tabla de nftables y no toca nada más.
 - El bloqueo dura una hora y crece con cada repetición, hasta un día.
-- Nunca aplica más de 20 bloqueos por hora.
+- Se detiene en 20 bloqueos por hora, contados desde que arranca, para que un error no deje fuera a todo el sitio.
 - El puerto 22 queda siempre abierto. Si administra el servidor por otro puerto, anote su dirección en el archivo.
-- Si la mayor parte del tráfico viene de una dirección, probablemente es su proxy, y no la bloquea.
+- Una dirección que usted libera a mano tiene diez minutos de gracia antes de poder ser bloqueada otra vez.
+- Nunca bloquea direcciones privadas, porque suelen ser un proxy o un balanceador. Anote en el archivo las direcciones públicas de su proxy o CDN.
 
 **Detrás de un proxy o una CDN**, configure primero la dirección real del cliente en su servidor web. nftables no puede bloquear a un cliente que llega a través de un proxy; en ese caso use `watch` sin `--block`.
 
 ## Cuándo bloquea
 
 1. Una herramienta dice su nombre o deja su propia marca. Basta una petición.
-2. Aparecen dos tipos distintos de señal en diez minutos, y al menos una es un ataque. Por ejemplo: buscar `/.env` e intentar una inyección SQL.
+2. En diez minutos llegan dos tipos distintos de señal, en peticiones separadas, y una es un ataque. Por ejemplo: buscar `/.env` e intentar una inyección SQL.
+3. Alguien busca secretos, paneles de administración de varios productos y muchas páginas que no existen. Eso es un diccionario de páginas ocultas.
 
-La conducta sola nunca bloquea. Pedir muchas páginas que no existen prueba que hay automatización, no un ataque: los buscadores también lo hacen.
+Un solo enlace falso, o la conducta sola, nunca bloquean. Pedir muchas páginas que no existen prueba que hay automatización, no un ataque: los buscadores también lo hacen.
 
 ARTEX puede marcar las pruebas autorizadas como `ARTEX-Assessment/1.0`. Atalaya solo avisa de esa marca, porque cualquiera puede copiarla.
 
@@ -58,14 +60,14 @@ ARTEX puede marcar las pruebas autorizadas como `ARTEX-Assessment/1.0`. Atalaya 
 
 | Prueba | Resultado |
 |---|---|
-| Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Cinco en la primera petición, Nuclei en la 4, Nikto en la 14 y dirsearch en la 16 |
-| 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 13 avisos |
-| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 131 bloqueos. Los leímos todos y cada uno sondeaba o atacaba |
+| Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Cinco en la primera petición, Nuclei en la 5, dirsearch en la 17 y Nikto en la 37 |
+| 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 1 aviso |
+| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 127 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nftables, IPv4 e IPv6, en una red aislada | El atacante quedó fuera, sus vecinos no, y el desbloqueo funcionó |
 
-**Límites de estas cifras.** La mitad del segundo sitio se usó para ajustar las reglas. La otra mitad se mantuvo aparte y, después de mirarla, hicimos más estricta una regla. Ambos sitios son pequeños y técnicos, así que mida en el suyo antes de bloquear. No contamos los ataques que pasaron inadvertidos. Los nombres de ARTEX salen de los registros de una instalación real, pero todavía no grabamos un ataque completo de ARTEX.
+**Límites de estas cifras.** La mitad del segundo sitio se usó para ajustar las reglas. La otra mitad se mantuvo aparte y, después de mirarla, hicimos más estricto el criterio de bloqueo. Ambos sitios son pequeños y técnicos, así que mida en el suyo antes de bloquear. No contamos los ataques que pasaron inadvertidos. Los nombres de ARTEX salen de los registros de una instalación real, pero todavía no grabamos un ataque completo de ARTEX.
 
-**Qué no puede ver.** El registro de acceso no trae el contenido ni las cabeceras de la petición. Un atacante paciente, que cambia de dirección y parece un navegador, puede pasar. Atalaya es una capa más; no reemplaza las actualizaciones ni un cortafuegos de aplicaciones web.
+**Qué no puede ver.** El registro de acceso no trae el contenido de la petición y casi ninguna cabecera. Una página maliciosa podría hacer que el navegador de un visitante envíe varias peticiones dañinas, y ese visitante quedaría bloqueado una hora. Un atacante con muchas direcciones puede agotar el límite por hora. Con Docker, el tráfico hacia los puertos publicados puede no pasar por la cadena que usa Atalaya. Un atacante paciente, que cambia de dirección y parece un navegador, puede pasar. Atalaya es una capa más; no reemplaza las actualizaciones ni un cortafuegos de aplicaciones web.
 
 ## Ayude a mejorarla
 

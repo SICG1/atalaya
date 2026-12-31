@@ -1,16 +1,17 @@
 {
   "tools": {
-    "dirsearch": 16,
+    "dirsearch": 17,
     "feroxbuster": 1,
     "ffuf": 1,
     "gobuster": 1,
-    "nikto": 14,
-    "nuclei": 4,
+    "nikto": 37,
+    "nuclei": 5,
     "sqlmap": 1,
     "whatweb": 1
   },
   "normal": {
     "blocked": 0,
-    "notices": 13
-  }
+    "notices": 1
+  },
+  "read": 10000
 }

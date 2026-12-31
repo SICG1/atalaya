@@ -5,12 +5,14 @@ from datetime import datetime
 from typing import NamedTuple
 from urllib.parse import unquote_plus
 
-LINE = re.compile(
-    r'^(\S+) \S+ .*?\[([^\]]+)\] "((?:[^"\\]|\\.)*)" (\d{3}) \S+(?: "(?:[^"\\]|\\.)*" "((?:[^"\\]|\\.)*)")?'
-)
+# The date is matched strictly: the user name comes before it, is chosen by the client, and may contain brackets.
+_START = r'^(\S+) \S+ .*?\[(\d\d/[A-Za-z]{3}/\d{4}:\d\d:\d\d:\d\d [+-]\d{4})\] '
+LINE = re.compile(_START + r'"((?:[^"\\]|\\.)*)" (\d{3}) \S+(?: "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)")?')
 
 # A request with unescaped quotes must not become invisible: read it anyway, as widely as possible.
-LOOSE = re.compile(r'^(\S+) \S+ .*?\[([^\]]+)\] "(.*)" (\d{3}) \S+(?: ".*?" "(.*)")?\s*$')
+LOOSE = re.compile(_START + r'"(.*)" (\d{3}) \S+(?: "(.*?)" "(.*)")?\s*$')
+ESCAPE = re.compile(r'\\(?:x([0-9A-Fa-f]{2})|(["\\]))')
+MAX_LINE = 16384    # longer than any request the usual servers accept
 
 
 class Event(NamedTuple):
@@ -20,6 +22,7 @@ class Event(NamedTuple):
     path: str
     status: int
     agent: str
+    referer: str = ""
 
 
 def source_of(address):
@@ -30,6 +33,11 @@ def source_of(address):
             return str(ip.ipv4_mapped)
         return str(ipaddress.ip_network((ip, 64), strict=False))
     return str(ip)
+
+
+def unescape(text):
+    """Undo what nginx (\\x22) and Apache (\\") do to quotes and backslashes when they write the log."""
+    return ESCAPE.sub(lambda m: chr(int(m[1], 16)) if m[1] else m[2], text)
 
 
 def clean_path(path):
@@ -43,15 +51,17 @@ def clean_path(path):
 
 
 def parse(line):
+    line = line[:MAX_LINE]
     m = LINE.match(line) or LOOSE.match(line)
     if not m:
         return None
-    address, when, request, status, agent = m.groups()
+    address, when, request, status, referer, agent = m.groups()
     try:
         source = source_of(address)
         time = datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z").timestamp()
     except ValueError:
         return None
+    request, agent, referer = unescape(request), unescape(agent or ""), unescape(referer or "")
     method, _, rest = request.partition(" ")
     path = rest.rsplit(" HTTP/", 1)[0] if rest else request
-    return Event(source, time, method, clean_path(path), int(status), agent or "")
+    return Event(source, time, method, clean_path(path), int(status), agent, clean_path(referer))

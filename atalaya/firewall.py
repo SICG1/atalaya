@@ -31,14 +31,23 @@ def _set(source):
 
 
 def block(source, seconds):
-    _nft(f"add element inet {TABLE} {_set(source)} {{ {source} timeout {int(seconds)}s }}\n")
+    command = f"add element inet {TABLE} {_set(source)} {{ {source} timeout {int(seconds)}s }}\n"
+    try:
+        _nft(command)
+    except RuntimeError:       # another program may have reloaded the firewall and taken our table with it
+        setup()
+        _nft(command)
 
 
 def unblock(source):
     _nft(f"delete element inet {TABLE} {_set(source)} {{ {source} }}\n")
 
 
-def remove_all():
+def unblock_all():
+    _nft(f"flush set inet {TABLE} v4\nflush set inet {TABLE} v6\n")
+
+
+def remove():
     _nft(f"delete table inet {TABLE}\n")
 
 
@@ -47,7 +56,7 @@ def blocked():
     for name in ("v4", "v6"):
         r = subprocess.run(["nft", "-j", "list", "set", "inet", TABLE, name], text=True, capture_output=True)
         if r.returncode:
-            continue
+            raise RuntimeError(f"nft: {r.stderr.strip()}")
         for item in json.loads(r.stdout)["nftables"]:
             for e in item.get("set", {}).get("elem", []):
                 e = e.get("elem", e) if isinstance(e, dict) else {"val": e}

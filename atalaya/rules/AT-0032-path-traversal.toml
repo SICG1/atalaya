@@ -4,8 +4,9 @@ title_es = "Intenta leer archivos fuera del sitio"
 family = "attack-traversal"
 action = "observe"
 field = "path"
-pattern = '''(\.\.[/\\]){2,}|/etc/(passwd|shadow|hosts)\b|\bwin\.ini\b|\bphp://(filter|input)|\bfile:///'''
+pattern = '''(?:\.\.[/\\]){2,}|/etc/(?:passwd|shadow|hosts)\b|\bwin\.ini\b|/proc/self/(?:environ|cmdline|fd)|\bphp://(?:filter|input)|\bfile:///'''
 detects = [
+  '''/d?f=/proc/self/environ''',
   '''/d?f=../../../../etc/passwd''',
   '''/d?f=..%2f..%2f..%2fetc%2fpasswd''',
   '''/d?f=php://filter/convert.base64-encode/resource=index''',

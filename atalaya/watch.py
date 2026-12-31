@@ -1,4 +1,5 @@
 """Follow a log and act. By default it only tells; blocking has to be asked for."""
+import ipaddress
 import json
 import os
 import sys
@@ -11,12 +12,15 @@ FIRST_BLOCK = 3600        # one hour; each repetition multiplies it
 REPEAT = 4
 LONGEST_BLOCK = 86400
 MAX_PER_HOUR = 20         # a mistake must not lock out the whole site
+# A private address is a proxy, a balancer or a colleague: blocking it could leave everybody outside.
+INTERNAL = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fc00::/7")]
 
 
 def follow(path, stop=lambda: False, pause=0.5):
     """Yield new lines, also after the log is rotated or truncated."""
     f, partial = open(path, encoding="utf-8", errors="replace"), ""
     f.seek(0, os.SEEK_END)
+    rotated = 0
     try:
         while not stop():
             chunk = f.readline()
@@ -31,7 +35,9 @@ def follow(path, stop=lambda: False, pause=0.5):
                 changed = now.st_ino != os.fstat(f.fileno()).st_ino or now.st_size < f.tell()
             except FileNotFoundError:
                 changed = False
-            if changed:
+            rotated = rotated + 1 if changed else 0
+            if rotated > 3:        # the server keeps writing to the old file for a moment
+                rotated = 0
                 f.close()
                 f, partial = open(path, encoding="utf-8", errors="replace"), ""
             else:
@@ -53,15 +59,18 @@ class Guard:
                   "reasons": decision.reasons}
         if decision.action == "block":
             record |= self._apply(decision) if self.block else {"applied": False, "why": "observation mode"}
-        print(json.dumps(record, ensure_ascii=False), file=self.out, flush=True)
+            if self.block and not record["applied"]:
+                self.detector.retry_soon(decision.source)
+        print(json.dumps(record, ensure_ascii=True), file=self.out, flush=True)
         return record
 
     def _apply(self, d):
         now = self.clock()
         while self.applied and now - self.applied[0] > 3600:
             self.applied.popleft()
-        if self.detector.behind_proxy() == d.source:
-            return {"applied": False, "why": "most of the traffic comes from this address: it looks like your own proxy"}
+        net = ipaddress.ip_network(d.source)
+        if any(net.version == n.version and net.subnet_of(n) for n in INTERNAL):
+            return {"applied": False, "why": "internal address: if it is your proxy, log the real client address"}
         if len(self.applied) >= MAX_PER_HOUR:
             return {"applied": False, "why": f"limit of {MAX_PER_HOUR} blocks per hour reached"}
         times = self.history.get(d.source, 0)
@@ -76,8 +85,13 @@ class Guard:
 
 
 def run(path, guard):
+    unread = 0
     for line in follow(path):
         event = log.parse(line)
+        if event is None:
+            unread += 1
+            if unread in (1, 100, 10000):
+                print(f"atalaya: {unread} lines could not be read; is the log in the combined format?", file=sys.stderr)
         decision = event and guard.detector.feed(event)
         if decision:
             guard.handle(decision)

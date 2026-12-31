@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 RULES_DIR = Path(__file__).parent / "rules"
-FIELDS = {"agent", "path"}
+FIELDS = {"agent", "path", "referer"}
 COUNTERS = {"failed_paths", "technologies", "agents"}
 ACTIONS = {"block", "observe"}
 
@@ -69,7 +69,7 @@ def check(rules):
             continue
         if len(r.detects) < 2 or len(r.ignores) < 2:
             errors.append(f"{r.id}: needs at least two examples in 'detects' and two in 'ignores'")
-        prepare = clean_path if r.field == "path" else str
+        prepare = clean_path if r.field != "agent" else str
         errors += [f"{r.id}: does not detect {s!r}" for s in r.detects if not r.pattern.search(prepare(s))]
         errors += [f"{r.id}: false alarm on {s!r}" for s in r.ignores if r.pattern.search(prepare(s))]
     return errors

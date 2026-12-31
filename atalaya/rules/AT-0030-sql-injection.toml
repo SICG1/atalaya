@@ -4,14 +4,23 @@ title_es = "Intento de inyección SQL"
 family = "attack-sql"
 action = "observe"
 field = "path"
-pattern = '''union(\s|/\*.*?\*/)+(all(\s|/\*.*?\*/)+)?select\b|['\")]\s*(and|or)\s+[\w'\"(]+\s*(=|like\b|between\b)|\b(sleep|benchmark|pg_sleep|waitfor\s+delay|extractvalue|updatexml)\s*\(|\binformation_schema\.'''
+pattern = '''(?:union(?:(?:\s|/\*(?:[^*]|\*(?!/))*\*/)|\*/|\()+(?:all(?:(?:\s|/\*(?:[^*]|\*(?!/))*\*/)|\()+)?|/\*!\d*\s*union\s*\*/(?:\s|/\*(?:[^*]|\*(?!/))*\*/)*)select\b|(?:['\")]|\b\d+)\s*(?:--\s*)?(?:and|or)\s*[\w'\"(]{1,40}\s*(?:=|like\b|between\b)\s*['\"(\w]|\border\s+by\s+\d+\s*(?:--|#|$)|\b(?:sleep|benchmark|pg_sleep|extractvalue|updatexml)\s*\(\s*['\"\d(]|\bwaitfor\s+delay\b|\bfrom\s+information_schema\.'''
 detects = [
+  '''/i?id=1 union(select 1)''',
+  '''/i?id=1/*!50000UNION*/SELECT 1''',
+  '''/i?id=1 ORDER BY 10--''',
+  '''/i?id='or'1'='1''',
+  '''/i?id=-1 OR 1=1--''',
+  '''/i?id=1 AND 1=1''',
   '''/item?id=1' OR '1'='1''',
   '''/item?id=1 UNION ALL SELECT NULL,NULL''',
   '''/item?id=1%27%20AND%20SLEEP(5)''',
   '''/i?id=1) AND 5=5''',
 ]
 ignores = [
+  '''/s?q=sleep (health)''',
+  '''/p?y=2024 or 2025''',
+  '''/search?q=order+by+phone''',
   '''/search?q=select+a+union''',
   '''/search?q=rock+and+roll''',
   '''/articulo/union-europea''',

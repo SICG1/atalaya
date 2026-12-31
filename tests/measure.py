@@ -48,6 +48,7 @@ def main():
                      for f in sorted((ROOT / "data" / "tools").glob("*.log"))}}
     normal = run(normal_traffic())
     now["normal"] = {"blocked": normal["blocked"], "notices": normal["notices"]}
+    now["read"] = normal["requests"]
     path = ROOT / "baseline.json"
     if "--update" in sys.argv:
         path.write_text(json.dumps(now, indent=2) + "\n", encoding="utf-8")
@@ -56,14 +57,16 @@ def main():
     print(f"{'':24}{'before':>8}{'now':>8}")
     for tool, old in before["tools"].items():
         new = now["tools"].get(tool)
-        print(f"{tool + ' (request no.)':24}{old:>8}{str(new):>8}")
-        if new is None or new > old:
+        print(f"{tool + ' (request no.)':24}{str(old):>8}{str(new):>8}")
+        if old is not None and (new is None or new > old):
             worse.append(f"{tool} is blocked later, or not at all")
     for key, old in before["normal"].items():
         new = now["normal"][key]
         print(f"{'normal: ' + key:24}{old:>8}{new:>8}")
         if new > old:
             worse.append(f"more false alarms: {key}")
+    if now["read"] < before["read"]:
+        worse.append(f"only {now['read']} requests could be read, before {before['read']}")
     worse += [f"{t} is never blocked" for t, v in now["tools"].items() if v is None and t not in before["tools"]]
     print("\n".join(worse) or "not worse than the last version")
     return 1 if worse else 0

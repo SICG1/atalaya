@@ -1,15 +1,16 @@
 """Turn requests into decisions. A decision always says why."""
 import ipaddress
 import re
-from collections import deque
 from dataclasses import dataclass, field
 
 WINDOW = 600        # seconds that a signal is remembered
 FAMILIES = 2        # signals of this many different families, together, mean an attack
+SEARCHING = {"secrets", "admin-surfaces", "automation"}  # all three: a dictionary of hidden pages is being tried
 FAILED = (400, 401, 403, 404, 405)
 # One site runs one of these, so asking for several that are missing is guessing.
 TECHNOLOGY = re.compile(r"\.(?:(php\d?|phtml)|(aspx?|ashx|asmx)|(jspx?|do|action)|(cgi|pl)|(cfm))(?:[/;]|$)", re.IGNORECASE)
-MAX_ITEMS = 2000    # per source, so one client cannot fill the memory
+MAX_ITEMS = 500     # per source, so one client cannot fill the memory
+MAX_SOURCES = 50000 # and neither can many
 
 
 @dataclass
@@ -35,7 +36,6 @@ class Detector:
         self.counting = [r for r in rules if r.counter]
         self.allow = [ipaddress.ip_network(n, strict=False) for n in allow]
         self.state = {}
-        self.recent = deque(maxlen=1000)
         self._next_cleanup = 0.0
 
     def allowed(self, source):
@@ -44,26 +44,20 @@ class Detector:
             return True
         return any(net.version == a.version and net.overlaps(a) for a in self.allow)
 
-    def behind_proxy(self):
-        """One source sending most of the traffic is usually our own proxy: blocking it blocks everyone."""
-        if len(self.recent) < 200:
-            return None
-        top = max(set(self.recent), key=self.recent.count)
-        return top if self.recent.count(top) > len(self.recent) * 0.6 else None
-
     def feed(self, e):
-        self.recent.append(e.source)
         if self.allowed(e.source):
             return None
         self._cleanup(e.time)
-        s = self.state.setdefault(e.source, _State())
-        s.last = max(s.last, e.time)
+        if e.source not in self.state and len(self.state) >= MAX_SOURCES:
+            del self.state[next(iter(self.state))]
+        s = self.state.pop(e.source, None) or _State()
+        self.state[e.source] = s       # keep the dictionary ordered by last use
+        s.last = e.time
 
         for r in self.patterns:
-            text = e.agent if r.field == "agent" else e.path
-            m = r.pattern.search(text)
+            m = r.pattern.search(getattr(e, r.field))
             if m:
-                s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80])
+                s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80], e.path)
         if e.status in FAILED:
             page = e.path.partition("?")[0]
             self._count(s, "failed_paths", page, e.time)
@@ -74,44 +68,61 @@ class Detector:
         for r in self.counting:
             seen = s.counters.get(r.counter, {})
             if len(seen) >= r.threshold:
-                n = sum(e.time - t <= r.window for t in seen.values())
+                n = sum(abs(e.time - t) <= r.window for t in seen.values())
                 if n >= r.threshold:
-                    s.signals[r.id] = (e.time, r.family, r, f"{n} in {r.window} s")
+                    s.signals[r.id] = (e.time, r.family, r, f"{n} in {r.window} s", None)
         return self._decide(e, s)
 
     @staticmethod
     def _count(s, name, value, time):
         seen = s.counters.setdefault(name, {})
+        value = hash(value)            # a long path must not cost memory
         seen.pop(value, None)          # keep the dictionary ordered by last use
         seen[value] = time
         if len(seen) > MAX_ITEMS:
             del seen[next(iter(seen))]
 
     def _decide(self, e, s):
-        live = {k: v for k, v in s.signals.items() if e.time - v[0] <= WINDOW}
+        live = {k: v for k, v in s.signals.items() if abs(e.time - v[0]) <= WINDOW}
         s.signals = live
         if not live:
             return None
         strong = [v for v in live.values() if v[2].action == "block"]
-        families = {v[1] for v in live.values()}
-        if strong or len(families) >= FAMILIES:
-            if e.time - s.blocked_at <= WINDOW:
+        if strong or self._combined(live.values()):
+            if abs(e.time - s.blocked_at) <= WINDOW:
                 return None
             s.blocked_at = e.time
             return Decision(e.source, e.time, "block", self._reasons(strong or live.values()))
-        new = [v for k, v in live.items() if e.time - s.told.get(k, float("-inf")) > WINDOW]
-        if not new or e.time - s.blocked_at <= WINDOW:
+        new = [v for k, v in live.items() if abs(e.time - s.told.get(k, float("-inf"))) > WINDOW]
+        if not new or abs(e.time - s.blocked_at) <= WINDOW:
             return None
         s.told.update((v[2].id, e.time) for v in new)
         return Decision(e.source, e.time, "observe", self._reasons(new))
 
     @staticmethod
+    def _combined(signals):
+        """Different kinds of signal, one of them an attack, and not all in one request.
+
+        A page on another site can make an innocent browser send one bad request, so one is never enough.
+        """
+        families = {v[1] for v in signals}
+        requests = {v[4] for v in signals}
+        attack = len(families) >= FAMILIES and any(f.startswith("attack-") for f in families)
+        return len(requests) > 1 and (attack or SEARCHING <= families)
+
+    @staticmethod
     def _reasons(values):
         return [{"rule": v[2].id, "title": v[2].title, "evidence": v[3]} for v in values]
 
+    def retry_soon(self, source, seconds=60):
+        """The block was not applied: decide again in a minute instead of forgetting the source."""
+        if source in self.state:
+            s = self.state[source]
+            s.blocked_at = s.last - WINDOW + seconds
+
     def _cleanup(self, now):
-        if now < self._next_cleanup:
+        if abs(now - self._next_cleanup) < 60:
             return
-        self._next_cleanup = now + 60
-        for k in [k for k, s in self.state.items() if now - s.last > WINDOW]:
+        self._next_cleanup = now
+        for k in [k for k, s in self.state.items() if abs(now - s.last) > WINDOW]:
             del self.state[k]

