@@ -18,7 +18,7 @@ MAX_PER_HOUR = 20         # a mistake must not lock out the whole site
 INTERNAL = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fc00::/7")]
 
 
-def follow(path, stop=lambda: False, pause=0.5, idle=lambda: None):
+def follow(path, stop=lambda: False, pause=0.02, idle=lambda: None):
     """Yield new lines, also after the log is rotated or truncated. Calls idle() while there is nothing to read."""
     f, partial = open(path, encoding="utf-8", errors="replace"), ""
     f.seek(0, os.SEEK_END)
@@ -38,7 +38,7 @@ def follow(path, stop=lambda: False, pause=0.5, idle=lambda: None):
             except FileNotFoundError:
                 changed = False
             rotated = rotated + 1 if changed else 0
-            if rotated > 3:        # the server keeps writing to the old file for a moment
+            if rotated > 50:       # the server keeps writing to the old file for a moment
                 rotated = 0
                 f.close()
                 f, partial = open(path, encoding="utf-8", errors="replace"), ""

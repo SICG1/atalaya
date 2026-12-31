@@ -157,7 +157,8 @@ class Detection(unittest.TestCase):
     def test_repeated_attacks_block(self):
         attacks = [ev(f"/?q=<script>alert({'x' * i})</script>", agent="curl/8.5.0", t=i) for i in range(1, 30)]
         self.assertIn("block", [d.action for d in feed(attacks)])
-        self.assertNotIn("block", [d.action for d in feed([e._replace(agent=CHROME) for e in attacks])])
+        for innocent in (CHROME, "Mozilla/5.0 (compatible; Googlebot/2.1)"):
+            self.assertNotIn("block", [d.action for d in feed([e._replace(agent=innocent) for e in attacks])])
 
     def test_many_parameter_names_are_noticed(self):
         names = ["".join(chr(97 + int(c)) for c in str(i)) for i in range(300)]
@@ -397,7 +398,7 @@ class Following(unittest.TestCase):
             if os.name == "posix":
                 path.rename(Path(tmp, "a.log.1"))
             path.write_text("2\n")
-            time.sleep(0.2)
+            time.sleep(1)
             done.set()
             t.join(5)
             self.assertEqual(seen, ["one\n", "2\n"])

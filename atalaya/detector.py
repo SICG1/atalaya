@@ -89,7 +89,8 @@ class Detector:
             if m:
                 s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80])
                 self._count(s, "suspicious_paths", e.path, e.time)
-                if r.field == "path" and r.family.startswith("attack-") and not BROWSER.search(e.agent):
+                if r.field == "path" and r.family.startswith("attack-") and not BROWSER.search(e.agent) \
+                        and not CRAWLER.search(e.agent):       # a search engine follows whatever links it finds
                     self._count(s, "attack_paths", e.path, e.time)
         if "?" in e.path:
             for name in e.path.partition("?")[2].split("&", 300)[:300]:

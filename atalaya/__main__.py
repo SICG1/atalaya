@@ -140,6 +140,9 @@ def main(argv=None):
                 return 0
             guard = watch.Guard(detector, a.block, open(os.devnull, "w"), fw=wall, notify=notify)
             os.umask(0o077)                    # it keeps the addresses of visitors: only for its owner
+            for name in (a.db, a.db + "-wal", a.db + "-shm"):
+                if os.path.exists(name):
+                    os.chmod(name, 0o600)      # it may come from an older version
             engine = panel.Engine(Store(a.db), detector, guard, a.logs, a.keep)
             key = secrets.token_urlsafe(18)
             http = panel.server(engine, a.port, key)

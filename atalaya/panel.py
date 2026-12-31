@@ -121,7 +121,7 @@ class Engine:
             except (RuntimeError, OSError) as e:
                 state["error"] = str(e)
 
-        for line in watch.follow(path, pause=0.1, idle=settle):
+        for line in watch.follow(path, idle=settle):
             event = log.parse(line)
             if event is None:
                 state["unread"] += 1
