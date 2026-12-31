@@ -1,0 +1,75 @@
+"""Load and validate rules. One TOML file per rule; each one carries its own proof."""
+import re
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+RULES_DIR = Path(__file__).parent / "rules"
+FIELDS = {"agent", "path"}
+COUNTERS = {"failed_paths", "technologies", "agents"}
+ACTIONS = {"block", "observe"}
+
+
+@dataclass(frozen=True)
+class Rule:
+    id: str
+    title: str
+    title_es: str
+    family: str
+    action: str
+    field: str = ""
+    pattern: re.Pattern | None = None
+    counter: str = ""
+    threshold: int = 0
+    window: int = 0
+    detects: tuple = ()
+    ignores: tuple = ()
+
+
+def load(directory=RULES_DIR):
+    rules, seen = [], set()
+    for file in sorted(Path(directory).glob("*.toml")):
+        try:
+            raw = tomllib.loads(file.read_text(encoding="utf-8"))
+            rule = _build(raw)
+        except (tomllib.TOMLDecodeError, KeyError, TypeError, ValueError, re.error) as e:
+            raise ValueError(f"{file.name}: {e}") from e
+        if rule.id in seen:
+            raise ValueError(f"{file.name}: duplicated id {rule.id}")
+        seen.add(rule.id)
+        rules.append(rule)
+    if not rules:
+        raise ValueError(f"no rules found in {directory}")
+    return rules
+
+
+def _build(raw):
+    if raw["action"] not in ACTIONS:
+        raise ValueError(f"action must be one of {sorted(ACTIONS)}")
+    raw = dict(raw, detects=tuple(raw.get("detects", ())), ignores=tuple(raw.get("ignores", ())))
+    if "counter" in raw:
+        if raw["counter"] not in COUNTERS or raw["threshold"] < 2 or raw["window"] < 1:
+            raise ValueError("invalid counter, threshold or window")
+        if raw["action"] == "block":
+            raise ValueError("a counter alone proves automation, not an attack: it can only observe")
+        return Rule(**raw)
+    if raw["field"] not in FIELDS:
+        raise ValueError(f"field must be one of {sorted(FIELDS)}")
+    raw["pattern"] = re.compile(raw["pattern"], re.IGNORECASE)
+    return Rule(**raw)
+
+
+def check(rules):
+    """Every pattern rule must match its attack examples and ignore its legitimate ones."""
+    from .log import clean_path
+
+    errors = []
+    for r in rules:
+        if r.counter:
+            continue
+        if len(r.detects) < 2 or len(r.ignores) < 2:
+            errors.append(f"{r.id}: needs at least two examples in 'detects' and two in 'ignores'")
+        prepare = clean_path if r.field == "path" else str
+        errors += [f"{r.id}: does not detect {s!r}" for s in r.detects if not r.pattern.search(prepare(s))]
+        errors += [f"{r.id}: false alarm on {s!r}" for s in r.ignores if r.pattern.search(prepare(s))]
+    return errors

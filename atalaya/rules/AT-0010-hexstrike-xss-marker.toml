@@ -1,0 +1,15 @@
+id = "AT-0010"
+title = "HexStrike test marker"
+title_es = "Marca de prueba de HexStrike"
+family = "tool-marker"
+action = "block"
+field = "path"
+pattern = '''hexstrikeXSSTest\d+'''
+detects = [
+  '''/search?q=hexstrikeXSSTest123''',
+  '''/buscar?q=%3Cscript%3EhexstrikeXSSTest123%3C/script%3E''',
+]
+ignores = [
+  '''/search?q=hexagon''',
+  '''/docs/hexstrike''',
+]

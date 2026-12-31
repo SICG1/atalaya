@@ -1,0 +1,19 @@
+id = "AT-0032"
+title = "Tries to read files outside the site"
+title_es = "Intenta leer archivos fuera del sitio"
+family = "attack-traversal"
+action = "observe"
+field = "path"
+pattern = '''(\.\.[/\\]){2,}|/etc/(passwd|shadow|hosts)\b|\bwin\.ini\b|\bphp://(filter|input)|\bfile:///'''
+detects = [
+  '''/d?f=../../../../etc/passwd''',
+  '''/d?f=..%2f..%2f..%2fetc%2fpasswd''',
+  '''/d?f=php://filter/convert.base64-encode/resource=index''',
+  '''/..%255c..%255cwindows/win.ini''',
+]
+ignores = [
+  '''/a/../b''',
+  '''/docs/etc/index.html''',
+  '''/download?file=report.pdf''',
+  '''/s?q=../x''',
+]

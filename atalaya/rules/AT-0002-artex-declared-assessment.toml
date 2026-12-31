@@ -1,0 +1,16 @@
+id = "AT-0002"
+title = "ARTEX declares an assessment (check that it is authorized)"
+title_es = "ARTEX declara una evaluación (compruebe que esté autorizada)"
+family = "declared-assessment"
+action = "observe"
+field = "agent"
+pattern = '''(?<![a-z0-9])artex-assessment/'''
+detects = [
+  '''ARTEX-Assessment/1.0''',
+  '''ARTEX-Assessment/1.0 (engagement=FS-17)''',
+]
+ignores = [
+  '''ARTEX-Pentest/1.0''',
+  '''assessment-portal/2.0''',
+  '''Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36''',
+]

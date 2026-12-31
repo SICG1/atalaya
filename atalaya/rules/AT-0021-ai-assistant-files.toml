@@ -1,0 +1,19 @@
+id = "AT-0021"
+title = "Looks for credentials of AI assistants"
+title_es = "Busca credenciales de asistentes de IA"
+family = "secrets"
+action = "observe"
+field = "path"
+pattern = '''/\.(claude|cursor|codex|gemini|continue|aider)[/.][\w./-]*|/\.?mcp\.json([?&#]|$)'''
+detects = [
+  '''/.claude/.credentials.json''',
+  '''/.cursor/mcp.json''',
+  '''/.mcp.json''',
+  '''/.codex/auth.json''',
+]
+ignores = [
+  '''/blog/claude-3''',
+  '''/docs/mcp''',
+  '''/cursor/hand.png''',
+  '''/mcp.json-schema''',
+]

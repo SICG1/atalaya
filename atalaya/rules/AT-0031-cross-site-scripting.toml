@@ -1,0 +1,18 @@
+id = "AT-0031"
+title = "Script injection attempt"
+title_es = "Intento de inyección de scripts"
+family = "attack-xss"
+action = "observe"
+field = "path"
+pattern = '''<\s*(script|svg|img|iframe|body)\b[^>]*(>|\bon\w+\s*=)|\bon(error|load|mouseover|focus)\s*=\s*\S|javascript:\s*\w+\s*\('''
+detects = [
+  '''/s?q=<script>alert(1)</script>''',
+  '''/s?q=%3Csvg%20onload=alert(1)%3E''',
+  '''/s?q=x" onerror=alert(1)''',
+]
+ignores = [
+  '''/s?q=script+de+python''',
+  '''/s?q=a<b''',
+  '''/javascript/intro''',
+  '''/s?only=1''',
+]

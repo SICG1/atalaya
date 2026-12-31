@@ -1,0 +1,23 @@
+[project]
+name = "atalaya"
+description = "Detects offensive tools in web server logs and blocks them, with proof"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dynamic = ["version"]
+
+[project.scripts]
+atalaya = "atalaya.__main__:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["atalaya"]
+
+[tool.setuptools.package-data]
+atalaya = ["rules/*.toml"]
+
+[tool.setuptools.dynamic]
+version = { attr = "atalaya.__version__" }

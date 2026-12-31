@@ -1,0 +1,15 @@
+name: New tool or rule / Herramienta o regla nueva
+description: Something offensive that Atalaya does not see
+labels: [new-rule]
+body:
+  - type: input
+    id: tool
+    attributes: {label: Tool and version / Herramienta y versión}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: Evidence from its source code or your own lab / Evidencia de su código o de su propio laboratorio}
+    validations: {required: true}
+  - type: textarea
+    id: legitimate
+    attributes: {label: Legitimate requests that look similar / Peticiones legítimas parecidas}

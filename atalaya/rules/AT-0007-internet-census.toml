@@ -1,0 +1,15 @@
+id = "AT-0007"
+title = "Internet census program, also used by universities"
+title_es = "Programa de censo de internet, que también usan universidades"
+family = "census"
+action = "observe"
+field = "agent"
+pattern = '''(?<![a-z0-9])(zgrab|masscan|zmap)(?![a-z0-9])'''
+detects = [
+  '''Mozilla/5.0 zgrab/0.x''',
+  '''masscan/1.3 (https://github.com/robertdavidgraham/masscan)''',
+]
+ignores = [
+  '''Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)''',
+  '''bitmapscanner/1.0''',
+]

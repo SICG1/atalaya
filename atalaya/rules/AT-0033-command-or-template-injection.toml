@@ -1,0 +1,20 @@
+id = "AT-0033"
+title = "Command or template injection attempt"
+title_es = "Intento de inyección de comandos o plantillas"
+family = "attack-command"
+action = "observe"
+field = "path"
+pattern = '''[;|`]\s*(id|whoami|uname|cat|curl|wget|nc|bash|sh|ping|sleep)\b(\s|$|[;|`])|\$\((id|whoami|curl|wget|sleep|cat)\b|\$\{(jndi|env|sys):|\{\{\s*\d+\s*\*\s*\d+\s*\}\}|\$\{\s*\d+\s*\*\s*\d+\s*\}'''
+detects = [
+  '''/p?h=127.0.0.1;id''',
+  '''/p?h=`whoami`''',
+  '''/s?q={{7*7}}''',
+  '''/s?q=${jndi:ldap://x/a}''',
+  '''/p?h=$(curl x)''',
+]
+ignores = [
+  '''/s?q=cat+food''',
+  '''/s?q=price;sort=id_asc''',
+  '''/tpl/{{name}}''',
+  '''/a;jsessionid=ABC123''',
+]

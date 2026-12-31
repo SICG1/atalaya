@@ -1,0 +1,20 @@
+id = "AT-0034"
+title = "Probes panels of several products"
+title_es = "Prueba paneles de varios productos"
+family = "admin-surfaces"
+action = "observe"
+field = "path"
+pattern = '''/(phpmyadmin|adminer\.php|manager/html|actuator(/\w+)?|server-status|solr/admin|cgi-bin/[\w.-]+|xmlrpc\.php|wp-login\.php|jenkins|phpinfo\.php|boaform|console/login)([/?&#]|$)'''
+detects = [
+  '''/phpmyadmin''',
+  '''/manager/html''',
+  '''/actuator/env''',
+  '''/cgi-bin/test.cgi''',
+  '''/phpinfo.php''',
+]
+ignores = [
+  '''/manager''',
+  '''/blog/phpmyadmin-guide''',
+  '''/admin''',
+  '''/console''',
+]

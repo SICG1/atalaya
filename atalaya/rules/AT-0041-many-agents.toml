@@ -1,0 +1,8 @@
+id = "AT-0041"
+title = "Changes its name again and again"
+title_es = "Cambia de nombre una y otra vez"
+family = "automation"
+action = "observe"
+counter = "agents"
+threshold = 15
+window = 300

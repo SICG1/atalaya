@@ -1,0 +1,21 @@
+id = "AT-0001"
+title = "ARTEX names itself"
+title_es = "ARTEX dice su nombre"
+family = "tool-name"
+action = "block"
+field = "agent"
+pattern = '''(?<![a-z0-9])artex(?![a-z0-9])(?!-assessment/)'''
+detects = [
+  '''ARTEX-Pentest''',
+  '''Mozilla/5.0 (X11; Linux x86_64) artex-web''',
+  '''Mozilla/5.0 (compatible; ARTEX-Pentest/1.0)''',
+  '''ARTEX-worker/1.0''',
+  '''artex-readonly/1.0''',
+]
+ignores = [
+  '''ARTEX-Assessment/1.0 (engagement=FS-17)''',
+  '''smartex-agent/2.1''',
+  '''CortexXSOAR/6.0''',
+  '''Vertexartexas/1.0''',
+  '''Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36''',
+]

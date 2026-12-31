@@ -1,0 +1,83 @@
+"""Follow a log and act. By default it only tells; blocking has to be asked for."""
+import json
+import os
+import sys
+import time
+from collections import deque
+
+from . import firewall, log
+
+FIRST_BLOCK = 3600        # one hour; each repetition multiplies it
+REPEAT = 4
+LONGEST_BLOCK = 86400
+MAX_PER_HOUR = 20         # a mistake must not lock out the whole site
+
+
+def follow(path, stop=lambda: False, pause=0.5):
+    """Yield new lines, also after the log is rotated or truncated."""
+    f, partial = open(path, encoding="utf-8", errors="replace"), ""
+    f.seek(0, os.SEEK_END)
+    try:
+        while not stop():
+            chunk = f.readline()
+            if chunk:
+                partial += chunk
+                if partial.endswith("\n"):
+                    yield partial
+                    partial = ""
+                continue
+            try:
+                now = os.stat(path)
+                changed = now.st_ino != os.fstat(f.fileno()).st_ino or now.st_size < f.tell()
+            except FileNotFoundError:
+                changed = False
+            if changed:
+                f.close()
+                f, partial = open(path, encoding="utf-8", errors="replace"), ""
+            else:
+                time.sleep(pause)
+    finally:
+        f.close()
+
+
+class Guard:
+    """Decides if a 'block' decision may really be applied."""
+
+    def __init__(self, detector, block, out=sys.stdout, clock=time.time, fw=firewall):
+        self.detector, self.block, self.out, self.clock, self.fw = detector, block, out, clock, fw
+        self.history = {}
+        self.applied = deque()
+
+    def handle(self, decision):
+        record = {"time": int(decision.time), "source": decision.source, "action": decision.action,
+                  "reasons": decision.reasons}
+        if decision.action == "block":
+            record |= self._apply(decision) if self.block else {"applied": False, "why": "observation mode"}
+        print(json.dumps(record, ensure_ascii=False), file=self.out, flush=True)
+        return record
+
+    def _apply(self, d):
+        now = self.clock()
+        while self.applied and now - self.applied[0] > 3600:
+            self.applied.popleft()
+        if self.detector.behind_proxy() == d.source:
+            return {"applied": False, "why": "most of the traffic comes from this address: it looks like your own proxy"}
+        if len(self.applied) >= MAX_PER_HOUR:
+            return {"applied": False, "why": f"limit of {MAX_PER_HOUR} blocks per hour reached"}
+        times = self.history.get(d.source, 0)
+        seconds = min(FIRST_BLOCK * REPEAT**times, LONGEST_BLOCK)
+        try:
+            self.fw.block(d.source, seconds)
+        except (RuntimeError, OSError) as e:
+            return {"applied": False, "why": str(e)}
+        self.history[d.source] = times + 1
+        self.applied.append(now)
+        return {"applied": True, "seconds": seconds}
+
+
+def run(path, guard):
+    for line in follow(path):
+        event = log.parse(line)
+        decision = event and guard.detector.feed(event)
+        if decision:
+            guard.handle(decision)
