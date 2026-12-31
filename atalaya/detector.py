@@ -2,6 +2,7 @@
 import ipaddress
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from . import i18n
 from .addresses import Lookup
@@ -45,13 +46,20 @@ class _State:
 
 class Detector:
     def __init__(self, rules, allow=(), known=()):
-        self.patterns = [r for r in rules if not r.counter]
+        self.patterns = [r for r in rules if not r.counter and r.field != "agent"]
+        self.agent_patterns = [r for r in rules if r.field == "agent"]
         self.counting = [r for r in rules if r.counter]
         self.allow = [ipaddress.ip_network(n, strict=False) for n in allow]
         self.known = Lookup(known)
         self._attempts = 0
+        self._allowed = lru_cache(8192)(self.allowed)
+        self._by_agent = lru_cache(1024)(self._agent_matches)   # a few programs make most of the requests
         self.state = {}
         self._next_cleanup = 0.0
+
+    def _agent_matches(self, agent):
+        found = ((r, r.pattern.search(agent)) for r in self.agent_patterns)
+        return [(r, m.group(0)[:80]) for r, m in found if m]
 
     def allowed(self, source):
         net = ipaddress.ip_network(source)
@@ -60,7 +68,7 @@ class Detector:
         return any(net.version == a.version and net.overlaps(a) for a in self.allow)
 
     def feed(self, e):
-        if self.allowed(e.source):
+        if self._allowed(e.source):
             return None
         self._cleanup(e.time)
         if e.source not in self.state and len(self.state) >= MAX_SOURCES:
@@ -71,6 +79,11 @@ class Detector:
         if self.known.sizes and e.source in self.known:
             self._count(s, "known_address", e.source, e.time)
 
+        agent = self._by_agent(e.agent) if len(e.agent) < 600 else self._agent_matches(e.agent)
+        for r, evidence in agent:
+            s.signals[r.id] = (e.time, r.family, r, evidence)
+        if agent:
+            self._count(s, "suspicious_paths", e.path, e.time)
         for r in self.patterns:
             m = r.pattern.search(getattr(e, r.field))
             if m:
@@ -82,13 +95,13 @@ class Detector:
             technology = TECHNOLOGY.search(page)
             if technology:
                 self._count(s, "technologies", technology.lastindex, e.time)
-            if not BROWSER.search(e.agent):
-                # Not 401: an application whose session has expired repeats it, and nobody is attacking.
-                if e.status != 401 and e.referer in ("", "-") and not STATIC.search(page) and not CRAWLER.search(e.agent):
-                    self._count(s, "guessed_pages", DIGITS.sub("0", page).lower(), e.time)
-                if e.method == "POST" and e.status in (401, 403) and LOGIN.search(page):
-                    self._attempts += 1
-                    self._count(s, "failed_logins", self._attempts, e.time)
+            browser = BROWSER.search(e.agent)
+            # Not 401: an application whose session has expired repeats it, and nobody is attacking.
+            if e.status != 401 and e.referer in ("", "-") and not STATIC.search(page) and not CRAWLER.search(e.agent):
+                self._count(s, "browser_guesses" if browser else "guessed_pages", DIGITS.sub("0", page).lower(), e.time)
+            if e.method == "POST" and e.status in (401, 403) and LOGIN.search(page):
+                self._attempts += 1
+                self._count(s, "browser_logins" if browser else "failed_logins", self._attempts, e.time)
         self._count(s, "agents", e.agent, e.time)
         for r in self.counting:
             seen = s.counters.get(r.counter, {})

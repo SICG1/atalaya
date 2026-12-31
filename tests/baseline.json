@@ -1,13 +1,20 @@
 {
   "tools": {
+    "davtest": 1,
     "dirsearch": 17,
     "feroxbuster": 1,
     "ffuf": 1,
     "gobuster": 1,
+    "hydra": 1,
+    "kiterunner": 1,
+    "medusa": 1,
     "nikto": 37,
-    "nuclei": 5,
+    "nmap": 2,
+    "nuclei": 1,
     "sqlmap": 1,
-    "whatweb": 1
+    "wfuzz": 1,
+    "whatweb": 1,
+    "x8": 1
   },
   "normal": {
     "blocked": 0,

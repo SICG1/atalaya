@@ -38,5 +38,13 @@ def t(key, **values):
     return _now["messages"].get(key, _english[key]).format(**values)
 
 
+
+def words(code):
+    """What the panel needs to speak one language."""
+    now = _read(code)
+    return {"lang": code, "panel": _read("en")["panel"] | now.get("panel", {}), "rules": now.get("rules", {}),
+            "languages": {c: _read(c)["messages"]["name"] for c in LANGUAGES}}
+
+
 def title(rule):
     return _now.get("rules", {}).get(rule.id, rule.title)

@@ -57,14 +57,16 @@ class Guard:
         self.notify = notify
         self.history = {}
         self.applied = deque()
+        self.cleaned = 0.0
 
     def handle(self, decision):
         record = {"time": int(decision.time), "source": decision.source, "action": decision.action,
                   "reasons": decision.reasons}
         if decision.action == "block":
             if self.block and self._already(decision.source):
+                self.detector.retry_soon(decision.source)
                 return None            # nginx keeps logging who is blocked; it must not spend the hourly limit
-            record |= self._apply(decision) if self.block else {"applied": False, "why": t("observing")}
+            record |= self.apply(decision) if self.block else {"applied": False, "why": t("observing")}
             if self.block and not record["applied"]:
                 self.detector.retry_soon(decision.source)
             if self.notify and record["applied"] is self.block:
@@ -79,7 +81,13 @@ class Guard:
         except OSError:
             return False
 
-    def _apply(self, d):
+    def expire(self):
+        """nginx does not forget its blocks on its own, so look at them from time to time."""
+        if self.block and hasattr(self.fw, "expire") and time.time() - self.cleaned > CLEAN_EVERY:
+            self.cleaned = time.time()
+            self.fw.expire()
+
+    def apply(self, d):
         now = self.clock()
         while self.applied and now - self.applied[0] > 3600:
             self.applied.popleft()
@@ -100,16 +108,13 @@ class Guard:
 
 
 def run(path, guard):
-    unread, cleaned = 0, 0.0
+    unread = 0
 
     def clean():
-        nonlocal cleaned
-        if guard.block and hasattr(guard.fw, "expire") and time.time() - cleaned > CLEAN_EVERY:
-            cleaned = time.time()
-            try:
-                guard.fw.expire()
-            except (RuntimeError, OSError) as e:
-                print(f"atalaya: {e}", file=sys.stderr)
+        try:
+            guard.expire()
+        except (RuntimeError, OSError) as e:
+            print(f"atalaya: {e}", file=sys.stderr)
 
     for line in follow(path, idle=clean):
         clean()

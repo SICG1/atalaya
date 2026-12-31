@@ -3,14 +3,17 @@ import argparse
 import gzip
 import ipaddress
 import json
+import os
+import secrets
 import sys
 from collections import Counter
 
-from . import __version__, addresses, firewall, i18n, log, report, rules, watch
+from . import __version__, addresses, firewall, i18n, log, panel, report, rules, watch
 from .detector import Detector
 from .i18n import t
 from .nginx import Nginx
 from .notify import Notifier
+from .store import Store
 
 
 def _known(paths):
@@ -78,6 +81,16 @@ def _parser():
     u.add_argument("--nginx", metavar="FILE", help=t("nginx"))
     u.add_argument("address", nargs="?")
     u.add_argument("--all", action="store_true", help=t("all"))
+    n = command("panel")
+    n.add_argument("logs", nargs="+")
+    n.add_argument("--port", type=int, default=8460, help=t("port"))
+    n.add_argument("--db", metavar="FILE", default="atalaya.db", help=t("db"))
+    n.add_argument("--keep", metavar="DAYS", type=int, default=90, help=t("keep"))
+    n.add_argument("--allow", metavar="FILE", help=t("allow_watch"))
+    n.add_argument("--known", metavar="FILE", action="append", help=t("known"))
+    n.add_argument("--notify", metavar="URL", help=t("notify"))
+    n.add_argument("--block", action="store_true", help=t("block"))
+    n.add_argument("--nginx", metavar="FILE", help=t("nginx"))
     command("check")
     return p
 
@@ -114,7 +127,7 @@ def main(argv=None):
             count = Counter(d.action for d in decisions)
             print(t("summary", total=total, unread=unread, blocked=count["block"], notices=count["observe"]))
             return 0
-        if a.command == "watch":
+        if a.command in ("watch", "panel"):
             allow = addresses.read(a.allow) if a.allow else []
             notify = Notifier(a.notify) if a.notify else None
             if a.block:
@@ -122,7 +135,18 @@ def main(argv=None):
                     p.error(t("need_allow"))
                 wall.setup()
             detector = Detector(rules.load(), allow, _known(a.known))
-            watch.run(a.log, watch.Guard(detector, a.block, fw=wall, notify=notify))
+            if a.command == "watch":
+                watch.run(a.log, watch.Guard(detector, a.block, fw=wall, notify=notify))
+                return 0
+            guard = watch.Guard(detector, a.block, open(os.devnull, "w"), fw=wall, notify=notify)
+            engine = panel.Engine(Store(a.db), detector, guard, a.logs, a.keep)
+            if os.name == "posix":
+                os.chmod(a.db, 0o600)          # it holds the addresses of visitors
+            key = secrets.token_urlsafe(18)
+            http = panel.server(engine, a.port, key)
+            engine.run()
+            print(t("open_panel"), f"http://127.0.0.1:{a.port}/#{key}", sep="\n", flush=True)
+            http.serve_forever()
         elif a.command == "blocked":
             for source, left in wall.blocked():
                 print(source, t("left", n=left) if left else "")

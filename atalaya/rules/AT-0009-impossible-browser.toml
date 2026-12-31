@@ -1,0 +1,21 @@
+id = "AT-0009"
+title = "It pretends to be a browser that does not exist"
+family = "attack-disguise"
+action = "block"
+field = "agent"
+pattern = '''^mozilla/5\.0 \((ZZ|SS|Knoppix|CentOS|Fedora|Debian|Kubuntu|Ubuntu); Linux [\w ]+\) AppleWebKit/[\d.]+ \(KHTML, like Gecko\) Chrome/[\d.]+ Safari/[\d.]+$|msie 10\.0; windows 3\.1\)|\bversion/[\d.]+ firefox/|^chrome\. mozilla/5\.0'''
+detects = [
+  '''Mozilla/5.0 (Knoppix; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36''',
+  '''Mozilla/5.0 (ZZ; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36''',
+  '''Mozilla/5.0 (Macintosh; Intel Mac OS X 12) AppleWebKit/601.3.9 (KHTML, like Gecko) Version/9.0.2 Firefox/99.0''',
+  '''Mozilla/1.22 (compatible; MSIE 10.0; Windows 3.1)''',
+  '''Chrome. Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.96''',
+]
+ignores = [
+  '''Mozilla/1.22 (compatible; MSIE 2.0; Windows 95)''',
+  '''Mozilla/5.0 (Fedora; Linux i386) AppleWebKit/602.1 (KHTML, like Gecko) Version/8.0 Safari/602.1 Epiphany/3.18.5''',
+  '''Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36''',
+  '''Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0''',
+  '''Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15''',
+  '''Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15''',
+]

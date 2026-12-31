@@ -35,13 +35,15 @@ class Languages(unittest.TestCase):
         i18n.use("en")
 
     def test_every_language_is_complete(self):
-        english = i18n._read("en")["messages"]
+        english, panel = i18n._read("en")["messages"], i18n._read("en")["panel"]
         for code in i18n.LANGUAGES:
             with self.subTest(code):
                 data = i18n._read(code)
                 self.assertEqual(list(data["messages"]), list(english))
-                for key, text in data["messages"].items():
-                    self.assertEqual(sorted(re.findall(r"{\w+}", text)), sorted(re.findall(r"{\w+}", english[key])), key)
+                self.assertEqual(list(data["panel"]), list(panel))
+                for words, want in ((data["messages"], english), (data["panel"], panel)):
+                    for key, text in words.items():
+                        self.assertEqual(sorted(re.findall(r"{\w+}", text)), sorted(re.findall(r"{\w+}", want[key])), key)
                 if code != "en":
                     self.assertEqual(set(data["rules"]), {r.id for r in RULES})
 
@@ -155,7 +157,9 @@ class Detection(unittest.TestCase):
     def test_many_passwords_block(self):
         tries = [ev("/account/login", 401, "python-requests/2.32", t=i, method="POST") for i in range(40)]
         self.assertIn("block", [d.action for d in feed(tries)])
-        self.assertNotIn("block", [d.action for d in feed([e._replace(agent=CHROME) for e in tries])])
+        browser = feed([e._replace(agent=CHROME) for e in tries])
+        self.assertEqual({d.action for d in browser}, {"observe"})
+        self.assertIn("AT-0046", [r["rule"] for d in browser for r in d.reasons])
         self.assertEqual(feed(tries[:10]), [])                                       # somebody who forgot it
         self.assertEqual(feed([e._replace(path="/api/feed") for e in tries]), [])    # a tab whose session expired
 
@@ -323,12 +327,14 @@ class BlockingInNginx(unittest.TestCase):
 
     def test_one_attacker_does_not_spend_the_hourly_limit(self):
         guard = watch.Guard(Detector(RULES), True, io.StringIO(), lambda: self.now, self.wall)
-        for second in range(3500):          # nginx logs each 403 while the block lasts
+        for second in range(3700):          # nginx logs each 403 while the block lasts
             self.now = 1000 + second
             decision = guard.detector.feed(ev(agent="sqlmap/1.10", status=403, t=self.now))
             if decision:
                 guard.handle(decision)
-        self.assertEqual((len(guard.applied), self.wall.blocked()[0][1]), (1, 3600 - 3499))
+            if second == 3500:
+                self.assertEqual(len(guard.applied), 1)
+        self.assertEqual(sum(guard.history.values()), 2, "it is blocked again as soon as the first block ends")
 
     def test_a_refused_file_is_taken_back(self):
         self.wall.block("203.0.113.9", 60)

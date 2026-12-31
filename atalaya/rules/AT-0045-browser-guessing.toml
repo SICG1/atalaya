@@ -1,0 +1,7 @@
+id = "AT-0045"
+title = "Something that says it is a browser guesses pages"
+family = "automation"
+action = "observe"
+counter = "browser_guesses"
+threshold = 20
+window = 60

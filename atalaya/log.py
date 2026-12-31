@@ -3,6 +3,7 @@ import ipaddress
 import json
 import re
 from datetime import datetime
+from functools import lru_cache
 from typing import NamedTuple
 from urllib.parse import unquote_plus
 
@@ -28,6 +29,7 @@ class Event(NamedTuple):
     referer: str = ""
 
 
+@lru_cache(8192)
 def source_of(address):
     """An IPv6 client controls a whole /64, so count and block the network, not the address."""
     ip = ipaddress.ip_address(address)
@@ -36,6 +38,11 @@ def source_of(address):
             return str(ip.ipv4_mapped)
         return str(ipaddress.ip_network((ip, 64), strict=False))
     return str(ip)
+
+
+@lru_cache(64)               # many requests share the same second
+def _stamp(when):
+    return datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z").timestamp()
 
 
 def unescape(text):
@@ -116,7 +123,7 @@ def parse(line):
     address, when, request, status, referer, agent = m.groups()
     try:
         source = source_of(address)
-        time = datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z").timestamp()
+        time = _stamp(when)
     except ValueError:
         return None
     request, agent, referer = (_ends(unescape(x or "")) for x in (request, agent, referer))

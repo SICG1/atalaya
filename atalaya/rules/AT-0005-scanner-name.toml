@@ -3,18 +3,22 @@ title = "An offensive scanner names itself"
 family = "tool-name"
 action = "block"
 field = "agent"
-pattern = '''^(sqlmap|gobuster|feroxbuster|wpscan|whatweb|wfuzz|dalfox|commix|nuclei)(?![a-z0-9])|^fuzz faster u fool|(?<![a-z0-9])(nikto|sqlmap|nuclei|wpscan|openvas|havij|acunetix)(?![a-z0-9])'''
+pattern = '''^(sqlmap|gobuster|feroxbuster|wpscan|whatweb|wfuzz|dalfox|commix|nuclei)(?![a-z0-9])|^fuzz faster u fool|(?<![a-z0-9])(nikto|sqlmap|nuclei|wpscan|openvas|havij|acunetix|nmap scripting engine|dirbuster|joomscan|arachni|skipfish)(?![a-z0-9])|\(hydra\)|^dav\.pm/'''
 detects = [
   '''sqlmap/1.10.12#stable (https://sqlmap.org)''',
   '''gobuster/3.8.2''',
   '''feroxbuster/2.14.0''',
   '''Fuzz Faster U Fool v2.3.0''',
   '''WhatWeb/0.6.4''',
+  '''Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)''',
+  '''Mozilla/4.0 (Hydra)''',
+  '''DAV.pm/v0.50''',
   '''Mozilla/5.00 (Nikto/2.1.6) (Evasions:None) (Test:Port Check)''',
 ]
 ignores = [
   '''Mozilla/5.0 zgrab/0.x''',
   '''curl/8.5.0''',
+  '''HydraNews/1.0''',
   '''Go-http-client/1.1''',
   '''python-requests/2.32.0''',
   '''NucleiNews/1.0''',

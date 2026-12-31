@@ -1,0 +1,138 @@
+# How each tool presents itself. We ran each one against a test server and copied what it sent.
+# maybe = true: it copies an old browser, so the name is only a hint and appears with a question mark.
+[[tool]]
+name = "ARTEX"
+kind = "agent"
+pattern = '(?<![a-z0-9])artex(?![a-z0-9])'
+[[tool]]
+name = "HexStrike"
+kind = "agent"
+pattern = '(?<![a-z0-9])(hexstrike|nyxstrike)(?![a-z0-9])|^security-(http-framework|browseragent)/'
+[[tool]]
+name = "sqlmap"
+kind = "injection"
+pattern = 'sqlmap'
+[[tool]]
+name = "commix"
+kind = "injection"
+pattern = '^commix'
+[[tool]]
+name = "Dalfox"
+kind = "injection"
+pattern = '^dalfox'
+[[tool]]
+name = "Hydra"
+kind = "passwords"
+pattern = '\(hydra\)'
+[[tool]]
+name = "Medusa"
+kind = "passwords"
+pattern = 'msie 10\.0; windows 3\.1\)'
+[[tool]]
+name = "gobuster"
+kind = "pages"
+pattern = '^gobuster'
+[[tool]]
+name = "ffuf"
+kind = "pages"
+pattern = '^fuzz faster u fool'
+[[tool]]
+name = "feroxbuster"
+kind = "pages"
+pattern = '^feroxbuster'
+[[tool]]
+name = "Wfuzz"
+kind = "pages"
+pattern = '^wfuzz'
+[[tool]]
+name = "Kiterunner"
+kind = "pages"
+pattern = '^chrome\. mozilla/5\.0'
+[[tool]]
+name = "DirBuster"
+kind = "pages"
+pattern = 'dirbuster'
+[[tool]]
+name = "x8"
+kind = "pages"
+pattern = 'version/9\.0\.2 firefox/'
+[[tool]]
+name = "Nuclei"
+kind = "vulnerabilities"
+pattern = '(?<![a-z0-9])nuclei(?![a-z0-9])|^mozilla/5\.0 \((zz|ss|knoppix|centos|fedora|debian|kubuntu|ubuntu); linux [\w ]+\) applewebkit/[\d.]+ \(khtml, like gecko\) chrome/[\d.]+ safari/[\d.]+$'
+[[tool]]
+name = "Nikto"
+kind = "vulnerabilities"
+pattern = 'nikto|echo 93e4r0-cve'
+[[tool]]
+name = "Nmap"
+kind = "vulnerabilities"
+pattern = 'nmap scripting engine'
+[[tool]]
+name = "WPScan"
+kind = "vulnerabilities"
+pattern = 'wpscan'
+[[tool]]
+name = "DAVTest"
+kind = "vulnerabilities"
+pattern = '^dav\.pm/'
+[[tool]]
+name = "Acunetix"
+kind = "vulnerabilities"
+pattern = 'acunetix'
+[[tool]]
+name = "OpenVAS"
+kind = "vulnerabilities"
+pattern = 'openvas'
+[[tool]]
+name = "WhatWeb"
+kind = "recon"
+pattern = '^whatweb'
+[[tool]]
+name = "ZGrab"
+kind = "recon"
+pattern = 'zgrab'
+[[tool]]
+name = "masscan"
+kind = "recon"
+pattern = 'masscan'
+[[tool]]
+name = "dirsearch"
+kind = "pages"
+maybe = true
+pattern = '^mozilla/5\.0 \(windows nt 10\.0; win64; x64\) applewebkit/537\.36 \(khtml, like gecko\) chrome/87\.0\.4280\.88 safari/537\.36$'
+[[tool]]
+name = "dirb"
+kind = "pages"
+maybe = true
+pattern = '^mozilla/4\.0 \(compatible; msie 6\.0; windows nt 5\.1\)$'
+[[tool]]
+name = "Arjun"
+kind = "pages"
+maybe = true
+pattern = '^mozilla/5\.0 \(x11; linux x86_64; rv:83\.0\) gecko/20100101 firefox/83\.0$'
+[[tool]]
+name = "hakrawler"
+kind = "recon"
+maybe = true
+pattern = '^mozilla/5\.0 \(x11; linux x86_64; rv:78\.0\) gecko/20100101 firefox/78\.0$'
+[[tool]]
+name = "katana"
+kind = "recon"
+maybe = true
+pattern = 'chrome/113\.0\.0\.0 safari/537\.3$'
+[[tool]]
+name = "Wapiti"
+kind = "vulnerabilities"
+maybe = true
+pattern = '^mozilla/5\.0 \(windows nt 6\.1; rv:45\.0\) gecko/20100101 firefox/45\.0$'
+[[tool]]
+name = "XSSer"
+kind = "injection"
+maybe = true
+pattern = '^mozilla/5\.0 \(windows nt 6\.1; win64; x64\) applewebkit/537\.36 \(khtml, like gecko\) chrome/54\.0\.2840\.71 safari/537\.36$'
+[[tool]]
+name = "JoomScan"
+kind = "vulnerabilities"
+maybe = true
+pattern = '^lwp::simple/'
