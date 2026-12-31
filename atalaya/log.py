@@ -41,6 +41,11 @@ def unescape(text):
     return ESCAPE.sub(lambda m: chr(int(m[1], 16)) if m[1] else m[2], text)
 
 
+def _ends(text):
+    """Of a field longer than the default limit, keep both ends: padding must not push an attack out of sight."""
+    return text if len(text) <= MAX_FIELD else text[: MAX_FIELD // 2] + " " + text[-MAX_FIELD // 2 :]
+
+
 def clean_path(path):
     """Undo up to two layers of URL encoding: attackers use them to hide a payload."""
     for _ in range(2):
@@ -62,7 +67,7 @@ def parse(line):
         time = datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z").timestamp()
     except ValueError:
         return None
-    request, agent, referer = (unescape(x or "")[:MAX_FIELD] for x in (request, agent, referer))
+    request, agent, referer = (_ends(unescape(x or "")) for x in (request, agent, referer))
     method, _, rest = request.partition(" ")
     path = rest.rsplit(" HTTP/", 1)[0] if rest else request
     return Event(source, time, method, clean_path(path), int(status), agent, clean_path(referer))

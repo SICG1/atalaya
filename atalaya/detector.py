@@ -72,7 +72,6 @@ class Detector:
                 n = sum(abs(e.time - t) <= r.window for t in seen.values())
                 if n >= r.threshold:
                     s.signals[r.id] = (e.time, r.family, r, f"{n} in {r.window} s")
-                    self._count(s, "suspicious_paths", None, e.time)
         return self._decide(e, s)
 
     @staticmethod
@@ -108,7 +107,7 @@ class Detector:
         A page on another site can make an innocent browser send one bad request, so one is never enough.
         """
         families = {v[1] for v in signals}
-        paths = [t for t in s.counters["suspicious_paths"].values() if abs(now - t) <= WINDOW]
+        paths = [t for t in s.counters.get("suspicious_paths", {}).values() if abs(now - t) <= WINDOW]
         attack = len(families) >= FAMILIES and any(f.startswith("attack-") for f in families)
         return len(paths) > 1 and (attack or SEARCHING <= families)
 

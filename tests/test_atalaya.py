@@ -63,6 +63,10 @@ class Log(unittest.TestCase):
         line = '203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET /.env HTTP/1.1" 404 9 "' + "\\x22" * 8000 + '" "sqlmap/1.10"\n'
         self.assertEqual(log.parse(line).agent, "sqlmap/1.10")
 
+    def test_padding_does_not_push_an_attack_out_of_sight(self):
+        line = f'203.0.113.9 - - [31/Dec/2026:15:54:27 +0000] "GET / HTTP/1.1" 200 9 "-" "{"a" * 9000} ARTEX-Pentest"\n'
+        self.assertIn("ARTEX", log.parse(line).agent)
+
     def test_garbage_is_not_an_event(self):
         for line in ("", "hello", 'x - - [bad] "GET / HTTP/1.1" 200 1 "-" "-"'):
             self.assertIsNone(log.parse(line))
@@ -91,6 +95,10 @@ class Detection(unittest.TestCase):
         both = "/?id=1 UNION SELECT 1&f=/etc/passwd"
         found = feed([ev("/.env", 404), ev(both), ev(both)])
         self.assertIn("block", [d.action for d in found])
+
+    def test_one_forged_request_and_broken_images_do_not_block(self):
+        broken = [ev(f"/img/{i}.png", 404, t=i) for i in range(40)]
+        self.assertNotIn("block", [d.action for d in feed([ev("/?q=<script>"), *broken])])
 
     def test_people_and_search_engines_are_not_blocked(self):
         broken = [ev(f"/img/{i}.png", 404, t=i) for i in range(40)]
