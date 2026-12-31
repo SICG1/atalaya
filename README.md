@@ -98,7 +98,7 @@ Atalaya was the only one that blocked nobody in the ordinary traffic. Of the fiv
 | [OWASP CRS](https://github.com/coreruleset/coreruleset) | — | 🟡 | — | ✅ | 🟡 | — | 1 | A web application firewall |
 | [nginx Ultimate Bad Bot Blocker](https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker) | — | — | — | ✅ | — | — | 1 | nginx |
 
-**When another one is the better choice.** Atalaya reads a log, so it acts after the request arrived. To inspect the content of a request before it reaches your site, use OWASP CRS. To share the addresses of attackers with thousands of servers, or to protect more than a website, use CrowdSec. To also protect Wazuh, Splunk or the cloud, use ai-defence-kit. They work well together with Atalaya.
+**When another one is the better choice.** Atalaya reads a log, so it acts after the request arrived. To inspect the content of a request before it reaches your site, use OWASP CRS. To share the addresses of attackers with thousands of servers, or to protect more than a website, use CrowdSec. To also protect Wazuh, Splunk or the cloud, use ai-defence-kit. Any of them can run next to Atalaya; we have not tested them together.
 
 ## What we measured
 
