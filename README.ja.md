@@ -31,6 +31,15 @@ export ATALAYA_LANG=es
 python3 -m atalaya watch /var/log/nginx/access.log
 ```
 
+## パネルを開く
+
+最初のコマンドは、アクセスキー付きのアドレスを表示します。ブラウザーで開いてください。2 番目のコマンドを使うと、サーバーのパネルを自分のコンピューターから開けます。分析担当、調査担当、責任者、管理者それぞれの画面があります。
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log
+ssh -L 8460:127.0.0.1:8460 you@your-server
+```
+
 ## 遮断する
 
 自分のアドレスを `allow.txt` に 1 行ずつ書きます（オフィス、監視システム、許可された診断担当者）。その後、Linux で root として実行します：

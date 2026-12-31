@@ -91,6 +91,8 @@ class Guard:
         now = self.clock()
         while self.applied and now - self.applied[0] > 3600:
             self.applied.popleft()
+        if self.detector.allowed(d.source):       # a person can ask to block any address
+            return {"applied": False, "why": "allowed"}
         net = ipaddress.ip_network(d.source)
         if any(net.version == n.version and net.subnet_of(n) for n in INTERNAL):
             return {"applied": False, "why": t("internal")}

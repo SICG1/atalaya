@@ -31,6 +31,15 @@ Es beobachtet nur. Lassen Sie es einige Tage so laufen und prüfen Sie, was gesp
 python3 -m atalaya watch /var/log/nginx/access.log
 ```
 
+## Das Panel öffnen
+
+Der erste Befehl zeigt eine Adresse mit einem Zugangsschlüssel: Öffnen Sie sie im Browser. Mit dem zweiten öffnen Sie das Panel eines Servers von Ihrem Computer aus. Es gibt je eine Ansicht für Analyse, Ermittlung, Leitung und Verwaltung.
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log
+ssh -L 8460:127.0.0.1:8460 you@your-server
+```
+
 ## Sperren
 
 Schreiben Sie Ihre eigenen Adressen in `allow.txt`, eine pro Zeile: Büro, Überwachung und genehmigte Tester. Danach unter Linux und als root:

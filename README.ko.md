@@ -31,6 +31,15 @@ export ATALAYA_LANG=es
 python3 -m atalaya watch /var/log/nginx/access.log
 ```
 
+## 패널 열기
+
+첫 번째 명령은 접속 키가 포함된 주소를 표시합니다. 브라우저에서 여십시오. 두 번째 명령을 사용하면 자신의 컴퓨터에서 서버의 패널을 열 수 있습니다. 분석가, 조사관, 책임자, 관리자를 위한 화면이 각각 있습니다.
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log
+ssh -L 8460:127.0.0.1:8460 you@your-server
+```
+
 ## 차단하기
 
 본인의 주소를 `allow.txt`에 한 줄에 하나씩 적으세요(사무실, 모니터링, 허가된 테스터). 그런 다음 Linux에서 root로 실행합니다:

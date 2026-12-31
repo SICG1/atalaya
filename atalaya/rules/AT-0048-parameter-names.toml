@@ -1,0 +1,7 @@
+id = "AT-0048"
+title = "Tries many parameter names"
+family = "automation"
+action = "observe"
+counter = "parameters"
+threshold = 100
+window = 60

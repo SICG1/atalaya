@@ -1,0 +1,7 @@
+id = "AT-0047"
+title = "Repeats attacks one after another"
+family = "attack-repeated"
+action = "block"
+counter = "attack_paths"
+threshold = 20
+window = 60

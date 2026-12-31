@@ -31,6 +31,15 @@ Il observe seulement. Laissez-le ainsi quelques jours et vérifiez ce qu'il aura
 python3 -m atalaya watch /var/log/nginx/access.log
 ```
 
+## Ouvrez le panneau
+
+La première commande affiche une adresse avec une clé d'accès : ouvrez-la dans le navigateur. La seconde permet d'ouvrir, depuis votre ordinateur, le panneau d'un serveur. Il y a une vue pour l'analyste, l'enquêteur, le responsable et l'administrateur.
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log
+ssh -L 8460:127.0.0.1:8460 you@your-server
+```
+
 ## Bloquez
 
 Écrivez vos propres adresses dans `allow.txt`, une par ligne : bureau, supervision et testeurs autorisés. Ensuite, sous Linux et en root :

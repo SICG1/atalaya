@@ -37,6 +37,26 @@ python3 -m atalaya watch /var/log/nginx/access.log
 
 Vigilar solo observa. Cada aviso es una línea en formato JSON. Déjela así unos días y revise qué habría bloqueado.
 
+## Abra el panel
+
+![El panel: el tráfico del día con cada ataque encima, las alertas por revisar y una de ellas abierta](docs/panel.es.png)
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log
+ssh -L 8460:127.0.0.1:8460 you@your-server
+```
+
+La primera orden muestra una dirección con una clave de acceso. Ábrala en el navegador. El panel solo atiende en el computador donde corre; la segunda orden permite abrir desde el suyo el panel de un servidor.
+
+Una vista para cada persona del equipo:
+
+- **Analista:** las alertas por revisar, qué pidió cada dirección y botones para tomar, cerrar, anotar o bloquear. Todo funciona con el teclado.
+- **Investigador:** busca por dirección, página, programa, herramienta o regla, y exporta a una planilla.
+- **Jefatura:** cuántos ataques hubo, cuánto tarda el equipo y cuántas fueron falsas alarmas.
+- **Administración:** los registros que lee, quién está bloqueado y cómo se comporta cada regla.
+
+Parte solo observando. Agregue `--allow` y `--block` para bloquear, como se explica más abajo. Las alertas se guardan 90 días en `atalaya.db`. El nombre de cada persona no se verifica: quien tenga la clave puede escribir cualquiera.
+
 ## Bloquee
 
 Escriba sus direcciones en un archivo, una por línea: su oficina, su monitoreo y quien haga pruebas autorizadas. Después, en Linux y como administrador:
@@ -73,13 +93,14 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 
 ## Cuándo bloquea
 
-1. Una herramienta dice su nombre o esconde un ataque en él. Basta una petición.
+1. Una herramienta dice su nombre, esconde un ataque en él o finge ser un navegador que no existe. Basta una petición.
 2. En diez minutos llegan dos tipos distintos de señal, en peticiones separadas, y una es un ataque. Por ejemplo: buscar `/.env` e intentar una inyección SQL.
 3. Alguien busca secretos, paneles de administración de varios productos y muchas páginas que no existen. Eso es un diccionario de páginas ocultas.
 4. Alguien pide 20 páginas distintas que no existen en un minuto, sin venir de ningún enlace. No cuentan las imágenes, las páginas numeradas, los buscadores ni los navegadores.
 5. Alguien falla 30 veces en un minuto en una página de acceso. Sirve si su sitio responde 401 o 403. Aquí tampoco cuentan los navegadores.
+6. Un programa que no es un navegador repite 20 ataques distintos en un minuto.
 
-Las reglas 4 y 5 dejan fuera a quien dice ser un navegador, porque una página ajena puede hacer que el navegador de un visitante envíe esas peticiones. A un atacante que finge ser un navegador solo lo bloquean las tres primeras.
+Las reglas 4 a 6 dejan fuera a quien dice ser un navegador, porque una página ajena puede hacer que el navegador de un visitante envíe esas peticiones. A un atacante que finge ser un navegador solo lo bloquean las tres primeras.
 
 Un solo enlace falso nunca bloquea. Pedir despacio páginas que no existen tampoco: los buscadores también lo hacen.
 
@@ -144,10 +165,12 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 
 | Prueba | Resultado |
 |---|---|
-| Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Cinco en la primera petición, Nuclei en la 5, dirsearch en la 17 y Nikto en la 37 |
+| Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Seis en la primera petición, dirsearch en la 17 y Nikto en la 37 |
 | 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 1 aviso |
 | 237.184 peticiones reales a otro sitio público (2017 a 2022) | 129 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nginx 1.24 detrás de un proxy, con `--nginx` | Cuatro atacantes recibieron 403, el visitante siguió viendo la página y el desbloqueo funcionó |
+| 30 herramientas ofensivas contra un servidor local, una corrida de cada una con listas pequeñas | 22 bloqueadas, 4 con aviso (Arjun, Dalfox, dirsearch y un escáner de Metasploit) y 4 que no se distinguen de un visitante, porque solo hicieron de una a tres peticiones normales (EyeWitness, GoSpider, hakrawler y katana) |
+| Del ataque al bloqueo, con nginx y el panel | 104 milisegundos en el caso mediano y 107 en el peor de diez |
 | nftables, IPv4 e IPv6, en una red aislada | El atacante quedó fuera, sus vecinos no, y el desbloqueo funcionó |
 
 **Límites de estas cifras.** La mitad del segundo sitio se usó para ajustar las reglas. La otra mitad se mantuvo aparte y, después de mirarla, hicimos más estricto el criterio de bloqueo. La regla de las 20 páginas se eligió mirando ambas mitades. Ambos sitios son pequeños y técnicos, así que mida en el suyo antes de bloquear. No contamos los ataques que pasaron inadvertidos. Las sesiones de ARTEX salen de nuestra propia instalación y no son públicas, porque contienen direcciones de los sitios probados. Parte de los nombres de nuestras reglas también sale de esa instalación: sin esas reglas, Atalaya bloquea 12 de las 19.

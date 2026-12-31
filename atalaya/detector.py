@@ -89,6 +89,11 @@ class Detector:
             if m:
                 s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80])
                 self._count(s, "suspicious_paths", e.path, e.time)
+                if r.field == "path" and r.family.startswith("attack-") and not BROWSER.search(e.agent):
+                    self._count(s, "attack_paths", e.path, e.time)
+        if "?" in e.path:
+            for name in e.path.partition("?")[2].split("&", 300)[:300]:
+                self._count(s, "parameters", DIGITS.sub("0", name.partition("=")[0]), e.time)
         if e.status in FAILED:
             page = e.path.partition("?")[0]
             self._count(s, "failed_paths", page, e.time)
@@ -108,7 +113,7 @@ class Detector:
             if len(seen) >= r.threshold:
                 n = sum(abs(e.time - t) <= r.window for t in seen.values())
                 if n >= r.threshold:
-                    s.signals[r.id] = (e.time, r.family, r, f"{n} in {r.window} s")
+                    s.signals[r.id] = (e.time, r.family, r, f"{n} / {r.window} s")
         return self._decide(e, s)
 
     @staticmethod
@@ -159,6 +164,11 @@ class Detector:
         if source in self.state:
             s = self.state[source]
             s.blocked_at = s.last - WINDOW + seconds
+
+    def decide_again(self):
+        """What was read from the past blocked nobody, so whoever goes on attacking must be decided now."""
+        for s in self.state.values():
+            s.blocked_at = float("-inf")
 
     def _cleanup(self, now):
         if abs(now - self._next_cleanup) < 60:

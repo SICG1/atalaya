@@ -139,9 +139,8 @@ def main(argv=None):
                 watch.run(a.log, watch.Guard(detector, a.block, fw=wall, notify=notify))
                 return 0
             guard = watch.Guard(detector, a.block, open(os.devnull, "w"), fw=wall, notify=notify)
+            os.umask(0o077)                    # it keeps the addresses of visitors: only for its owner
             engine = panel.Engine(Store(a.db), detector, guard, a.logs, a.keep)
-            if os.name == "posix":
-                os.chmod(a.db, 0o600)          # it holds the addresses of visitors
             key = secrets.token_urlsafe(18)
             http = panel.server(engine, a.port, key)
             engine.run()

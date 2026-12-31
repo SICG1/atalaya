@@ -6,7 +6,7 @@ Measured on 31 December 2026. If a line about your project is wrong or out of da
 
 | Program | Version | What was switched on |
 |---|---|---|
-| Atalaya | 0.3.0 | Its 24 rules, as they come, without a list of known attackers |
+| Atalaya | 0.3.0 | Its 29 rules, as they come, without a list of known attackers |
 | CrowdSec | 1.8.3 | The collections `crowdsecurity/nginx`, `base-http-scenarios` and `http-cve`, replaying each log. Only scenarios that ask for a block count. Its shared list of attackers cannot be replayed, so it is not included |
 | Fail2ban | 1.1.1 | The four stock filters that can read an access log: `apache-badbots`, `nginx-botsearch`, `nginx-bad-request` and `php-url-fopen`, with their own limits |
 | nginx Ultimate Bad Bot Blocker | 31 December 2026 | Its 699 program names |

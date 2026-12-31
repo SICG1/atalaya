@@ -74,7 +74,7 @@ class Rules(unittest.TestCase):
                 rules._build(dict(id="X", title="x", family="f", action="block", field=field, pattern="x"))
 
     def test_a_counter_that_only_proves_automation_can_never_block(self):
-        for counter in rules.COUNTERS - {"guessed_pages", "failed_logins"}:
+        for counter in rules.COUNTERS - rules.BLOCKING_COUNTERS:
             with self.assertRaises(ValueError):
                 rules._build(dict(id="X", title="x", family="f", action="block", counter=counter, threshold=5, window=60))
 
@@ -153,6 +153,16 @@ class Detection(unittest.TestCase):
         forged = [e._replace(agent=CHROME) for e in guesses]     # images in a page of another site
         for name, events in dict(slow=slow, forged=forged, engine=engine, menu=broken_menu, session=expired_session).items():
             self.assertNotIn("block", [d.action for d in feed(events)], name)
+
+    def test_repeated_attacks_block(self):
+        attacks = [ev(f"/?q=<script>alert({'x' * i})</script>", agent="curl/8.5.0", t=i) for i in range(1, 30)]
+        self.assertIn("block", [d.action for d in feed(attacks)])
+        self.assertNotIn("block", [d.action for d in feed([e._replace(agent=CHROME) for e in attacks])])
+
+    def test_many_parameter_names_are_noticed(self):
+        names = ["".join(chr(97 + int(c)) for c in str(i)) for i in range(300)]
+        found = feed([ev("/a?" + "&".join(f"{n}=1" for n in names[i : i + 50]), t=i / 50) for i in range(0, 300, 50)])
+        self.assertEqual([r["rule"] for d in found for r in d.reasons], ["AT-0048"])
 
     def test_many_passwords_block(self):
         tries = [ev("/account/login", 401, "python-requests/2.32", t=i, method="POST") for i in range(40)]

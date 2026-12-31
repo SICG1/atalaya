@@ -31,6 +31,15 @@ export ATALAYA_LANG=es
 python3 -m atalaya watch /var/log/nginx/access.log
 ```
 
+## 打开面板
+
+第一条命令会显示带有访问密钥的地址，请在浏览器中打开。第二条命令让您从自己的电脑打开服务器上的面板。分析员、调查员、主管和管理员各有专用视图。
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log
+ssh -L 8460:127.0.0.1:8460 you@your-server
+```
+
 ## 封禁
 
 把您自己的地址写入 `allow.txt`，每行一个：办公室、监控系统和获得授权的测试人员。然后在 Linux 上以 root 身份运行：

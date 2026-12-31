@@ -101,7 +101,7 @@ async function act(path, body, text) {
   if (!S.who) { say(w("need_name")); $("top").querySelector("input").focus(); return; }
   try {
     const r = await ask(path, { ...body, who: S.who });
-    if (r.applied === false) say(w("not_blocked") + " " + (r.why === "observing" ? w("why_observing") : r.why));
+    if (r.applied === false) say(w("not_blocked") + " " + ({ observing: w("why_observing"), allowed: w("allowed") }[r.why] || r.why));
     else if (text) say(w(text));
     S.typing = "";
   } catch (e) { say(w("failed") + " " + ((e.data || {}).why || "")); }

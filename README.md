@@ -37,6 +37,26 @@ python3 -m atalaya watch /var/log/nginx/access.log
 
 Watching only observes. Each notice is one line of JSON. Leave it like this for some days and review what it would have blocked.
 
+## Open the panel
+
+![The panel: the traffic of the day with each attack on it, the alerts to review, and one of them open](docs/panel.png)
+
+```bash
+python3 -m atalaya panel /var/log/nginx/access.log
+ssh -L 8460:127.0.0.1:8460 you@your-server
+```
+
+The first command shows an address with an access key. Open it in the browser. The panel only listens on the computer where it runs, so the second command lets you open the panel of a server from your own.
+
+One view for each person on the team:
+
+- **Analyst:** the alerts to review, what each address asked for, and buttons to take, close, note or block. Everything works from the keyboard.
+- **Investigator:** search by address, page, program, tool or rule, and export to a spreadsheet.
+- **Team lead:** how many attacks, how long the team takes, and how many were false alarms.
+- **Administrator:** the logs it reads, who is blocked, and how each rule behaves.
+
+It starts by only observing. Add `--allow` and `--block` to block, as explained below. Alerts are kept in `atalaya.db` for 90 days. The name of each person is not verified: whoever has the key can write any name.
+
 ## Block
 
 Write your own addresses in a file, one per line: your office, your monitoring and any authorized tester. Then, on Linux and as root:
@@ -73,13 +93,14 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 
 ## When it blocks
 
-1. A tool says its own name, or hides an attack in it. One request is enough.
+1. A tool says its own name, hides an attack in it, or pretends to be a browser that does not exist. One request is enough.
 2. Within ten minutes, two different kinds of signal arrive in separate requests and one is an attack. For example: looking for `/.env` and trying an SQL injection.
 3. Someone looks for secrets, for administration panels of several products and for many missing pages. That is a dictionary of hidden pages.
 4. Someone asks for 20 different missing pages in one minute, without coming from any link. Images, numbered pages, search engines and browsers do not count.
 5. Someone fails 30 times in one minute on a login page. This works if your site answers 401 or 403. Browsers do not count here either.
+6. A program that is not a browser repeats 20 different attacks in one minute.
 
-Rules 4 and 5 leave out whoever says it is a browser, because a page on another site can make a visitor's browser send those requests. An attacker who pretends to be a browser is only blocked by the first three.
+Rules 4 to 6 leave out whoever says it is a browser, because a page on another site can make a visitor's browser send those requests. An attacker who pretends to be a browser is only blocked by the first three.
 
 A single forged link never blocks. Slow visits to missing pages do not block either: search engines make them too.
 
@@ -144,10 +165,12 @@ These products do things that Atalaya does not: they stop a request before it ar
 
 | Test | Result |
 |---|---|
-| Eight real tools against a test site, one short run each | All blocked. Five on the first request, Nuclei on the 5th, dirsearch on the 17th, Nikto on the 37th |
+| Eight real tools against a test site, one short run each | All blocked. Six on the first request, dirsearch on the 17th, Nikto on the 37th |
 | 10,000 real requests to a public site (2015) | 0 blocked, 1 notice |
 | 237,184 real requests to another public site (2017 to 2022) | 129 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
 | nginx 1.24 behind a proxy, with `--nginx` | Four attackers got 403, the visitor kept getting the page, and unblocking worked |
+| 30 offensive tools against a local server, one run each with small lists | 22 blocked, 4 noticed (Arjun, Dalfox, dirsearch and a Metasploit scanner) and 4 not told apart from a visitor, because they only made one to three ordinary requests (EyeWitness, GoSpider, hakrawler and katana) |
+| From the attack to the block, with nginx and the panel | 104 milliseconds in the middle case, 107 in the worst of ten |
 | nftables, IPv4 and IPv6, in an isolated network | The attacker was cut off, its neighbours were not, and unblocking worked |
 
 **Limits of these numbers.** Half of the second site was used to adjust the rules. The other half was kept apart, and after looking at it we made the blocking criterion stricter. The rule about 20 missing pages was chosen looking at both halves. Both sites are small and technical, so measure on yours before blocking. We did not count the attacks that went unnoticed. The ARTEX sessions come from our own installation and are not public, because they contain addresses of the sites tested. Part of the names in our rules also comes from that installation: without those rules, Atalaya blocks 12 of the 19.

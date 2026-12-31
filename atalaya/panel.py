@@ -100,6 +100,7 @@ class Engine:
                     self.feed(event, act=False)
             self.flush()
             self.store.read_until(path, last)
+            self.detector.decide_again()
         state["last"], state["ready"] = last or None, True
         self.announce()
 
@@ -115,7 +116,8 @@ class Engine:
                 pending, told = 0, time.monotonic()
                 self.announce()
             try:
-                self.guard.expire()
+                with self.lock:          # two hands on the same file would lose a block
+                    self.guard.expire()
             except (RuntimeError, OSError) as e:
                 state["error"] = str(e)
 
@@ -166,7 +168,8 @@ class Engine:
         return done
 
     def unblock(self, source, who):
-        self.guard.fw.unblock(source)
+        with self.lock:
+            self.guard.fw.unblock(source)
         for a in self.store.alerts(text=source, limit=1000):
             if a["source"] == source and a["block"] == "on":
                 self.store.block(a["id"], "")

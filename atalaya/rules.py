@@ -7,8 +7,8 @@ from pathlib import Path
 RULES_DIR = Path(__file__).parent / "rules"
 FIELDS = {"agent", "path", "referer"}
 COUNTERS = {"failed_paths", "technologies", "agents", "known_address", "guessed_pages", "failed_logins",
-            "browser_guesses", "browser_logins"}
-BLOCKING_COUNTERS = {"guessed_pages", "failed_logins"}   # browsers have their own counters, which only observe
+            "browser_guesses", "browser_logins", "attack_paths", "parameters"}
+BLOCKING_COUNTERS = {"guessed_pages", "failed_logins", "attack_paths"}   # browsers have their own counters, which only observe
 ACTIONS = {"block", "observe"}
 
 

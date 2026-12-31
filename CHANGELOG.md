@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- A web panel, `atalaya panel`, with a view for the analyst, the investigator, the team lead and the administrator.
+- Recognizes 32 tools by the way they present themselves. We ran most of them to check it.
+- Blocks programs that pretend to be a browser that does not exist, and programs that repeat attacks.
+- Notices who tries many parameter names, and browsers that guess pages or passwords.
+- Reads and checks logs almost twice as fast.
+
 ## 0.3.0
 
 - Blocks a tool that guesses 20 missing pages in one minute, or fails 30 times in one minute on a login page. Browsers are left out, because another site can make them do it.

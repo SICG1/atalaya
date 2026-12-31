@@ -1,5 +1,6 @@
 import http.client
 import io
+import ipaddress
 import json
 import tempfile
 import threading
@@ -80,6 +81,22 @@ class Alerts(unittest.TestCase):
             [a] = store.alerts()
             self.assertEqual(a["requests"], 1)
             self.assertEqual(e.logs[str(path)]["unread"], 1)
+
+    def test_whoever_goes_on_attacking_after_a_restart_is_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, now = Path(tmp, "a.log"), time.time()
+            stamp = time.strftime("%d/%b/%Y:%H:%M:%S +0000", time.gmtime(now))
+            path.write_text(line(ATTACKER, "/", "sqlmap/1.10", when=stamp))
+            e = engine(block=True, paths=[str(path)])
+            e.load(str(path))
+            e.feed(ev("/b", agent="sqlmap/1.10", t=now + 5))
+            self.assertEqual([s for s, _ in e.guard.fw.calls], [ATTACKER])
+
+    def test_an_allowed_address_cannot_be_blocked_by_hand(self):
+        e = engine(block=True)
+        e.feed(ev(agent="sqlmap/1.10", t=time.time()), act=False)
+        e.detector.allow = [ipaddress.ip_network("203.0.113.0/24")]
+        self.assertEqual(e.block(e.store.alerts()[0]["id"], "Ana"), {"applied": False, "why": "allowed"})
 
     def test_old_alerts_are_forgotten(self):
         e = engine()

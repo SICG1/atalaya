@@ -94,7 +94,7 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--line
 
 @media (max-width: 900px) {
   .watch { grid-template-columns: 1fr; } .watch.open .side { display: none; } .watch:not(.open) .detail { display: none; }
-  #top, #main, #horizon { padding-inline: 14px; } #top .end { margin-inline-start: 0; } #top nav { overflow-x: auto; max-width: 100%; }
+  #top, #main, #horizon { padding-inline: 14px; } #top .end { margin-inline-start: 0; } #top nav { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
   .keys { display: none; } .lead { font-size: 21px; }
 }
 @media (min-width: 901px) { .back { display: none; } }
