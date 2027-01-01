@@ -163,7 +163,8 @@ class Detector:
             self._count(s, "network_alerts", name, e.time)
             # A page of another site can make a browser send attacks, and the sender of a lonely packet may be false.
             if e.agent != SPOOFABLE and not BROWSER.search(e.agent):
-                self._count(s, "network_attacks", e.referer, e.time)      # one request can raise many alerts
+                # One request can raise many alerts. A search engine follows the links with attacks that others leave for it.
+                self._suspect(s, "network_attacks", e.referer, e, crawlers.verifiable(e.agent))
         self._counters(e, s)
         return self._decide(e, s)
 

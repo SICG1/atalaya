@@ -64,7 +64,7 @@ def read(d):
         if str(a.get("category", "")).lower() in INFECTED:
             return "@" + client, "NETWORK", "malware: " + text, "", ""
         return ("@" + client, "NETWORK", "inside: " + text, "", "") if ours(server) else None
-    # Without a conversation in both directions, the address of the sender may be false.
-    talked = d.get("proto") == "TCP" and (flow.get("pkts_toclient", 0) > 0 or d.get("app_proto"))
+    # Any server answers the first packet of a false address. Only who received that answer can go on and speak a protocol.
+    talked = d.get("proto") == "TCP" and flow.get("pkts_toclient", 0) > 0 and d.get("app_proto") not in (None, "", "failed")
     return client, "NETWORK", text, *(str((d.get("http") or {}).get("http_user_agent", "")) if talked else SPOOFABLE,
                                      f"{d.get('flow_id')}/{d.get('tx_id', 0)}")

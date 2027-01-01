@@ -32,10 +32,18 @@ class Network(unittest.TestCase):
 
     def test_who_could_be_innocent_is_not_blocked(self):
         browser = {"http": {"http_user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36"}}
-        for more in (browser, {"proto": "UDP", "app_proto": "failed"}, {"app_proto": None, "flow": {"pkts_toclient": 0}}):
+        for more in (browser, {"proto": "UDP", "app_proto": "failed"}, {"app_proto": None, "flow": {"pkts_toclient": 0}},
+                     {"app_proto": None, "flow": {"pkts_toclient": 1}}, {"app_proto": "failed", "flow": {"pkts_toclient": 1}}):
             self.setUp()
             flow = more.pop("flow", None)
             self.assertNotIn("block", [x[1] for x in self.feed(*(eve(t=i, flow=flow, **more) for i in range(9))) if x], more)
+
+    def test_a_search_engine_that_follows_links_with_attacks(self):
+        bot = {"http": {"http_user_agent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"}}
+        lines = [eve(t=i, **bot) for i in range(9)]
+        self.assertNotIn("block", [x[1] for x in self.feed(*lines) if x])
+        self.d = Detector(rules.load(), impostor=lambda source, agent: True)
+        self.assertIn("block", [x[1] for x in self.feed(*lines) if x], "the DNS says that it is not Bing")
 
     def test_an_infected_computer(self):
         home = dict(client=PC, server=OUT, name="ET MALWARE Example", category="Malware Command and Control Activity Detected")

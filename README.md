@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="version 0.8.1" src="https://img.shields.io/badge/version-0.8.1-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencies none" src="https://img.shields.io/badge/dependencies-none-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="languages 10" src="https://img.shields.io/badge/languages-10-3f9c97"></a>
@@ -307,7 +307,7 @@ Report it in private and enter the [hall of fame](HALL_OF_FAME.md). What counts,
 
 ## Versions
 
-The current version is **0.8.0**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
+The current version is **0.8.1**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
 
 ## How it is made
 

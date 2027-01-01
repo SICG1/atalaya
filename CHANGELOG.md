@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 (31 December 2026)
+
+- With the network sensor, a false address can no longer have its real owner blocked, and neither can a link with attacks left for a search engine.
+
 ## 0.8.0 (31 December 2026)
 
 - Watches the whole network: `network:` reads what Suricata sees and decides with it. [Guide](docs/network.md).
