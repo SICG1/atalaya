@@ -95,7 +95,7 @@ def command(path, lines=LINES):
 
 def _journal(lines):
     return ["journalctl", "-q", "-f", "-n", str(lines), "-o", "json",
-            "--output-fields=SYSLOG_IDENTIFIER,_COMM,_EXE,_UID,_HOSTNAME,MESSAGE"]
+            "--output-fields=SYSLOG_IDENTIFIER,_COMM,_EXE,_TRANSPORT,_UID,_HOSTNAME,MESSAGE"]
 
 
 def stream(start, stop=lambda: False, pause=0.02, idle=lambda: None, begin=lambda: None, trouble=lambda text: None, wait=5):

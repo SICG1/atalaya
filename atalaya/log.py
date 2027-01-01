@@ -194,7 +194,9 @@ def _parse_journal(d):
     program, text = str(d.get("SYSLOG_IDENTIFIER") or d.get("_COMM") or ""), d.get("MESSAGE")
     if not isinstance(text, str):                 # the journal gives a list of numbers when it is not text
         text = bytes(text or ()).decode(errors="replace")
-    if d.get("_UID") != "0" and d.get("_EXE") not in SUDO:
+    # "sudo" may also carry what a person wrote, under the name of another program.
+    sudo = program == "sudo" and d.get("_EXE") in SUDO and d.get("_TRANSPORT") == "syslog"
+    if d.get("_UID") != "0" and not sudo:
         program = f"user {d.get('_UID')} as {program}"
     return _happened(int(d["__REALTIME_TIMESTAMP"]) / 1e6, str(d.get("_HOSTNAME") or "?"), program, text)
 

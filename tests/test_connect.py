@@ -464,10 +464,13 @@ class Reading(unittest.TestCase):
         self.assertIsNone(log.parse(line))
 
     def test_only_the_real_sudo_speaks_for_the_system(self):
-        line = lambda exe: json.dumps({"__REALTIME_TIMESTAMP": "1798700000000000", "SYSLOG_IDENTIFIER": "sudo", "_COMM": "sudo", "_UID": "1000", "_EXE": exe,
-                                       "MESSAGE": "x"})
+        def line(exe, name="sudo", way="syslog"):
+            return json.dumps({"__REALTIME_TIMESTAMP": "1798700000000000", "SYSLOG_IDENTIFIER": name, "_COMM": "sudo", "_UID": "1000", "_EXE": exe,
+                               "_TRANSPORT": way, "MESSAGE": "x"})
         self.assertEqual(log.parse(line("/usr/bin/sudo")).path, "sudo: x")
         self.assertEqual(log.parse(line("/tmp/sudo")).path, "user 1000 as sudo: x")
+        self.assertEqual(log.parse(line("/usr/bin/sudo", "sshd")).path, "user 1000 as sshd: x")
+        self.assertEqual(log.parse(line("/usr/bin/sudo", way="stdout")).path, "user 1000 as sudo: x")
 
     def test_programs_that_show_a_log(self):
         for path, first in (("docker:web", "docker"), ("podman:web", "podman"), ("kubernetes:shop/deployment/web", "kubectl"), ("kubernetes:shop/app=web", "kubectl"),
