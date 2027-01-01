@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="Version 0.5.1" src="https://img.shields.io/badge/Version-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="Version 0.6.0" src="https://img.shields.io/badge/Version-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="Abhängigkeiten keine" src="https://img.shields.io/badge/Abhängigkeiten-keine-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="Sprachen 10" src="https://img.shields.io/badge/Sprachen-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="Regeln 41" src="https://img.shields.io/badge/Regeln-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="Regeln 45" src="https://img.shields.io/badge/Regeln-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="Bug Bounty Ruhmeshalle" src="https://img.shields.io/badge/Bug%20Bounty-Ruhmeshalle-b7770d"></a>
 </p>
@@ -107,6 +107,8 @@ Der zweite Befehl nutzt das Panel dieses Computers, der dritte das eines Servers
 3. Jemand sucht Geheimnisse, Verwaltungsseiten mehrerer Produkte und viele Seiten, die es nicht gibt.
 4. Ein Werkzeug, das kein Browser ist, fragt in einer Minute 20 verschiedene Seiten ab, die es nicht gibt, ohne über einen Link zu kommen.
 5. Ein Werkzeug, das kein Browser ist, scheitert in einer Minute 30-mal an der Anmeldeseite.
+
+Außerdem kennt Atalaya die Seite von 38.400 veröffentlichten Schwachstellen (CVE): Die Warnung nennt die Nummer und sagt, ob Angreifer sie derzeit ausnutzen.
 
 ## Vergleich
 

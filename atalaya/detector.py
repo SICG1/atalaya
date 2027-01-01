@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from . import crawlers, i18n
+from . import crawlers, flaws, i18n
 from .addresses import Lookup
 from .rules import HOST_FIELDS, LOGIN_COUNTERS
 
@@ -44,6 +44,7 @@ class _State:
     counters: dict = field(default_factory=dict)  # counter -> {value: time}
     blocked_at: float = float("-inf")
     told: dict = field(default_factory=dict)      # rule id -> time of the last notice
+    flaws: dict = field(default_factory=dict)     # the last published flaws that it tried
 
 
 class Detector:
@@ -101,14 +102,17 @@ class Detector:
             s.signals[r.id] = (e.time, r.family, r, evidence)
         if agent:
             self._count(s, "suspicious_paths", e.path, e.time)
+        attack = False
         for r in self.patterns:
             m = r.pattern.search(getattr(e, r.field))
             if m:
                 s.signals[r.id] = (e.time, r.family, r, m.group(0)[:80])
                 self._count(s, "suspicious_paths", e.path, e.time)
+                attack = attack or r.field == "path" and r.family.startswith("attack-")
                 if r.field == "path" and r.family.startswith("attack-") and not BROWSER.search(e.agent):
                     # A search engine follows any link, but only the ones that can be checked are believed here.
                     self._suspect(s, "attack_paths", e.path, e, crawlers.verifiable(e.agent))
+        self._flaw(e, s, attack)
         if "?" in e.path:
             for name in e.path.partition("?")[2].split("&", 300)[:300]:
                 self._count(s, "parameters", DIGITS.sub("0", name.partition("=")[0]), e.time)
@@ -132,8 +136,24 @@ class Detector:
             if len(seen) >= r.threshold:
                 n = sum(abs(e.time - t) <= r.window for t in seen.values())
                 if n >= r.threshold:
-                    s.signals[r.id] = (e.time, r.family, r, f"{n} / {r.window} s")
+                    s.signals[r.id] = (e.time, r.family, r, " ".join(s.flaws) if "flaw" in r.counter else f"{n} / {r.window} s")
         return self._decide(e, s)
+
+    def _flaw(self, e, s, attack):
+        flaw = flaws.find(e.path, e.status, attack)
+        # A search engine still asks for the pages of a program that the site had.
+        if not flaw or not attack and CRAWLER.search(e.agent) and not self.impostor(e.address or e.source, e.agent):
+            return
+        for code in flaw.codes.split()[:1]:
+            s.flaws.pop(code, None)
+            s.flaws[code] = None
+        if len(s.flaws) > 5:
+            del s.flaws[next(iter(s.flaws))]
+        self._count(s, "suspicious_paths", e.path, e.time)
+        self._count(s, "flaws", flaw.codes, e.time)
+        if flaw.exploited:
+            self._count(s, "exploited_flaws", flaw.codes, e.time)
+        self._count(s, "browser_flaws" if BROWSER.search(e.agent) else "flaw_makers", flaw.maker, e.time)
 
     def _inside(self, e):
         """Something that happened in a server. Nobody to block, so each match is told."""

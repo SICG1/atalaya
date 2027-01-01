@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="バージョン 0.5.1" src="https://img.shields.io/badge/バージョン-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="バージョン 0.6.0" src="https://img.shields.io/badge/バージョン-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="依存 なし" src="https://img.shields.io/badge/依存-なし-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="言語 10" src="https://img.shields.io/badge/言語-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="ルール 41" src="https://img.shields.io/badge/ルール-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="ルール 45" src="https://img.shields.io/badge/ルール-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="ライセンス MIT" src="https://img.shields.io/badge/ライセンス-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="脆弱性報告 殿堂" src="https://img.shields.io/badge/脆弱性報告-殿堂-b7770d"></a>
 </p>
@@ -107,6 +107,8 @@ ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 3. 秘密情報、複数製品の管理画面、存在しない多数のページを探している。
 4. ブラウザーではないツールが、1 分間に、存在しない異なるページを 20 件、リンクを経由せずに要求する。
 5. ブラウザーではないツールが、ログインページで 1 分間に 30 回失敗する。
+
+Atalaya は 38,400 件の公開済みの欠陥（CVE）のページも知っています。警告は欠陥の番号と、攻撃者が現在悪用しているかどうかを示します。
 
 ## 比較
 

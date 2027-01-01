@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 tests/data/normal.log
 tests/data/secrepo/
+build/
+*.egg-info/

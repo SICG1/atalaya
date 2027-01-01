@@ -1,0 +1,8 @@
+id = "AT-0037"
+title = "Tries a published flaw"
+family = "published-flaw"
+action = "observe"
+technique = "T1595.002"
+counter = "flaws"
+threshold = 1
+window = 600

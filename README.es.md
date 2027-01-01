@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="versión 0.5.1" src="https://img.shields.io/badge/versión-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="versión 0.6.0" src="https://img.shields.io/badge/versión-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencias ninguna" src="https://img.shields.io/badge/dependencias-ninguna-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="idiomas 10" src="https://img.shields.io/badge/idiomas-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="reglas 41" src="https://img.shields.io/badge/reglas-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="reglas 45" src="https://img.shields.io/badge/reglas-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="licencia MIT" src="https://img.shields.io/badge/licencia-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programa de fallas muro de la fama" src="https://img.shields.io/badge/programa%20de%20fallas-muro%20de%20la%20fama-b7770d"></a>
 </p>
@@ -169,10 +169,18 @@ El segundo comando usa el panel de este computador y el tercero, el de un servid
 4. Alguien pide 20 páginas distintas que no existen en un minuto, sin venir de ningún enlace. No cuentan las imágenes, las páginas numeradas, los buscadores ni los navegadores.
 5. Alguien falla 30 veces en un minuto en una página de acceso. Sirve si su sitio responde 401 o 403. Aquí tampoco cuentan los navegadores.
 6. Un programa que no es un navegador repite 20 ataques distintos en un minuto.
+7. Un programa que no es un navegador intenta fallas publicadas de tres productos distintos en diez minutos, y su sitio no tiene ninguno.
 
-Las reglas 4 a 6 dejan fuera a quien dice ser un navegador, porque una página ajena puede hacer que el navegador de un visitante envíe esas peticiones. A un atacante que finge ser un navegador solo lo bloquean las tres primeras.
+Las reglas 4 a 7 dejan fuera a quien dice ser un navegador, porque una página ajena puede hacer que el navegador de un visitante envíe esas peticiones. A un atacante que finge ser un navegador solo lo bloquean las tres primeras.
 
 Un solo enlace falso nunca bloquea. Pedir despacio páginas que no existen tampoco: los buscadores también lo hacen.
+
+**38.400 fallas publicadas.** Atalaya conoce la página de cada una, tomada de su descripción oficial en la base nacional de vulnerabilidades de Estados Unidos (CVE). Cuando alguien intenta una, la alerta da su número y dice si los atacantes la usan ahora, según CISA. Incluye 5.700 complementos de WordPress. Dos límites:
+
+- Cuenta como señal cuando su sitio no tiene esa página, o cuando la petición lleva además un ataque. Si usted sí tiene ese programa, las visitas normales no avisan nada.
+- Varias fallas pueden compartir una página. El número dice qué fallas tiene esa página, no cuál tenía en mente el atacante.
+
+Para traer las más nuevas: `python tools/flaws.py CARPETA`.
 
 **Equipos Fortinet.** Los atacantes prueban sus fallas publicadas contra cualquier sitio. Atalaya reconoce las direcciones web de diez de ellas, desde CVE-2018-13379 hasta CVE-2026-142383, como una señal de ataque. Esto no corrige un equipo Fortinet: instale las actualizaciones del fabricante.
 
@@ -259,7 +267,7 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 |---|---|
 | Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Seis en la primera petición, dirsearch en la 17 y Nikto en la 37 |
 | 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 1 aviso |
-| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 129 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
+| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 149 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nginx 1.24 detrás de un proxy, con `--nginx` | Cuatro atacantes recibieron 403, el visitante siguió viendo la página y el desbloqueo funcionó |
 | 30 herramientas ofensivas contra un servidor local, una corrida de cada una con listas pequeñas | 22 bloqueadas, 4 con aviso (Arjun, Dalfox, dirsearch y un escáner de Metasploit) y 4 que no se distinguen de un visitante, porque solo hicieron de una a tres peticiones normales (EyeWitness, GoSpider, hakrawler y katana) |
 | Del ataque al bloqueo, con nginx | 26 milisegundos en el caso mediano y 34 en el peor de veinte |
@@ -279,15 +287,16 @@ Infórmela en privado y entre al [muro de la fama](HALL_OF_FAME.md). Qué cuenta
 
 ## Versiones
 
-La versión actual es **0.5.1**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
+La versión actual es **0.6.0**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
 
 ## Cómo está hecha
 
 | Parte | Lenguaje |
 |---|---|
-| Motor, 2.400 líneas | Python, solo con su biblioteca estándar |
+| Motor, 3.000 líneas | Python, solo con su biblioteca estándar |
 | Panel | JavaScript, HTML y CSS, sin frameworks |
-| 41 reglas y 10 idiomas | TOML, un archivo cada uno |
+| 45 reglas y 10 idiomas | TOML, un archivo cada uno |
+| 38.400 fallas publicadas | Una tabla, [flaws.tsv](atalaya/flaws.tsv) |
 | Alertas | SQLite |
 
 ## Cómo citarla y fuentes

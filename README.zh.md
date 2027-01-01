@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="版本 0.5.1" src="https://img.shields.io/badge/版本-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="版本 0.6.0" src="https://img.shields.io/badge/版本-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="依赖 无" src="https://img.shields.io/badge/依赖-无-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="语言 10" src="https://img.shields.io/badge/语言-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="规则 41" src="https://img.shields.io/badge/规则-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="规则 45" src="https://img.shields.io/badge/规则-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="许可证 MIT" src="https://img.shields.io/badge/许可证-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="漏洞奖励计划 名人堂" src="https://img.shields.io/badge/漏洞奖励计划-名人堂-b7770d"></a>
 </p>
@@ -107,6 +107,8 @@ ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 3. 有人同时寻找机密、多种产品的管理面板和大量不存在的页面。
 4. 非浏览器的工具在一分钟内请求 20 个不存在的不同页面，且不是通过任何链接进入。
 5. 非浏览器的工具在一分钟内在登录页面失败 30 次。
+
+Atalaya 还了解 38,400 个已公开漏洞（CVE）对应的页面：警报会给出漏洞编号，并说明攻击者目前是否正在利用它。
 
 ## 对比
 

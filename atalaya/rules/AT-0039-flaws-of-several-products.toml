@@ -1,0 +1,8 @@
+id = "AT-0039"
+title = "Tries published flaws of several products"
+family = "attack-published-flaws"
+action = "block"
+technique = "T1595.002"
+counter = "flaw_makers"
+threshold = 3
+window = 600

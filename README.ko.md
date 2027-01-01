@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="버전 0.5.1" src="https://img.shields.io/badge/버전-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="버전 0.6.0" src="https://img.shields.io/badge/버전-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="의존성 없음" src="https://img.shields.io/badge/의존성-없음-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="언어 10" src="https://img.shields.io/badge/언어-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="규칙 41" src="https://img.shields.io/badge/규칙-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="규칙 45" src="https://img.shields.io/badge/규칙-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="라이선스 MIT" src="https://img.shields.io/badge/라이선스-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="버그 바운티 명예의 전당" src="https://img.shields.io/badge/버그%20바운티-명예의%20전당-b7770d"></a>
 </p>
@@ -107,6 +107,8 @@ ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 3. 비밀 정보, 여러 제품의 관리 화면, 존재하지 않는 많은 페이지를 찾는 경우.
 4. 브라우저가 아닌 도구가 어떤 링크도 거치지 않고 1분 안에 존재하지 않는 서로 다른 페이지 20개를 요청합니다.
 5. 브라우저가 아닌 도구가 로그인 페이지에서 1분 안에 30번 실패합니다.
+
+Atalaya는 공개된 결함(CVE) 38,400개의 페이지도 알고 있습니다. 경보는 결함 번호와 공격자가 현재 악용하는지를 알려 줍니다.
 
 ## 비교
 

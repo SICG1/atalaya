@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="versione 0.5.1" src="https://img.shields.io/badge/versione-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="versione 0.6.0" src="https://img.shields.io/badge/versione-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dipendenze nessuna" src="https://img.shields.io/badge/dipendenze-nessuna-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="lingue 10" src="https://img.shields.io/badge/lingue-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="regole 41" src="https://img.shields.io/badge/regole-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="regole 45" src="https://img.shields.io/badge/regole-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="licenza MIT" src="https://img.shields.io/badge/licenza-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programma di falle albo d’onore" src="https://img.shields.io/badge/programma%20di%20falle-albo%20d’onore-b7770d"></a>
 </p>
@@ -107,6 +107,8 @@ Il secondo comando usa il pannello di questo computer, il terzo quello di un ser
 3. Qualcuno cerca segreti, pannelli di più prodotti e molte pagine che non esistono.
 4. Uno strumento che non è un browser chiede in un minuto 20 pagine diverse che non esistono, senza arrivare da alcun link.
 5. Uno strumento che non è un browser sbaglia 30 volte in un minuto nella pagina di accesso.
+
+Conosce anche la pagina di 38.400 falle pubblicate (CVE): l'avviso dà il numero della falla e dice se gli attaccanti la usano adesso.
 
 ## Confronto
 

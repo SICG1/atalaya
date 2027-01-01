@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="версия 0.5.1" src="https://img.shields.io/badge/версия-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="версия 0.6.0" src="https://img.shields.io/badge/версия-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="зависимости нет" src="https://img.shields.io/badge/зависимости-нет-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="языки 10" src="https://img.shields.io/badge/языки-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="правила 41" src="https://img.shields.io/badge/правила-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="правила 45" src="https://img.shields.io/badge/правила-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="лицензия MIT" src="https://img.shields.io/badge/лицензия-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="поиск уязвимостей зал славы" src="https://img.shields.io/badge/поиск%20уязвимостей-зал%20славы-b7770d"></a>
 </p>
@@ -107,6 +107,8 @@ ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 3. Кто-то ищет секреты, панели разных продуктов и множество несуществующих страниц.
 4. Инструмент, не являющийся браузером, за минуту запрашивает 20 разных несуществующих страниц, не переходя ни по какой ссылке.
 5. Инструмент, не являющийся браузером, за минуту 30 раз ошибается на странице входа.
+
+Atalaya также знает страницы 38 400 опубликованных уязвимостей (CVE): оповещение называет номер и сообщает, используют ли её сейчас атакующие.
 
 ## Сравнение
 

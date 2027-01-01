@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencies none" src="https://img.shields.io/badge/dependencies-none-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="languages 10" src="https://img.shields.io/badge/languages-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="rules 41" src="https://img.shields.io/badge/rules-41-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="rules 45" src="https://img.shields.io/badge/rules-45-ff7a5c"></a>
 <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="bug bounty hall of fame" src="https://img.shields.io/badge/bug%20bounty-hall%20of%20fame-b7770d"></a>
 </p>
@@ -169,10 +169,18 @@ The second command uses the panel of this computer, and the third the one of a s
 4. Someone asks for 20 different missing pages in one minute, without coming from any link. Images, numbered pages, search engines and browsers do not count.
 5. Someone fails 30 times in one minute on a login page. This works if your site answers 401 or 403. Browsers do not count here either.
 6. A program that is not a browser repeats 20 different attacks in one minute.
+7. A program that is not a browser tries published flaws of three different products in ten minutes, and your site has none of them.
 
-Rules 4 to 6 leave out whoever says it is a browser, because a page on another site can make a visitor's browser send those requests. An attacker who pretends to be a browser is only blocked by the first three.
+Rules 4 to 7 leave out whoever says it is a browser, because a page on another site can make a visitor's browser send those requests. An attacker who pretends to be a browser is only blocked by the first three.
 
 A single forged link never blocks. Slow visits to missing pages do not block either: search engines make them too.
+
+**38,400 published flaws.** Atalaya knows the page of each one, taken from its official description in the National Vulnerability Database (CVE). When somebody tries one, the alert gives its number, and says if attackers are using it now according to CISA. It includes 5,700 WordPress plugins. Two limits:
+
+- It counts as a sign when your site does not have that page, or when the request also carries an attack. If you do have that program, normal visits raise nothing.
+- Several flaws can share a page. The number says which flaws that page has, not which one the attacker had in mind.
+
+To bring the newest ones: `python tools/flaws.py DIRECTORY`.
 
 **Fortinet devices.** Attackers try their published flaws against any site. Atalaya recognizes the web addresses of ten of them, from CVE-2018-13379 to CVE-2026-142383, as one sign of attack. This does not patch a Fortinet device: install the vendor's updates.
 
@@ -259,7 +267,7 @@ These products do things that Atalaya does not: they stop a request before it ar
 |---|---|
 | Eight real tools against a test site, one short run each | All blocked. Six on the first request, dirsearch on the 17th, Nikto on the 37th |
 | 10,000 real requests to a public site (2015) | 0 blocked, 1 notice |
-| 237,184 real requests to another public site (2017 to 2022) | 129 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
+| 237,184 real requests to another public site (2017 to 2022) | 149 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
 | nginx 1.24 behind a proxy, with `--nginx` | Four attackers got 403, the visitor kept getting the page, and unblocking worked |
 | 30 offensive tools against a local server, one run each with small lists | 22 blocked, 4 noticed (Arjun, Dalfox, dirsearch and a Metasploit scanner) and 4 not told apart from a visitor, because they only made one to three ordinary requests (EyeWitness, GoSpider, hakrawler and katana) |
 | From the attack to the block, with nginx | 26 milliseconds in the middle case, 34 in the worst of twenty |
@@ -279,15 +287,16 @@ Report it in private and enter the [hall of fame](HALL_OF_FAME.md). What counts,
 
 ## Versions
 
-The current version is **0.5.1**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
+The current version is **0.6.0**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
 
 ## How it is made
 
 | Part | Language |
 |---|---|
-| Engine, 2,400 lines | Python, standard library only |
+| Engine, 3,000 lines | Python, standard library only |
 | Panel | JavaScript, HTML and CSS, without frameworks |
-| 41 rules and 10 languages | TOML, one file each |
+| 45 rules and 10 languages | TOML, one file each |
+| 38,400 published flaws | One table, [flaws.tsv](atalaya/flaws.tsv) |
 | Alerts | SQLite |
 
 ## Cite it and sources
