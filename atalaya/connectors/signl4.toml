@@ -1,0 +1,6 @@
+title = "SIGNL4"
+does = "tell"
+docs = "https://docs.signl4.com/integrations/webhook/webhook.html"
+example = "signl4=https://connect.signl4.com/webhook/..."
+url = "{value}"
+body = { Title = "Atalaya", Message = "{message}", Severity = "{severity}", Source = "{source}", Server = "{server}" }

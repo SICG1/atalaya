@@ -33,6 +33,10 @@ Then add the title of the rule to every file in `atalaya/locales/`. If you do no
 
 Only rules about the agent, and two about behaviour, can block on their own: another site can forge the path. A rule moves from `observe` to `block` in a separate pull request, with proof that it raised no false alarms on real traffic.
 
+## A connector
+
+Whom to tell and where to block is one file in `atalaya/connectors/`. Copy the most similar one. Take the format from the official documentation, put its address in `docs`, and write in `tested` the version of the real program with which you tried it. Leave it out if you did not. Then add it to [docs/connectors.md](docs/connectors.md).
+
 ## A language
 
 Each language is one file in `atalaya/locales/` and one guide, `README.<code>.md`. To add one, copy `en.toml` and a guide, and translate the text. Keep `{n}` and the commands as they are; the tests compare them. The first translations have not been reviewed by native speakers, so corrections are very welcome.

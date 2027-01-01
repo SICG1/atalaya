@@ -1,0 +1,6 @@
+title = "Mattermost"
+does = "tell"
+docs = "https://docs.mattermost.com/developer/webhooks-incoming.html"
+example = "mattermost=https://chat.example.org/hooks/..."
+url = "{value}"
+body = { text = "{message}" }

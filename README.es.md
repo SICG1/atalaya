@@ -28,18 +28,20 @@ Muchas herramientas ya no dicen su nombre: Nuclei, Nikto y dirsearch se presenta
 
 ## Funciona con
 
-| | Qué hace | Probada con |
-|---|---|---|
-| nginx | Lee su registro y bloquea dentro de él | 1.24 |
-| Apache | Lee su registro | 2.4.58 |
-| Caddy | Lee su registro | 2.11.9 |
-| Traefik | Lee su registro | 3.8.3 |
-| Linux | Lee accesos y cuentas del registro del sistema o del journal, y bloquea con nftables | Ubuntu 24.04 |
-| Debian y Ubuntu | Dice qué programas instalados tienen fallas conocidas | Ubuntu 24.04 |
-| SSH | Lee los registros de otros servidores, sin instalar nada en ellos | OpenSSH |
-| Claude | Responde preguntas sobre las alertas, mediante MCP | Claude Code 2.1.346 |
-| Cualquier otro asistente con MCP | Lo mismo | MCP Inspector |
-| Slack, Discord, Mattermost | Reciben cada bloqueo, mediante un webhook | El formato de su documentación; no con cuentas reales |
+Lee 19 tipos de registro, avisa a 40 lugares y bloquea en 16, varios a la vez. Cada conector es un archivo corto, así que agregar otro no exige programar.
+
+| | |
+|---|---|
+| **Lee** | nginx, Apache, Caddy, Traefik, HAProxy, IIS, Nginx Proxy Manager, Cloudflare, AWS, Google Cloud, Azure, Akamai, Vercel, Istio, Kong, Suricata, Zeek |
+| **Desde** | Archivos, otros servidores por SSH, Docker, Podman, Kubernetes, CloudWatch, el journal de Linux |
+| **Avisa a chats y teléfonos** | Slack, Discord, Microsoft Teams, Google Chat, Telegram, Mattermost, Rocket.Chat, Matrix, Zulip, LINE, ntfy, Gotify, Pushover, correo |
+| **Avisa a quien está de turno** | PagerDuty, Opsgenie, Alertmanager, Squadcast, SIGNL4 |
+| **Avisa a su SIEM** | Splunk, Elasticsearch, OpenSearch, Loki, Graylog, Datadog, New Relic, Sumo Logic, Better Stack, Axiom, OpenTelemetry, y por syslog QRadar, ArcSight, Microsoft Sentinel, FortiSIEM y Wazuh |
+| **Abre casos** | TheHive, DFIR-IRIS, MISP, Jira, GitHub, GitLab, Linear |
+| **Bloquea en** | nftables, nginx, Apache, HAProxy, Caddy, ipset, ufw, firewalld, Fail2ban, CrowdSec, pf, Firewall de Windows, Cloudflare, AWS WAF, OPNsense, y una lista que pueden leer FortiGate, Palo Alto Networks, Check Point y pfSense |
+| **Responde** | Claude y cualquier otro asistente con MCP |
+
+No todos se probaron con el servicio real. [docs/connectors.md](docs/connectors.md), en inglés, dice cuáles sí y cómo se escribe cada uno.
 
 ## Pruébela con un registro que ya tenga
 
@@ -122,8 +124,9 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 
 - `--html` escribe una página que se abre en cualquier navegador. No carga nada de afuera.
 - `--known` lee una lista de atacantes, con una dirección o red por línea. Una dirección de la lista se bloquea en su primer ataque. Estar en la lista no basta.
-- `--notify` envía cada bloqueo a un chat como Slack, Discord o Mattermost. Sin `--block`, avisa de lo que habría bloqueado.
-- `--nginx` escribe los bloqueos en un archivo y recarga nginx. Funciona detrás de un proxy si nginx conoce la dirección real (`real_ip`). Si nginx rechaza el archivo, Atalaya lo deshace. nginx no revisa los bloqueos en un `location` que solo usa `return`.
+- `--notify` envía cada bloqueo a un chat, a un SIEM o a un sistema de casos, y se puede repetir. Sin `--block`, avisa de lo que habría bloqueado. Ejecute `atalaya connectors` para verlos todos.
+- `--wall` bloquea en otro lugar: Apache, Cloudflare, ufw y otros. También se puede repetir.
+- `--nginx ARCHIVO` es lo mismo que `--wall nginx=ARCHIVO`: escribe los bloqueos en un archivo y recarga nginx. Funciona detrás de un proxy si nginx conoce la dirección real (`real_ip`). Si nginx rechaza el archivo, Atalaya lo deshace. nginx no revisa los bloqueos en un `location` que solo usa `return`.
 - Para dejarla funcionando, use el ejemplo de [docs/atalaya.service](docs/atalaya.service).
 
 ## Vigile también el servidor

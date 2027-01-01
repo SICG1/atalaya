@@ -1,0 +1,9 @@
+title = "A list for another firewall"
+also = ["FortiGate", "Palo Alto Networks", "Check Point", "pfSense", "OPNsense"]
+does = "block"
+kind = "file"
+docs = "https://docs.fortinet.com/document/fortigate/7.6.4/administration-guide/891236/external-blocklist-policy"
+example = "list=/var/www/private/atalaya.txt"
+how = "One address per line. The firewall reads it from an address of yours, every few minutes."
+door = true
+line = "{source}"

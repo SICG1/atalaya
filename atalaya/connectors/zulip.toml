@@ -1,0 +1,10 @@
+title = "Zulip"
+does = "tell"
+docs = "https://zulip.com/api/send-message"
+example = "zulip=https://chat.example.org#user=bot@example.org&channel=security"
+needs = ["key", "user", "channel"]
+options = { topic = "Atalaya" }
+format = "form"
+url = "{value}/api/v1/messages"
+headers = { Authorization = "Basic {basic}" }
+body = { type = "stream", to = "{channel}", topic = "{topic}", content = "{message}" }

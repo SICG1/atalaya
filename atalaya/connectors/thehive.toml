@@ -1,0 +1,9 @@
+title = "TheHive"
+does = "tell"
+docs = "https://docs.strangebee.com/thehive/api-docs/"
+example = "thehive=https://thehive.example.org"
+needs = ["key"]
+levels = { critical = 4, high = 3, info = 1 }
+url = "{value}/api/v1/alert"
+headers = { Authorization = "Bearer {key}" }
+body = { type = "atalaya", source = "atalaya", sourceRef = "{id}", title = "{message}", description = "{date} {server}", severity = "{level}", tags = "{rules}" }

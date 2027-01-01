@@ -1,0 +1,10 @@
+title = "ntfy"
+does = "tell"
+docs = "https://docs.ntfy.sh/publish/#publish-as-json"
+tested = "2.41.0"
+example = "ntfy=https://ntfy.example.org#topic=servers"
+needs = ["topic"]
+levels = { critical = 5, high = 4, info = 2 }
+url = "{value}"
+headers = { Authorization = "Bearer {key}" }
+body = { topic = "{topic}", title = "Atalaya", message = "{message}", priority = "{level}" }

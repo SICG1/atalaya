@@ -1,0 +1,9 @@
+title = "GitLab issues"
+does = "tell"
+docs = "https://docs.gitlab.com/api/issues/#create-an-issue"
+example = "gitlab=https://gitlab.com#project=you/alerts"
+how = "Use a private project."
+needs = ["key", "project"]
+url = "{value}/api/v4/projects/{project}/issues"
+headers = { PRIVATE-TOKEN = "{key}" }
+body = { title = "{message}", description = "{date} {server} {case}", confidential = true }

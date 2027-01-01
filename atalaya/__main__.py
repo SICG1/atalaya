@@ -9,11 +9,9 @@ import sqlite3
 import sys
 from collections import Counter
 
-from . import __version__, addresses, crawlers, firewall, i18n, log, mcp, panel, programs, report, rules, watch
+from . import __version__, addresses, connect, crawlers, firewall, i18n, log, mcp, panel, programs, report, rules, walls, watch
 from .detector import Detector
 from .i18n import t
-from .nginx import Nginx
-from .notify import Notifier
 from .store import Store
 
 
@@ -32,9 +30,10 @@ def scan(paths, allow=(), ruleset=None, known=()):
     d = Detector(ruleset or rules.load(), allow, known)
     decisions, total, unread = [], 0, 0
     for path in paths:
+        read = log.Reader()
         with _lines(path) as f:
             for line in f:
-                event = log.parse(line)
+                event = read(line)
                 if event is None:
                     unread += 1
                     continue
@@ -74,11 +73,15 @@ def _parser():
     w.add_argument("log")
     w.add_argument("--allow", metavar="FILE", help=t("allow_watch"))
     w.add_argument("--known", metavar="FILE", action="append", help=t("known"))
-    w.add_argument("--notify", metavar="URL", help=t("notify"))
+    w.add_argument("--notify", metavar="PLACE", action="append", help=t("notify"))
     w.add_argument("--block", action="store_true", help=t("block"))
+    w.add_argument("--wall", metavar="PLACE", action="append", help=t("wall"))
     w.add_argument("--nginx", metavar="FILE", help=t("nginx"))
-    command("blocked").add_argument("--nginx", metavar="FILE", help=t("nginx"))
+    b = command("blocked")
+    b.add_argument("--wall", metavar="PLACE", action="append", help=t("wall"))
+    b.add_argument("--nginx", metavar="FILE", help=t("nginx"))
     u = command("unblock")
+    u.add_argument("--wall", metavar="PLACE", action="append", help=t("wall"))
     u.add_argument("--nginx", metavar="FILE", help=t("nginx"))
     u.add_argument("address", nargs="?")
     u.add_argument("--all", action="store_true", help=t("all"))
@@ -92,14 +95,47 @@ def _parser():
     n.add_argument("--keep", metavar="DAYS", type=int, default=90, help=t("keep"))
     n.add_argument("--allow", metavar="FILE", help=t("allow_watch"))
     n.add_argument("--known", metavar="FILE", action="append", help=t("known"))
-    n.add_argument("--notify", metavar="URL", help=t("notify"))
+    n.add_argument("--notify", metavar="PLACE", action="append", help=t("notify"))
     n.add_argument("--block", action="store_true", help=t("block"))
+    n.add_argument("--wall", metavar="PLACE", action="append", help=t("wall"))
     n.add_argument("--nginx", metavar="FILE", help=t("nginx"))
     command("programs").add_argument("--json", action="store_true", help=t("json"))
     m = command("mcp")
     m.add_argument("--db", metavar="FILE", default="atalaya.db", help=t("db"))
+    c = command("connectors")
+    c.add_argument("name", nargs="?")
+    c.add_argument("--try", metavar="PLACE", dest="attempt", help=t("try"))
     command("check")
     return p
+
+
+def _connectors(a):
+    found = connect.load()
+    if a.attempt:
+        name = a.attempt.partition("=")[0].partition("#")[0]
+        if found.get(name, {}).get("does") == "block":
+            raise ValueError(t("only_tells"))
+        place = connect.Teller(a.attempt)
+        place.send(connect.alert("203.0.113.9", "block", [{"rule": "AT-0000", "title": t("trial"), "evidence": "atalaya connectors --try"}],
+                                 applied=False, message="Atalaya: 203.0.113.9 - " + t("trial")))
+        print(t("done"))
+        return 0
+    if a.name:
+        c = found.get(a.name)
+        if not c:
+            raise ValueError(f"{a.name}?")
+        print(c["title"], *([" ".join(c.get("also", ()))] if c.get("also") else []), sep="\n")
+        print("--wall" if c["does"] == "block" else "--notify", f"'{c['example']}'")
+        if "key" in c.get("needs", ()) or connect.SECRET.search(str(c.get("headers", ""))):
+            print(f"ATALAYA_{a.name.upper()}_KEY")
+        print(*filter(None, [c.get("how"), c["docs"], t("tested", p=f"{c['title']} {c['tested']}" if c["tested"][0].isdigit() else c["tested"]) if c.get("tested") else t("untested")]), sep="\n")
+        return 0
+    for does, option in (("tell", "--notify"), ("block", "--wall")):
+        print(option)
+        for name, c in [("nftables", {"does": "block", "title": "nftables"}), *found.items()]:
+            if c["does"] == does:
+                print(f"  {name:<15}{', '.join([c['title'], *c.get('also', ())])}")
+    return 0
 
 
 def main(argv=None):
@@ -112,8 +148,11 @@ def main(argv=None):
     p = _parser()
     a = p.parse_args(argv)
 
-    wall = Nginx(a.nginx) if getattr(a, "nginx", None) else firewall
     try:
+        if a.command == "connectors":
+            return _connectors(a)
+        asked = [*(getattr(a, "wall", None) or ()), *([f"nginx={a.nginx}"] if getattr(a, "nginx", None) else ())]
+        wall = walls.build(asked)
         if a.command == "check":
             ruleset = rules.load()
             errors = rules.check(ruleset)
@@ -153,8 +192,8 @@ def main(argv=None):
             return 0
         if a.command in ("watch", "panel"):
             allow = addresses.read(a.allow) if a.allow else []
-            notify = Notifier(a.notify) if a.notify else None
-            if a.command == "watch" and a.block and watch.command(a.log) and a.log != watch.JOURNAL:
+            notify = connect.Tellers(map(connect.Teller, a.notify)) if a.notify else None
+            if a.command == "watch" and a.block and (watch.command(a.log) or ("",))[0]:
                 p.error(t("only_watched"))
             if a.block:
                 if not allow:

@@ -1,0 +1,13 @@
+title = "PagerDuty"
+does = "tell"
+docs = "https://developer.pagerduty.com/docs/send-alert-event"
+example = "pagerduty"
+needs = ["key"]
+levels = { critical = "critical", high = "error", info = "info" }
+value = "https://events.pagerduty.com"
+url = "{value}/v2/enqueue"
+[body]
+routing_key = "{key}"
+event_action = "trigger"
+dedup_key = "{case}"
+payload = { summary = "{message}", source = "{server}", severity = "{level}", timestamp = "{date}", custom_details = "{alert}" }

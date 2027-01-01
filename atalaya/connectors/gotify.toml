@@ -1,0 +1,10 @@
+title = "Gotify"
+does = "tell"
+docs = "https://gotify.net/docs/pushmsg"
+tested = "3.2.0"
+example = "gotify=https://push.example.org"
+needs = ["key"]
+levels = { critical = 10, high = 7, info = 3 }
+url = "{value}/message"
+headers = { X-Gotify-Key = "{key}" }
+body = { title = "Atalaya", message = "{message}", priority = "{level}" }

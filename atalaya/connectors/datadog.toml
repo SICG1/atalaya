@@ -1,0 +1,15 @@
+title = "Datadog"
+does = "tell"
+docs = "https://docs.datadoghq.com/api/latest/logs/"
+example = "datadog#all"
+needs = ["key"]
+levels = { critical = "critical", high = "error", info = "info" }
+value = "https://http-intake.logs.datadoghq.com"
+url = "{value}/api/v2/logs"
+headers = { DD-API-KEY = "{key}" }
+[[body]]
+ddsource = "atalaya"
+service = "atalaya"
+hostname = "{server}"
+status = "{level}"
+message = "{json}"

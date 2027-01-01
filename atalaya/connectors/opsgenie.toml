@@ -1,0 +1,10 @@
+title = "Opsgenie"
+does = "tell"
+docs = "https://docs.opsgenie.com/docs/alert-api"
+example = "opsgenie"
+needs = ["key"]
+levels = { critical = "P1", high = "P2", info = "P4" }
+value = "https://api.opsgenie.com"
+url = "{value}/v2/alerts"
+headers = { Authorization = "GenieKey {key}" }
+body = { message = "{short}", alias = "{case}", description = "{message}", source = "{server}", priority = "{level}", tags = "{rules}" }

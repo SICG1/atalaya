@@ -1,0 +1,9 @@
+title = "GitHub issues"
+does = "tell"
+docs = "https://docs.github.com/en/rest/issues/issues#create-an-issue"
+example = "github=https://api.github.com/repos/you/alerts"
+how = "Use a private repository."
+needs = ["key"]
+url = "{value}/issues"
+headers = { Authorization = "Bearer {key}", Accept = "application/vnd.github+json", X-GitHub-Api-Version = "2022-11-28" }
+body = { title = "{message}", body = "{date} {server} {case}" }

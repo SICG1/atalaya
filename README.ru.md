@@ -67,6 +67,8 @@ python3 -m atalaya unblock --all
 
 `--html` записывает отчёт для браузера. `--known` читает список атакующих, по одному адресу в строке. `--notify` сообщает в чат о каждой блокировке. `--nginx` блокирует внутри nginx и работает за прокси, если nginx знает настоящий адрес.
 
+Atalaya читает 19 видов журналов, сообщает в 40 мест и блокирует в 16: Slack, Teams, Telegram, Splunk, Elasticsearch, Jira, Apache, Cloudflare, ufw и другие. Их показывает команда `atalaya connectors` и [список на английском](docs/connectors.md), где указано, какие проверены с настоящим сервисом.
+
 ```bash
 python3 -m atalaya scan /var/log/nginx/access.log --html report.html
 python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook

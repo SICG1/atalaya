@@ -1,0 +1,10 @@
+title = "Fail2ban"
+does = "block"
+kind = "command"
+only = 4
+docs = "https://github.com/fail2ban/fail2ban/blob/master/man/fail2ban-client.1"
+tested = "1.0.2"
+example = "fail2ban=atalaya"
+how = "The value is the name of one of your jails: it decides which ports are closed. Only IPv4: Fail2ban does not close whole networks of IPv6."
+block = [["fail2ban-client", "set", "{value}", "banip", "{source}"]]
+unblock = [["fail2ban-client", "set", "{value}", "unbanip", "{source}"]]

@@ -1,0 +1,11 @@
+title = "ufw"
+does = "block"
+kind = "command"
+docs = "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+tested = "0.36.2"
+example = "ufw"
+door = true
+block = [["ufw", "prepend", "deny", "proto", "tcp", "from", "{source}", "to", "any", "port", "80,443"]]
+unblock = [["ufw", "delete", "deny", "proto", "tcp", "from", "{source}", "to", "any", "port", "80,443"]]
+block_door = [["ufw", "prepend", "deny", "from", "{source}"]]
+unblock_door = [["ufw", "delete", "deny", "from", "{source}"]]

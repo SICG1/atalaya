@@ -1,0 +1,10 @@
+title = "Pushover"
+does = "tell"
+docs = "https://pushover.net/api"
+example = "pushover#user=uQiR..."
+needs = ["key", "user"]
+levels = { critical = 1, high = 0, info = -1 }
+value = "https://api.pushover.net"
+format = "form"
+url = "{value}/1/messages.json"
+body = { token = "{key}", user = "{user}", title = "Atalaya", message = "{message}", priority = "{level}" }

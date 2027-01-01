@@ -1,0 +1,12 @@
+title = "firewalld"
+does = "block"
+kind = "command"
+docs = "https://firewalld.org/documentation/man-pages/firewall-cmd.html"
+tested = "2.1.1"
+example = "firewalld"
+door = true
+forgets = true
+block = [["firewall-cmd", "--add-rich-rule=rule family=\"{family}\" source address=\"{source}\" port port=\"80\" protocol=\"tcp\" drop", "--timeout={seconds}s"], ["firewall-cmd", "--add-rich-rule=rule family=\"{family}\" source address=\"{source}\" port port=\"443\" protocol=\"tcp\" drop", "--timeout={seconds}s"]]
+unblock = [["firewall-cmd", "--remove-rich-rule=rule family=\"{family}\" source address=\"{source}\" port port=\"80\" protocol=\"tcp\" drop"], ["firewall-cmd", "--remove-rich-rule=rule family=\"{family}\" source address=\"{source}\" port port=\"443\" protocol=\"tcp\" drop"]]
+block_door = [["firewall-cmd", "--add-rich-rule=rule family=\"{family}\" source address=\"{source}\" drop", "--timeout={seconds}s"]]
+unblock_door = [["firewall-cmd", "--remove-rich-rule=rule family=\"{family}\" source address=\"{source}\" drop"]]

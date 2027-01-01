@@ -1,0 +1,9 @@
+title = "Matrix"
+does = "tell"
+docs = "https://spec.matrix.org/latest/client-server-api/#sending-events-to-a-room"
+example = "matrix=https://matrix.example.org#room=!abc:example.org"
+needs = ["key", "room"]
+method = "PUT"
+url = "{value}/_matrix/client/v3/rooms/{room}/send/m.room.message/{id}"
+headers = { Authorization = "Bearer {key}" }
+body = { msgtype = "m.text", body = "{message}" }

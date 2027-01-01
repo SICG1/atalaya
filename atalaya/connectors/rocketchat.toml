@@ -1,0 +1,6 @@
+title = "Rocket.Chat"
+does = "tell"
+docs = "https://docs.rocket.chat/docs/integrations"
+example = "rocketchat=https://chat.example.org/hooks/..."
+url = "{value}"
+body = { text = "{message}" }

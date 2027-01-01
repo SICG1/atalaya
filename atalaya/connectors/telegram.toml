@@ -1,0 +1,8 @@
+title = "Telegram"
+does = "tell"
+docs = "https://core.telegram.org/bots/api#sendmessage"
+example = "telegram#chat=-1001234"
+needs = ["key", "chat"]
+value = "https://api.telegram.org"
+url = "{value}/bot{key}/sendMessage"
+body = { chat_id = "{chat}", text = "{message}" }

@@ -1,0 +1,9 @@
+title = "LINE"
+does = "tell"
+docs = "https://developers.line.biz/en/docs/messaging-api/sending-messages/"
+example = "line#to=U4af..."
+needs = ["key", "to"]
+value = "https://api.line.me"
+url = "{value}/v2/bot/message/push"
+headers = { Authorization = "Bearer {key}" }
+body = { to = "{to}", messages = [{ type = "text", text = "{message}" }] }

@@ -1,0 +1,8 @@
+title = "Axiom"
+does = "tell"
+docs = "https://axiom.co/docs/restapi/ingest"
+example = "axiom=https://us-east-1.aws.edge.axiom.co#dataset=security&all"
+needs = ["key", "dataset"]
+url = "{value}/v1/ingest/{dataset}"
+headers = { Authorization = "Bearer {key}" }
+body = [{ _time = "{date}", message = "{message}", atalaya = "{alert}" }]

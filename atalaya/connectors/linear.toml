@@ -1,0 +1,11 @@
+title = "Linear"
+does = "tell"
+docs = "https://linear.app/developers/graphql"
+example = "linear#team=9cfb482a-81e3-4154-b5b9-2c805e70a02d"
+needs = ["key", "team"]
+value = "https://api.linear.app"
+url = "{value}/graphql"
+headers = { Authorization = "{key}" }
+[body]
+query = "mutation ($input: IssueCreateInput!) { issueCreate(input: $input) { success } }"
+variables = { input = { teamId = "{team}", title = "{message}", description = "{date} {server} {case}" } }

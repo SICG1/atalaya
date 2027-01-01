@@ -1,0 +1,6 @@
+title = "E-mail"
+does = "tell"
+kind = "email"
+docs = "https://docs.python.org/3/library/smtplib.html"
+example = "email=smtp://mail.example.org:587#to=soc@example.org&from=atalaya@example.org&user=atalaya"
+needs = ["to"]

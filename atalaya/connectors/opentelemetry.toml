@@ -1,0 +1,18 @@
+title = "OpenTelemetry"
+does = "tell"
+docs = "https://opentelemetry.io/docs/specs/otlp/#otlphttp"
+tested = "Collector 0.167.0"
+example = "opentelemetry=https://collector.example.org:4318#all"
+levels = { critical = 21, high = 17, info = 9 }
+url = "{value}/v1/logs"
+headers = { Authorization = "Bearer {key}" }
+[[body.resourceLogs]]
+resource = { attributes = [{ key = "service.name", value = { stringValue = "atalaya" } }, { key = "host.name", value = { stringValue = "{server}" } }] }
+[[body.resourceLogs.scopeLogs]]
+scope = { name = "atalaya" }
+[[body.resourceLogs.scopeLogs.logRecords]]
+timeUnixNano = "{ns}"
+severityNumber = "{level}"
+severityText = "{severity}"
+body = { stringValue = "{message}" }
+attributes = [{ key = "source.address", value = { stringValue = "{source}" } }, { key = "atalaya.alert", value = { stringValue = "{json}" } }]

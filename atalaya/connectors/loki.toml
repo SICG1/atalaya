@@ -1,0 +1,10 @@
+title = "Grafana Loki"
+does = "tell"
+docs = "https://grafana.com/docs/loki/latest/reference/loki-http-api/#ingest-logs"
+tested = "3.7.11"
+example = "loki=https://loki.example.org#all"
+url = "{value}/loki/api/v1/push"
+headers = { Authorization = "Basic {basic}" }
+[[body.streams]]
+stream = { app = "atalaya", severity = "{severity}", server = "{server}" }
+values = [["{ns}", "{json}"]]

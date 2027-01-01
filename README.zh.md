@@ -67,6 +67,8 @@ python3 -m atalaya unblock --all
 
 `--html` 生成可在浏览器中打开的报告。`--known` 读取攻击者名单，每行一个地址。`--notify` 在每次封禁时通知聊天工具。`--nginx` 在 nginx 中封禁，只要 nginx 知道真实地址，在代理之后也有效。
 
+Atalaya 可读取 19 种日志，通知 40 个地方，并在 16 个地方封禁：Slack、Teams、Telegram、Splunk、Elasticsearch、Jira、Apache、Cloudflare、ufw 等。使用 `atalaya connectors` 或[英文连接器列表](docs/connectors.md)查看，其中注明了哪些已用真实服务测试。
+
 ```bash
 python3 -m atalaya scan /var/log/nginx/access.log --html report.html
 python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook

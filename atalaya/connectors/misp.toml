@@ -1,0 +1,10 @@
+title = "MISP"
+does = "tell"
+docs = "https://www.misp-project.org/openapi/"
+example = "misp=https://misp.example.org"
+needs = ["key"]
+addresses = true
+how = "Adds a sighting to the addresses that your MISP already knows."
+url = "{value}/sightings/add"
+headers = { Authorization = "{key}", Accept = "application/json" }
+body = { values = ["{ip}"], source = "Atalaya", timestamp = "{time}" }

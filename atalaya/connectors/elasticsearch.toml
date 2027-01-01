@@ -1,0 +1,16 @@
+title = "Elasticsearch"
+does = "tell"
+docs = "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-create"
+example = "elasticsearch=https://elastic.example.org:9200#all"
+options = { index = "atalaya" }
+url = "{value}/{index}/_doc"
+headers = { Authorization = "ApiKey {key}" }
+[body]
+"@timestamp" = "{date}"
+message = "{message}"
+event = { kind = "alert", provider = "atalaya", action = "{action}" }
+source = { address = "{source}" }
+host = { name = "{server}" }
+rule = { id = "{rules}" }
+threat = { technique = { id = "{techniques}" } }
+atalaya = "{alert}"

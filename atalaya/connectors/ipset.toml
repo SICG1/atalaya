@@ -1,0 +1,12 @@
+title = "ipset, for iptables"
+does = "block"
+kind = "command"
+docs = "https://ipset.netfilter.org/ipset.man.html"
+tested = "7.19"
+example = "ipset"
+how = "Add once: iptables -I INPUT -m set --match-set atalaya4 src -j DROP, and the same with ip6tables and atalaya6."
+door = true
+forgets = true
+setup = [["ipset", "create", "atalaya4", "hash:net", "family", "inet", "timeout", "0", "-exist"], ["ipset", "create", "atalaya6", "hash:net", "family", "inet6", "timeout", "0", "-exist"]]
+block = [["ipset", "add", "atalaya{v}", "{source}", "timeout", "{seconds}", "-exist"]]
+unblock = [["ipset", "del", "atalaya{v}", "{source}", "-exist"]]

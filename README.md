@@ -28,18 +28,20 @@ Many tools no longer say their name: Nuclei, Nikto and dirsearch present themsel
 
 ## Works with
 
-| | What it does | Tested with |
-|---|---|---|
-| nginx | Reads its log and blocks inside it | 1.24 |
-| Apache | Reads its log | 2.4.58 |
-| Caddy | Reads its log | 2.11.9 |
-| Traefik | Reads its log | 3.8.3 |
-| Linux | Reads logins and accounts from the system log or the journal, and blocks with nftables | Ubuntu 24.04 |
-| Debian and Ubuntu | Says which installed programs have known flaws | Ubuntu 24.04 |
-| SSH | Reads the logs of other servers, with nothing installed there | OpenSSH |
-| Claude | Answers questions about the alerts, through MCP | Claude Code 2.1.346 |
-| Any other assistant with MCP | The same | MCP Inspector |
-| Slack, Discord, Mattermost | Receive each block, through a webhook | Their documented format; not with real accounts |
+It reads 19 kinds of log, tells 40 places and blocks in 16, several at once. Each connector is one short file, so adding another needs no code.
+
+| | |
+|---|---|
+| **Reads** | nginx, Apache, Caddy, Traefik, HAProxy, IIS, Nginx Proxy Manager, Cloudflare, AWS, Google Cloud, Azure, Akamai, Vercel, Istio, Kong, Suricata, Zeek |
+| **From** | Files, other servers over SSH, Docker, Podman, Kubernetes, CloudWatch, the journal of Linux |
+| **Tells chats and phones** | Slack, Discord, Microsoft Teams, Google Chat, Telegram, Mattermost, Rocket.Chat, Matrix, Zulip, LINE, ntfy, Gotify, Pushover, e-mail |
+| **Tells who is on call** | PagerDuty, Opsgenie, Alertmanager, Squadcast, SIGNL4 |
+| **Tells your SIEM** | Splunk, Elasticsearch, OpenSearch, Loki, Graylog, Datadog, New Relic, Sumo Logic, Better Stack, Axiom, OpenTelemetry, and by syslog QRadar, ArcSight, Microsoft Sentinel, FortiSIEM and Wazuh |
+| **Opens cases** | TheHive, DFIR-IRIS, MISP, Jira, GitHub, GitLab, Linear |
+| **Blocks in** | nftables, nginx, Apache, HAProxy, Caddy, ipset, ufw, firewalld, Fail2ban, CrowdSec, pf, Windows Firewall, Cloudflare, AWS WAF, OPNsense, and a list that FortiGate, Palo Alto Networks, Check Point and pfSense can read |
+| **Answers** | Claude and any other assistant with MCP |
+
+Not all of them were tested with the real service. [docs/connectors.md](docs/connectors.md) says which ones were, and how to write each one.
 
 ## Try it on a log you already have
 
@@ -122,8 +124,9 @@ python3 -m atalaya watch /var/log/nginx/access.log --allow allow.txt --block --n
 
 - `--html` writes one page that opens in any browser. It loads nothing from outside.
 - `--known` reads a list of attackers, one address or network per line. An address on the list is blocked at its first attack. Being on the list is not enough.
-- `--notify` sends each block to a chat such as Slack, Discord or Mattermost. Without `--block` it tells you what it would have blocked.
-- `--nginx` writes the blocks to a file and reloads nginx. It works behind a proxy if nginx knows the real address (`real_ip`). If nginx refuses the file, Atalaya takes it back. nginx does not check blocks in a `location` that only uses `return`.
+- `--notify` sends each block to a chat, a SIEM or a case system, and can be repeated. Without `--block` it tells you what it would have blocked. Run `atalaya connectors` to see them all.
+- `--wall` blocks somewhere else: Apache, Cloudflare, ufw and others. It can be repeated too.
+- `--nginx FILE` is the same as `--wall nginx=FILE`: it writes the blocks to a file and reloads nginx. It works behind a proxy if nginx knows the real address (`real_ip`). If nginx refuses the file, Atalaya takes it back. nginx does not check blocks in a `location` that only uses `return`.
 - To keep it running, use the example in [docs/atalaya.service](docs/atalaya.service).
 
 ## Watch the server too

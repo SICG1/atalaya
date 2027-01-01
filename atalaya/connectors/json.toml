@@ -1,0 +1,9 @@
+title = "Any program that receives JSON"
+also = ["n8n", "Logstash", "Fluent Bit", "Vector"]
+does = "tell"
+docs = "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/"
+tested = "Vector 0.64.0"
+example = "json=https://flows.example.org/webhook/atalaya#all"
+url = "{value}"
+headers = { Authorization = "Bearer {key}" }
+body = "{alert}"

@@ -1,0 +1,8 @@
+title = "Better Stack"
+does = "tell"
+docs = "https://betterstack.com/docs/logs/ingesting-data/http/logs/"
+example = "betterstack=https://s123.betterstackdata.com#all"
+needs = ["key"]
+url = "{value}"
+headers = { Authorization = "Bearer {key}" }
+body = { dt = "{date}", message = "{message}", atalaya = "{alert}" }

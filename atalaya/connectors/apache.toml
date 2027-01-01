@@ -1,0 +1,12 @@
+title = "Apache"
+does = "block"
+kind = "file"
+docs = "https://httpd.apache.org/docs/2.4/howto/access.html"
+tested = "2.4.58"
+example = "apache=/etc/apache2/conf-enabled/atalaya.conf"
+head = "# Written by Atalaya. Do not edit.\n<Location \"/\">\nAuthMerging And\n<RequireAll>\nRequire all granted\n"
+line = "Require not ip {source}"
+tail = "</RequireAll>\n</Location>\n"
+empty = "# Written by Atalaya. Do not edit.\n"
+check = [["apachectl", "configtest"]]
+reload = [["apachectl", "graceful"]]

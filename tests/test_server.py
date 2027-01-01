@@ -12,7 +12,6 @@ from pathlib import Path
 
 from atalaya import files, log, panel, programs, rules, watch
 from atalaya.detector import Detector
-from atalaya.nginx import Nginx
 from atalaya.store import Store
 from test_atalaya import FakeFirewall, ev
 from test_panel import engine
@@ -119,10 +118,6 @@ class Logins(unittest.TestCase):
         self.assertEqual((fake.method, fake.path[:20]), ("SYSTEM", "user 1000 as sshd: F"))
         self.assertIsNone(Detector(rules.load()).feed(self.journal("1000", "add 'eve' to group 'sudo'", "usermod")))
 
-    def test_nginx_does_not_claim_what_it_cannot_do(self):
-        with self.assertRaisesRegex(RuntimeError, "nftables"):
-            Nginx("nowhere").block(BAD, 60, login=True)
-
 
 class Inside(unittest.TestCase):
     def test_what_the_system_says(self):
@@ -141,7 +136,7 @@ class Inside(unittest.TestCase):
         e, told = engine(), []
         e.guard.notify = told.append
         e.feed(log.parse(auth("add 'eve' to group 'sudo'", program="usermod[10]")))
-        self.assertEqual(told, ["Atalaya: web1 - An account can now administer the server"])
+        self.assertEqual([(a["message"], a["severity"]) for a in told], [("Atalaya: web1 - An account can now administer the server", "critical")])
 
 
 class Files(unittest.TestCase):

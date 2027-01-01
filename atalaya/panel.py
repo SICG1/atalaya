@@ -83,12 +83,14 @@ class Engine:
         if len(self.live) > REMEMBERED:
             del self.live[next(iter(self.live))]
         if tell and decision.action == "block":
-            self.guard.tell(decision, f" ({event.host})" if event.host else "")
+            self.guard.tell(decision, server=event.host)
+        elif (act or tell) and decision.action == "observe":
+            self.guard.tell(decision, server=event.host)
         if act and decision.action == "block":
             record = self.guard.handle(decision)
             if record and record["applied"]:
                 self.store.block(alert_id, "on")
-                self.store.note(alert_id, "Atalaya", "block")
+                self.store.note(alert_id, "Atalaya", "block", record.get("why", ""))
             elif record and self.guard.block:
                 self.store.note(alert_id, "Atalaya", "refused", record["why"])
         return True
@@ -125,9 +127,10 @@ class Engine:
         state, until = self.logs[path], self.store.read_until(path)
         opener = gzip.open if path.endswith(".gz") else open
         last = until
+        read = log.Reader()
         with opener(path, "rt", encoding="utf-8", errors="replace") as f, self.lock, self.store.batch():
             for line in f:
-                event = log.parse(line)
+                event = read(line)
                 if event is None:
                     state["unread"] += 1
                     continue
@@ -175,8 +178,9 @@ class Engine:
 
         lines = watch.stream(lambda: watch.command(path)[1], idle=settle, begin=begin, trouble=trouble) if distant \
             else watch.follow(path, idle=settle)
+        read = log.Reader(None if distant else path)
         for line in lines:
-            event = log.parse(line)
+            event = read(line)
             if event is None:
                 state["unread"] += 1
                 continue

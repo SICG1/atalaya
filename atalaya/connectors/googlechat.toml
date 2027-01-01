@@ -1,0 +1,6 @@
+title = "Google Chat"
+does = "tell"
+docs = "https://developers.google.com/workspace/chat/quickstart/webhooks"
+example = "googlechat=https://chat.googleapis.com/v1/spaces/..."
+url = "{value}"
+body = { text = "{message}" }

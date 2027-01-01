@@ -1,0 +1,6 @@
+title = "Squadcast"
+does = "tell"
+docs = "https://support.squadcast.com/integrations/incident-webhook-incident-webhook-api"
+example = "squadcast=https://api.squadcast.com/v2/incidents/api/..."
+url = "{value}"
+body = { message = "{message}", description = "{date} {server}", status = "trigger", event_id = "{case}" }

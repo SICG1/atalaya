@@ -1,0 +1,8 @@
+title = "Syslog, in CEF or JSON"
+also = ["ArcSight", "QRadar", "Microsoft Sentinel", "FortiSIEM", "Wazuh", "rsyslog", "syslog-ng"]
+does = "tell"
+kind = "syslog"
+docs = "https://datatracker.ietf.org/doc/html/rfc5424"
+tested = "rsyslog 8.2312.0 and Vector 0.64.0"
+example = "syslog=tls://siem.example.org:6514#all"
+how = "Also udp:// and tcp://, which travel unencrypted. Add format=json to send JSON instead of CEF."

@@ -1,0 +1,10 @@
+title = "nginx"
+does = "block"
+kind = "file"
+docs = "https://nginx.org/en/docs/http/ngx_http_access_module.html"
+tested = "1.24.0"
+example = "nginx=/etc/nginx/conf.d/atalaya.conf"
+head = "# Written by Atalaya. Do not edit.\n"
+line = "deny {source};"
+check = [["nginx", "-t"]]
+reload = [["nginx", "-s", "reload"]]

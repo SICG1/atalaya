@@ -13,8 +13,6 @@ from pathlib import Path
 
 from atalaya import addresses, crawlers, i18n, log, report, rules, watch
 from atalaya.detector import Decision, Detector
-from atalaya.nginx import Nginx
-from atalaya.notify import Notifier
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "tests" / "data" / "tools"
@@ -373,72 +371,7 @@ class Addresses(unittest.TestCase):
             self.assertEqual(source in known, there, source)
 
 
-class BlockingInNginx(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.now, self.ran, self.code = 1000, [], 0
-        self.path = Path(self.tmp.name, "blocked.conf")
-        self.wall = Nginx(self.path, lambda: self.now, self.command)
-
-    def command(self, words, **kw):
-        self.ran.append(words)
-        return types.SimpleNamespace(returncode=self.code, stderr="broken")
-
-    def test_blocks_expire_and_are_removed(self):
-        self.wall.block("203.0.113.9", 60)
-        self.wall.block("2001:db8::/64", 600)
-        self.assertIn("deny 203.0.113.9;", self.path.read_text())
-        self.now += 61
-        self.wall.expire()
-        self.assertEqual(self.wall.blocked(), [("2001:db8::/64", 539)])
-        reloads = len(self.ran)
-        self.wall.expire()
-        self.assertEqual(len(self.ran), reloads, "without a change it does not touch the server")
-        self.wall.unblock("2001:db8::/64")
-        self.assertNotIn("deny", self.path.read_text())
-
-    def test_one_attacker_does_not_spend_the_hourly_limit(self):
-        guard = watch.Guard(Detector(RULES), True, io.StringIO(), lambda: self.now, self.wall)
-        for second in range(3700):          # nginx logs each 403 while the block lasts
-            self.now = 1000 + second
-            decision = guard.detector.feed(ev(agent="sqlmap/1.10", status=403, t=self.now))
-            if decision:
-                guard.handle(decision)
-            if second == 3500:
-                self.assertEqual(len(guard.applied), 1)
-        self.assertEqual(sum(guard.history.values()), 2, "it is blocked again as soon as the first block ends")
-
-    def test_a_refused_file_is_taken_back(self):
-        self.wall.block("203.0.113.9", 60)
-        before, self.code = self.path.read_text(), 1
-        with self.assertRaises(RuntimeError):
-            self.wall.block("203.0.113.10", 60)
-        self.assertEqual(self.path.read_text(), before)
-        self.assertEqual(self.ran[-1], ["nginx", "-t"], "it does not reload a file that nginx refuses")
-
-
-class Telling(unittest.TestCase):
-    def test_each_block_is_sent_and_a_failure_does_not_stop_it(self):
-        sent = []
-
-        def opener(request, timeout):
-            sent.append(json.loads(request.data))
-            if len(sent) == 1:
-                raise OSError("no network")
-            return io.BytesIO()
-        tell = Notifier("https://chat.example.org/hook", opener)
-        guard = watch.Guard(Detector(RULES), True, io.StringIO(), lambda: 0, FakeFirewall(), tell)
-        guard.handle(Decision("203.0.113.9", 0, "block", [{"title": "a"}]))
-        guard.handle(Decision("203.0.113.10", 0, "block", [{"title": "b"}]))
-        guard.handle(Decision("203.0.113.11", 0, "observe", [{"title": "c"}]))
-        tell.waiting.join()
-        self.assertEqual(sent, [{"text": "Atalaya: 203.0.113.9 - a"}, {"text": "Atalaya: 203.0.113.10 - b"}])
-
-    def test_the_address_must_be_encrypted(self):
-        with self.assertRaises(ValueError):
-            Notifier("http://chat.example.org/hook")
-
+class Reports(unittest.TestCase):
     def test_the_report_does_not_run_what_the_attacker_wrote(self):
         found = feed([ev("/.env", 404), ev("/?q=<script>alert(1)</script>&id=1 UNION SELECT 1", t=5)])
         page = report.page(found, 2, 0)

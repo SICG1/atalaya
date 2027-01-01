@@ -67,6 +67,8 @@ python3 -m atalaya unblock --all
 
 `--html`은 브라우저용 보고서를 작성합니다. `--known`은 한 줄에 주소 하나씩 적힌 공격자 목록을 읽습니다. `--notify`는 차단할 때마다 채팅으로 알립니다. `--nginx`는 nginx 안에서 차단하며, nginx가 실제 주소를 알고 있으면 프록시 뒤에서도 작동합니다.
 
+Atalaya는 19가지 로그를 읽고, 40곳에 알리며, 16곳에서 차단합니다. Slack, Teams, Telegram, Splunk, Elasticsearch, Jira, Apache, Cloudflare, ufw 등입니다. `atalaya connectors`와 [영어 목록](docs/connectors.md)에서 볼 수 있으며, 실제 서비스로 시험한 것도 표시되어 있습니다.
+
 ```bash
 python3 -m atalaya scan /var/log/nginx/access.log --html report.html
 python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook

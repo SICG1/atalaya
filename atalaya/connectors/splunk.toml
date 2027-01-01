@@ -1,0 +1,9 @@
+title = "Splunk"
+does = "tell"
+docs = "https://help.splunk.com/en/splunk-enterprise/get-started/get-data-in/10.0/get-data-with-http-event-collector/format-events-for-http-event-collector"
+tested = "Vector 0.64.0, which speaks its protocol"
+example = "splunk=https://splunk.example.org:8088#all"
+needs = ["key"]
+url = "{value}/services/collector/event"
+headers = { Authorization = "Splunk {key}" }
+body = { time = "{time}", host = "{server}", source = "atalaya", sourcetype = "atalaya", event = "{alert}" }

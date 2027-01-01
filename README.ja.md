@@ -67,6 +67,8 @@ python3 -m atalaya unblock --all
 
 `--html` はブラウザー用のレポートを作成します。`--known` は攻撃者のリスト（1 行に 1 アドレス）を読み込みます。`--notify` は遮断ごとにチャットへ通知します。`--nginx` は nginx の中で遮断し、nginx が実際のアドレスを知っていればプロキシの背後でも機能します。
 
+Atalaya は 19 種類のログを読み、40 か所に通知し、16 か所で遮断できます。Slack、Teams、Telegram、Splunk、Elasticsearch、Jira、Apache、Cloudflare、ufw などです。`atalaya connectors` と[英語の一覧](docs/connectors.md)で確認でき、実際のサービスで試験したものも分かります。
+
 ```bash
 python3 -m atalaya scan /var/log/nginx/access.log --html report.html
 python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook

@@ -1,0 +1,11 @@
+title = "OpenSearch"
+does = "tell"
+docs = "https://docs.opensearch.org/latest/api-reference/document-apis/index-document/"
+example = "opensearch=https://search.example.org:9200#user=atalaya&all"
+options = { index = "atalaya" }
+url = "{value}/{index}/_doc"
+headers = { Authorization = "Basic {basic}" }
+[body]
+"@timestamp" = "{date}"
+message = "{message}"
+atalaya = "{alert}"

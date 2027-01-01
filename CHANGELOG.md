@@ -8,6 +8,8 @@
 - Reads the log of other servers with `ssh://server/path`, and the system journal with `journal:`.
 - `atalaya mcp` lets an assistant such as Claude read the alerts. It cannot change anything.
 - In the journal, only the system itself can announce a login or a new account.
+- 40 places to tell and 16 where to block, each one in a short file: `atalaya connectors`, `--notify` and `--wall`, which can be repeated.
+- Reads 19 kinds of log, also from Docker, Podman, Kubernetes and CloudWatch.
 - Each rule has its number in MITRE ATT&CK, and rules can be written for the system log and for files.
 
 ## 0.4.0

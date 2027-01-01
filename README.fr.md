@@ -67,6 +67,8 @@ python3 -m atalaya unblock --all
 
 `--html` écrit un rapport pour le navigateur. `--known` lit une liste d'attaquants, une adresse par ligne. `--notify` prévient une messagerie à chaque blocage. `--nginx` bloque dans nginx et fonctionne derrière un proxy, si nginx connaît l'adresse réelle.
 
+Atalaya lit 19 types de journaux, prévient 40 endroits et bloque dans 16 : Slack, Teams, Telegram, Splunk, Elasticsearch, Jira, Apache, Cloudflare, ufw et d'autres. Voyez-les avec `atalaya connectors` et dans la [liste des connecteurs](docs/connectors.md), en anglais, qui indique lesquels ont été testés avec le service réel.
+
 ```bash
 python3 -m atalaya scan /var/log/nginx/access.log --html report.html
 python3 -m atalaya watch /var/log/nginx/access.log --known attackers.txt --notify https://chat.example.org/hook

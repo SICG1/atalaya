@@ -1,0 +1,14 @@
+title = "Caddy"
+does = "block"
+kind = "file"
+docs = "https://caddyserver.com/docs/caddyfile/matchers"
+tested = "2.11.9"
+example = "caddy=/etc/caddy/atalaya.caddy"
+options = { config = "/etc/caddy/Caddyfile" }
+how = "Put your site inside route { } and write this first in it: import /etc/caddy/atalaya.caddy"
+head = "# Written by Atalaya. Do not edit.\n@atalaya {\n"
+line = "client_ip {source}"
+tail = "}\nrespond @atalaya 403\n"
+empty = "# Written by Atalaya. Do not edit.\n"
+check = [["caddy", "validate", "--config", "{config}", "--adapter", "caddyfile"]]
+reload = [["caddy", "reload", "--config", "{config}", "--adapter", "caddyfile"]]

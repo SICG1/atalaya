@@ -1,0 +1,11 @@
+title = "CrowdSec"
+does = "block"
+kind = "command"
+docs = "https://docs.crowdsec.net/docs/cscli/cscli_decisions_add/"
+tested = "1.8.3"
+example = "crowdsec"
+how = "Your CrowdSec shares the decision with all its blocking components."
+door = true
+forgets = true
+block = [["cscli", "decisions", "add", "--range", "{range}", "--duration", "{seconds}s", "--reason", "atalaya", "--type", "ban"]]
+unblock = [["cscli", "decisions", "delete", "--range", "{range}"]]

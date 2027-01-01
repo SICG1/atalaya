@@ -1,0 +1,6 @@
+title = "AWS WAF"
+does = "block"
+kind = "aws"
+docs = "https://docs.aws.amazon.com/cli/latest/reference/wafv2/update-ip-set.html"
+example = "aws=NAME/ID#scope=REGIONAL&region=us-east-1"
+how = "NAME and ID are the ones of an IP set that a rule of yours blocks. It uses the aws command, with your credentials."

@@ -1,0 +1,9 @@
+title = "New Relic"
+does = "tell"
+docs = "https://docs.newrelic.com/docs/logs/log-api/introduction-log-api/"
+example = "newrelic#all"
+needs = ["key"]
+value = "https://log-api.newrelic.com"
+url = "{value}/log/v1"
+headers = { Api-Key = "{key}" }
+body = { timestamp = "{ms}", message = "{message}", logtype = "atalaya", severity = "{severity}", atalaya = "{alert}" }

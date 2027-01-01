@@ -1,0 +1,8 @@
+title = "Windows Firewall"
+does = "block"
+kind = "command"
+docs = "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-advfirewall"
+example = "windows"
+door = true
+block = [["netsh", "advfirewall", "firewall", "add", "rule", "name=Atalaya {source}", "dir=in", "action=block", "remoteip={source}"]]
+unblock = [["netsh", "advfirewall", "firewall", "delete", "rule", "name=Atalaya {source}"]]

@@ -1,0 +1,6 @@
+title = "Slack"
+does = "tell"
+docs = "https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks"
+example = "slack=https://hooks.slack.com/services/..."
+url = "{value}"
+body = { text = "{message}" }

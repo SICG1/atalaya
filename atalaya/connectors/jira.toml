@@ -1,0 +1,9 @@
+title = "Jira"
+does = "tell"
+docs = "https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/"
+example = "jira=https://you.atlassian.net#user=you@example.org&project=SEC"
+needs = ["key", "user", "project"]
+options = { type = "Task" }
+url = "{value}/rest/api/2/issue"
+headers = { Authorization = "Basic {basic}" }
+body = { fields = { project = { key = "{project}" }, issuetype = { name = "{type}" }, summary = "{message}", description = "{date} {server} {case}" } }

@@ -1,0 +1,11 @@
+title = "HAProxy"
+does = "block"
+kind = "file"
+docs = "https://docs.haproxy.org/3.2/configuration.html"
+tested = "2.8.30"
+example = "haproxy=/etc/haproxy/atalaya.lst"
+options = { config = "/etc/haproxy/haproxy.cfg" }
+how = "Write this in your frontend: http-request deny if { src -f /etc/haproxy/atalaya.lst }"
+line = "{source}"
+check = [["haproxy", "-c", "-f", "{config}"]]
+reload = [["systemctl", "reload", "haproxy"]]

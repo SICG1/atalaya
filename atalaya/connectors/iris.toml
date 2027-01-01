@@ -1,0 +1,11 @@
+title = "DFIR-IRIS"
+does = "tell"
+docs = "https://docs.dfir-iris.org/latest/_static/iris_api_reference_v2.0.1.html"
+example = "iris=https://iris.example.org#customer=1"
+needs = ["key"]
+levels = { critical = 6, high = 5, info = 2 }
+options = { customer = "1", status = "2" }
+how = "The numbers of the severity, the status and the customer are the ones that a new installation has: check yours."
+url = "{value}/alerts/add"
+headers = { Authorization = "Bearer {key}" }
+body = { alert_title = "{message}", alert_description = "{date} {server}", alert_source = "Atalaya", alert_source_ref = "{id}", alert_severity_id = "{level}", alert_status_id = "{status}", alert_customer_id = "{customer}", alert_source_content = "{alert}" }

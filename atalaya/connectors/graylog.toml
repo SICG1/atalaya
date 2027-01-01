@@ -1,0 +1,7 @@
+title = "Graylog"
+does = "tell"
+docs = "https://go2docs.graylog.org/current/getting_in_log_data/gelf.html"
+example = "graylog=https://graylog.example.org:12201#all"
+levels = { critical = 2, high = 4, info = 6 }
+url = "{value}/gelf"
+body = { version = "1.1", host = "{server}", short_message = "{message}", full_message = "{json}", timestamp = "{time}", level = "{level}", _source_address = "{source}", _action = "{action}", _tool = "{tool}" }

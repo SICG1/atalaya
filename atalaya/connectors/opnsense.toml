@@ -1,0 +1,11 @@
+title = "OPNsense"
+does = "block"
+kind = "http"
+docs = "https://docs.opnsense.org/development/api/core/firewall.html"
+example = "opnsense=https://firewall.example.org#alias=atalaya"
+how = "The alias is of the type External, and a rule of yours blocks it. The key is KEY:SECRET."
+needs = ["key", "alias"]
+door = true
+headers = { Authorization = "Basic {basic}" }
+add = { method = "POST", url = "{value}/api/firewall/alias_util/add/{alias}", id = "status", body = { address = "{source}" } }
+remove = { method = "POST", url = "{value}/api/firewall/alias_util/delete/{alias}", body = { address = "{source}" } }

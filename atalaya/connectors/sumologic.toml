@@ -1,0 +1,6 @@
+title = "Sumo Logic"
+does = "tell"
+docs = "https://help.sumologic.com/docs/send-data/hosted-collectors/http-source/logs-metrics/upload-logs/"
+example = "sumologic=https://collectors.sumologic.com/receiver/v1/http/..."
+url = "{value}"
+body = "{alert}"

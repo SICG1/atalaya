@@ -1,0 +1,10 @@
+title = "Cloudflare"
+does = "block"
+kind = "http"
+docs = "https://developers.cloudflare.com/api/resources/firewall/subresources/access_rules/methods/create/"
+example = "cloudflare=ZONE"
+how = "ZONE is the Zone ID of your site. The key needs the permission to edit the firewall of that zone."
+needs = ["key"]
+headers = { Authorization = "Bearer {key}" }
+add = { method = "POST", url = "https://api.cloudflare.com/client/v4/zones/{value}/firewall/access_rules/rules", id = "result/id", body = { mode = "block", configuration = { target = "{target}", value = "{source}" }, notes = "Atalaya" } }
+remove = { method = "DELETE", url = "https://api.cloudflare.com/client/v4/zones/{value}/firewall/access_rules/rules/{id}" }

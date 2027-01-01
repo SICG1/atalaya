@@ -1,0 +1,9 @@
+title = "pf, on OpenBSD and FreeBSD"
+does = "block"
+kind = "command"
+docs = "https://man.openbsd.org/pfctl"
+example = "pf=atalaya"
+how = "Add to pf.conf: table <atalaya> persist, and block in quick from <atalaya>"
+door = true
+block = [["pfctl", "-t", "{value}", "-T", "add", "{source}"]]
+unblock = [["pfctl", "-t", "{value}", "-T", "delete", "{source}"]]

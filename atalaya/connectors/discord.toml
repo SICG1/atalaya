@@ -1,0 +1,6 @@
+title = "Discord"
+does = "tell"
+docs = "https://docs.discord.com/developers/resources/webhook"
+example = "discord=https://discord.com/api/webhooks/..."
+url = "{value}"
+body = { content = "{message}", allowed_mentions = { parse = [] } }

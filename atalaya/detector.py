@@ -216,12 +216,10 @@ class Detector:
         return [{"rule": v[2].id, "title": i18n.title(v[2]), "evidence": v[3]}
                 | ({"technique": v[2].technique} if v[2].technique else {}) for v in values]
 
-    def retry_soon(self, source, seconds=60):
+    def retry_soon(self, source, login=False, seconds=60):
         """The block was not applied: decide again in a minute instead of forgetting the source."""
-        for key in (source, ("login", source)):
-            if key in self.state:
-                s = self.state[key]
-                s.blocked_at = s.last - WINDOW + seconds
+        if s := self.state.get(("login", source) if login else source):
+            s.blocked_at = s.last - WINDOW + seconds
 
     def _suspect(self, s, name, value, e, crawler):
         """Keep apart what a search engine asks for. If the DNS says that it is not one, all of it counts."""

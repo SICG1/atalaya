@@ -1,0 +1,11 @@
+title = "Prometheus Alertmanager"
+does = "tell"
+docs = "https://github.com/prometheus/alertmanager/blob/main/api/v2/openapi.yaml"
+tested = "0.35.1"
+example = "alertmanager=https://alerts.example.org"
+url = "{value}/api/v2/alerts"
+headers = { Authorization = "Bearer {key}" }
+[[body]]
+labels = { alertname = "Atalaya", severity = "{severity}", action = "{action}", source = "{source}", instance = "{server}" }
+annotations = { summary = "{message}" }
+startsAt = "{date}"
