@@ -1,0 +1,8 @@
+id = "AT-0090"
+title = "The network sensor saw an attack"
+family = "attack-network"
+action = "observe"
+technique = "T1190"
+counter = "network_alerts"
+threshold = 1
+window = 600

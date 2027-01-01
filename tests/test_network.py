@@ -1,0 +1,78 @@
+import json
+import unittest
+
+from atalaya import log, network, rules, watch
+from atalaya.detector import Detector
+
+OUT, PC, SERVER = "203.0.113.9", "10.20.0.3", "10.20.0.2"
+
+
+def eve(kind="alert", client=OUT, server=SERVER, t=0, name="ET EXPLOIT Example", severity=1, category="Attempted Administrator Privilege Gain", flow=None, **more):
+    d = {"timestamp": f"2026-12-31T20:{t // 60:02}:{t % 60:02}.000000-0300", "event_type": kind, "flow_id": 1000 + t, "src_ip": client, "src_port": 40000,
+         "dest_ip": server, "dest_port": 80, "proto": "TCP", "app_proto": "http",
+         "flow": {"src_ip": client, "dest_ip": server, "src_port": 40000, "dest_port": 80, "pkts_toserver": 5, "pkts_toclient": 4} | (flow or {})}
+    if kind == "alert":
+        d["alert"] = {"signature": name, "severity": severity, "category": category}
+    return json.dumps(d | more)
+
+
+class Network(unittest.TestCase):
+    def setUp(self):
+        self.d = Detector(rules.load())
+
+    def feed(self, *lines):
+        return [(x.source, x.action, [r["rule"] for r in x.reasons]) if (x := self.d.feed(log.parse(line))) else None for line in lines]
+
+    def test_an_attack_is_a_sign_and_three_block(self):
+        self.assertEqual(self.feed(eve(), eve(t=5, name="ET EXPLOIT Other"), eve(t=9)), [(OUT, "observe", ["AT-0090"]), None, (OUT, "block", ["AT-0091"])])
+
+    def test_one_request_with_many_alerts_does_not_block(self):
+        seen = self.feed(*(eve(name=f"ET EXPLOIT {i}") for i in range(9)))
+        self.assertEqual([x for x in seen if x], [(OUT, "observe", ["AT-0090"])])
+
+    def test_who_could_be_innocent_is_not_blocked(self):
+        browser = {"http": {"http_user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36"}}
+        for more in (browser, {"proto": "UDP", "app_proto": "failed"}, {"app_proto": None, "flow": {"pkts_toclient": 0}}):
+            self.setUp()
+            flow = more.pop("flow", None)
+            self.assertNotIn("block", [x[1] for x in self.feed(*(eve(t=i, flow=flow, **more) for i in range(9))) if x], more)
+
+    def test_an_infected_computer(self):
+        home = dict(client=PC, server=OUT, name="ET MALWARE Example", category="Malware Command and Control Activity Detected")
+        told = ("@" + PC, "alarm", ["AT-0092"])
+        self.assertEqual(self.feed(eve(**home), eve(t=60, **home), eve(t=700, **home)), [told, None, told], "it calls home every minute")
+        # The alert is about the answer: who started is in the flow.
+        self.assertEqual(Detector(rules.load()).feed(log.parse(eve(**home, src_ip=OUT, dest_ip=PC))).source, "@" + PC)
+
+    def test_an_attack_from_inside(self):
+        self.assertEqual(self.feed(eve(client=PC)), [("@" + PC, "alarm", ["AT-0093"])])
+
+    def test_what_says_nothing(self):
+        lines = (eve(severity=3), eve(name="ET INFO Possible Web Crawl using Curl", severity=2), eve(client=PC, server=OUT), eve("dns"), eve("tls"), eve("flow"),
+                 '{"timestamp": "2026-12-31T20:00:00.000000-0300", "event_type": "stats", "stats": {}}',
+                 eve("http", client=PC, server=OUT, http={"url": "/?a=1 UNION SELECT 1", "http_method": "GET", "status": 200}))
+        self.assertEqual(self.feed(*lines), [None] * len(lines))
+        self.assertNotIn(None, map(log.parse, lines), "it must not say that it cannot read them")
+
+    def test_the_websites_of_the_whole_network(self):
+        line = eve("http", http={"url": "/?a=1+UNION+SELECT+1,2", "http_method": "GET", "status": 200, "http_user_agent": "curl/8"})
+        self.assertEqual(self.feed(line)[0][2], ["AT-0030"])
+
+    def test_a_scan(self):
+        doors = [eve("flow", t=i // 4, flow={"dest_port": 1000 + i, "pkts_toserver": 1, "pkts_toclient": 1}, app_proto=None) for i in range(60)]
+        self.assertEqual([x for x in self.feed(*doors) if x], [(OUT, "observe", ["AT-0094"])])
+        same = [eve("flow", t=i // 4, flow={"pkts_toserver": 1, "pkts_toclient": 1}, app_proto=None) for i in range(60)]
+        self.setUp()
+        self.assertEqual([x for x in self.feed(*same) if x], [])
+
+    def test_where_it_reads(self):
+        self.assertEqual(watch.command("network:")[1][-1], network.FILE)
+        self.assertEqual(watch.command("network:/srv/eve.json")[1][-1], "/srv/eve.json")
+        with self.assertRaises(ValueError):
+            watch.command("network:--help")
+
+    def test_broken_events(self):
+        for line in ('{"event_type": "alert", "src_ip": "x", "dest_ip": "10.0.0.1", "timestamp": "a", "alert": {"signature": "a", "severity": 1}}',
+                     '{"event_type": "alert", "src_ip": ["1"], "dest_ip": {}, "alert": 5}', '{"event_type": "flow", "src_ip": "1.1.1.1", "dest_ip": "10.0.0.1", "flow": 7}',
+                     '{"event_type": "flow", "src_ip": "1.1.1.1", "dest_ip": "10.0.0.1", "flow": {"pkts_toserver": "a"}, "proto": "TCP"}'):
+            log.parse(line)

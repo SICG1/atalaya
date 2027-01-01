@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="versão 0.7.0" src="https://img.shields.io/badge/versão-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="versão 0.8.0" src="https://img.shields.io/badge/versão-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependências nenhuma" src="https://img.shields.io/badge/dependências-nenhuma-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="idiomas 10" src="https://img.shields.io/badge/idiomas-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="regras 49" src="https://img.shields.io/badge/regras-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="regras 54" src="https://img.shields.io/badge/regras-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="licença MIT" src="https://img.shields.io/badge/licença-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programa de falhas mural da fama" src="https://img.shields.io/badge/programa%20de%20falhas-mural%20da%20fama-b7770d"></a>
 </p>
@@ -87,6 +87,8 @@ python3 -m atalaya programs
 - **Contas e arquivos.** Avisa sobre contas e administradores novos. `--files` verifica uma pasta a cada minuto.
 - **Programas.** `--programs` consulta uma vez por dia as falhas conhecidas. Funciona no Debian e no Ubuntu e envia nomes e versões dos programas para osv.dev.
 - **Outros servidores.** `ssh://servidor/caminho` lê um registro por SSH, sem instalar nada. Só vigia, não bloqueia.
+
+Para vigiar a rede inteira, Atalaya decide com o que o [Suricata](https://suricata.io) vê em cada pacote: computadores infectados, ataques internos e ataques por qualquer protocolo. Veja o [guia da rede](docs/network.md), em inglês.
 
 ## Pergunte ao seu assistente
 

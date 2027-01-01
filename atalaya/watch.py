@@ -12,7 +12,7 @@ import threading
 import time
 from collections import deque
 
-from . import connect, firewall, log
+from . import connect, firewall, log, network
 from .i18n import t
 
 FIRST_BLOCK = 3600        # one hour; each repetition multiplies it
@@ -71,6 +71,7 @@ def _pods(name, lines):
 
 # Programs that show a log and keep waiting for more.
 PROGRAMS = {"docker": _container("docker"), "podman": _container("podman"), "kubernetes": _pods,
+            "network": lambda name, lines: ["tail", "-n", str(lines), "-F", "--", "/" + name.strip("/")],
             "cloudwatch": lambda name, lines: ["aws", "logs", "tail", name, "--follow", "--since", "1h", "--format", "short"]}
 STDIN = "-"
 
@@ -78,6 +79,8 @@ STDIN = "-"
 def command(path, lines=LINES):
     """The server and the command that reads a log that is not a file here, or None."""
     program, _, name = path.partition(":")
+    if path == "network:":
+        name = network.FILE
     if program in PROGRAMS and not os.path.exists(path):
         if not re.fullmatch(r"[\w/][\w./=,:-]*", name) or program == "kubernetes" and not re.fullmatch(r"\w[\w.-]*/\w.*", name):
             raise ValueError(path)             # an option for the program, or something that is not a name
@@ -201,7 +204,7 @@ class Guard:
         if self.detector.allowed(d.source):       # a person can ask to block any address
             return {"applied": False, "why": "allowed"}
         net = ipaddress.ip_network(d.source)
-        if any(net.version == n.version and net.subnet_of(n) for n in INTERNAL):
+        if network.ours(str(net.network_address)) or any(net.version == n.version and net.subnet_of(n) for n in INTERNAL):
             return {"applied": False, "why": t("internal")}
         if len(self.applied) >= MAX_PER_HOUR:
             return {"applied": False, "why": t("cap", n=MAX_PER_HOUR)}

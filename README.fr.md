@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dépendances aucune" src="https://img.shields.io/badge/dépendances-aucune-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="langues 10" src="https://img.shields.io/badge/langues-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="règles 49" src="https://img.shields.io/badge/règles-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="règles 54" src="https://img.shields.io/badge/règles-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="licence MIT" src="https://img.shields.io/badge/licence-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programme de failles tableau d’honneur" src="https://img.shields.io/badge/programme%20de%20failles-tableau%20d’honneur-b7770d"></a>
 </p>
@@ -87,6 +87,8 @@ python3 -m atalaya programs
 - **Comptes et fichiers.** Il signale les nouveaux comptes et administrateurs. `--files` contrôle un dossier chaque minute.
 - **Programmes.** `--programs` consulte une fois par jour les failles connues. Fonctionne sur Debian et Ubuntu et envoie les noms et versions des programmes à osv.dev.
 - **Autres serveurs.** `ssh://serveur/chemin` lit un journal par SSH, sans rien installer. Il surveille seulement, sans bloquer.
+
+Pour surveiller tout le réseau, Atalaya décide avec ce que [Suricata](https://suricata.io) voit dans chaque paquet : ordinateurs infectés, attaques internes et attaques par n'importe quel protocole. Voyez le [guide du réseau](docs/network.md), en anglais.
 
 ## Interrogez votre assistant
 

@@ -10,6 +10,8 @@ from itertools import islice
 from typing import NamedTuple
 from urllib.parse import unquote_plus
 
+from . import network
+
 # The date is matched strictly: the user name comes before it, is chosen by the client, and may contain brackets.
 _START = r'^(\S+) \S+ .*?\[(\d\d/[A-Za-z]{3}/\d{4}:\d\d:\d\d:\d\d [+-]\d{4})\] '
 LINE = re.compile(_START + r'"((?:[^"\\]|\\.)*)" (\d{3}) \S+(?: "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)")?')
@@ -32,6 +34,9 @@ class Event(NamedTuple):
     referer: str = ""
     address: str = ""              # the full one, when the source is an IPv6 network
     host: str = ""                 # the server where it happened, when it is another one
+
+
+NOTHING = Event("", 0.0, "", "", 0, "")      # it was read, and it says nothing for Atalaya
 
 
 # A line of the system log: when, server, program and text.
@@ -144,6 +149,14 @@ def _parse_json(line, inside=False):
             return _parse_journal(d)
         if isinstance(d.get("log"), str) and "stream" in d:      # Docker keeps each line of a container inside another one
             return None if inside else parse(d["log"], inside=True)
+        if "event_type" in d and ("src_ip" in d or "stats" in d):
+            seen = network.read(d)
+            if seen != "web":
+                if not seen:
+                    return NOTHING
+                who, method, text, agent, request = seen
+                when = _moment(d["timestamp"])
+                return Event(who if who[0] == "@" else source_of(who), when, method, text, 0, _ends(agent), request, who if ":" in who and who[0] != "@" else "")
         for f in FORMATS:
             if address := str(_first(d, f["address"])):
                 break

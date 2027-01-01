@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="버전 0.7.0" src="https://img.shields.io/badge/버전-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="버전 0.8.0" src="https://img.shields.io/badge/버전-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="의존성 없음" src="https://img.shields.io/badge/의존성-없음-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="언어 10" src="https://img.shields.io/badge/언어-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="규칙 49" src="https://img.shields.io/badge/규칙-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="규칙 54" src="https://img.shields.io/badge/규칙-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="라이선스 MIT" src="https://img.shields.io/badge/라이선스-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="버그 바운티 명예의 전당" src="https://img.shields.io/badge/버그%20바운티-명예의%20전당-b7770d"></a>
 </p>
@@ -87,6 +87,8 @@ python3 -m atalaya programs
 - **계정과 파일.** 새 계정과 새 관리자를 알립니다. `--files`는 폴더를 매분 확인합니다.
 - **프로그램.** `--programs`는 알려진 결함을 하루에 한 번 조회합니다. Debian과 Ubuntu에서 작동하며 프로그램 이름과 버전을 osv.dev로 보냅니다.
 - **다른 서버.** `ssh://서버/경로`는 SSH로 로그를 읽으며 그곳에 아무것도 설치하지 않습니다. 지켜보기만 하고 차단하지 않습니다.
+
+네트워크 전체를 감시하려면 [Suricata](https://suricata.io)가 각 패킷에서 본 내용을 바탕으로 Atalaya가 판단합니다. 감염된 컴퓨터, 내부 공격, 모든 프로토콜의 공격을 알 수 있습니다. 영어 [네트워크 안내](docs/network.md)를 참조하십시오.
 
 ## 도우미에게 물어보기
 

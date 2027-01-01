@@ -6,6 +6,7 @@ from functools import lru_cache
 
 from . import crawlers, flaws, i18n
 from .addresses import Lookup
+from .network import SPOOFABLE
 from .rules import HOST_FIELDS, LOGIN_COUNTERS
 
 WINDOW = 600        # seconds that a signal is remembered
@@ -45,6 +46,7 @@ class _State:
     blocked_at: float = float("-inf")
     told: dict = field(default_factory=dict)      # rule id -> time of the last notice
     flaws: dict = field(default_factory=dict)     # the last published flaws that it tried
+    alerts: dict = field(default_factory=dict)    # the last ones of the network sensor
 
 
 class Detector:
@@ -59,10 +61,11 @@ class Detector:
         self.rules, self.known_list = rules, known
         self.known = Lookup(known)
         self._attempts = 0
-        self.impostor = impostor
+        self.impostor, self.verified = impostor, getattr(impostor, "verified", lambda *who: False)
         self._allowed = lru_cache(8192)(self.allowed)
         self._by_agent = lru_cache(1024)(self._agent_matches)   # a few programs make most of the requests
         self.state = {}
+        self.told_inside = {}          # an infected computer calls home every minute: it is told once in a while
         self._next_cleanup = 0.0
 
     def another(self):
@@ -80,6 +83,8 @@ class Detector:
         return any(net.version == a.version and net.overlaps(a) for a in self.allow)
 
     def feed(self, e):
+        if not e.source:
+            return None
         if e.source.startswith("@"):
             return self._inside(e)
         if self._allowed(e.source):
@@ -96,6 +101,8 @@ class Detector:
             self._count(s, "known_address", e.source, e.time)
         if e.method == "LOGIN":
             return self._login(e, s)
+        if e.method in ("NETWORK", "SCAN"):
+            return self._network(e, s)
 
         agent = self._by_agent(e.agent) if len(e.agent) < 600 else self._agent_matches(e.agent)
         for r, evidence in agent:
@@ -131,12 +138,33 @@ class Detector:
                 self._attempts += 1
                 self._count(s, "browser_logins" if browser else "failed_logins", self._attempts, e.time)
         self._count(s, "agents", e.agent, e.time)
+        self._counters(e, s)
+        return self._decide(e, s)
+
+    def _counters(self, e, s):
         for r in self.counting:
             seen = s.counters.get(r.counter, {})
             if len(seen) >= r.threshold:
                 n = sum(abs(e.time - t) <= r.window for t in seen.values())
                 if n >= r.threshold:
-                    s.signals[r.id] = (e.time, r.family, r, " ".join(s.flaws) if "flaw" in r.counter else f"{n} / {r.window} s")
+                    s.signals[r.id] = (e.time, r.family, r, " ".join(s.flaws) if "flaw" in r.counter
+                                       else "; ".join(s.alerts) if r.counter.startswith("network_") else f"{n} / {r.window} s")
+
+    def _network(self, e, s):
+        """What Suricata saw. The same request may be in the log of the website, so it is not one more suspicious page."""
+        if e.method == "SCAN":
+            self._count(s, "doors", e.path, e.time)
+        else:
+            name = e.path.rpartition(" (")[0]
+            s.alerts.pop(name, None)
+            s.alerts[name] = None
+            if len(s.alerts) > 4:
+                del s.alerts[next(iter(s.alerts))]
+            self._count(s, "network_alerts", name, e.time)
+            # A page of another site can make a browser send attacks, and the sender of a lonely packet may be false.
+            if e.agent != SPOOFABLE and not BROWSER.search(e.agent):
+                self._count(s, "network_attacks", e.referer, e.time)      # one request can raise many alerts
+        self._counters(e, s)
         return self._decide(e, s)
 
     def _flaw(self, e, s, attack):
@@ -146,7 +174,8 @@ class Detector:
         browser, crawler = BROWSER.search(e.agent), crawlers.verifiable(e.agent)
         self._suspect(s, "browser_flaws" if browser and not crawler else "flaw_makers", flaw.maker, e, crawler)
         # A search engine still asks for the pages of a program that the site had.
-        if crawler and not self.impostor(e.address or e.source, e.agent):
+        who = e.address or e.source, e.agent
+        if crawler and not self.impostor(*who) and (not attack or self.verified(*who)):
             return
         code = flaw.codes.split()[0]
         s.flaws.pop(code, None)
@@ -165,6 +194,15 @@ class Detector:
         found = [(r, m) for r in self.host_patterns if r.field == e.method.lower() and (m := r.pattern.search(e.path))]
         if not found:
             return None
+        if e.method == "NETWORK":
+            key = e.source, e.path.rpartition(" (")[0]
+            last = self.told_inside.pop(key, float("-inf"))
+            repeated = abs(e.time - last) <= WINDOW
+            self.told_inside[key] = last if repeated else e.time
+            if len(self.told_inside) > MAX_ITEMS:
+                del self.told_inside[next(iter(self.told_inside))]
+            if repeated:
+                return None
         return Decision(e.source, e.time, "alarm" if any(r.action == "alarm" for r, _ in found) else "observe",
                         self._reasons((e.time, r.family, r, m.group(0)[:200]) for r, m in found))
 

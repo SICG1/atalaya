@@ -6,12 +6,13 @@ from pathlib import Path
 
 RULES_DIR = Path(__file__).parent / "rules"
 FIELDS = {"agent", "path", "referer"}
-HOST_FIELDS = {"system", "file", "program"}     # what happens inside a server, not what a visitor asks
+HOST_FIELDS = {"system", "file", "program", "network"}     # what happens inside a server, not what a visitor asks
 COUNTERS = {"failed_paths", "technologies", "agents", "known_address", "guessed_pages", "failed_logins",
             "browser_guesses", "browser_logins", "attack_paths", "parameters", "login_failures", "login_after_failures",
-            "flaws", "exploited_flaws", "flaw_makers", "browser_flaws"}
+            "flaws", "exploited_flaws", "flaw_makers", "browser_flaws",
+            "network_alerts", "network_attacks", "doors"}
 LOGIN_COUNTERS = {"login_failures", "login_after_failures"}
-BLOCKING_COUNTERS = {"guessed_pages", "failed_logins", "attack_paths", "flaw_makers", *LOGIN_COUNTERS}   # browsers have their own counters, which only observe
+BLOCKING_COUNTERS = {"guessed_pages", "failed_logins", "attack_paths", "flaw_makers", "network_attacks", *LOGIN_COUNTERS}   # browsers have their own counters, which only observe
 ACTIONS = {"block", "observe", "alarm"}          # alarm: serious, but there is no address to block
 TECHNIQUE = re.compile(r"T\d{4}(\.\d{3})?")
 
@@ -58,7 +59,7 @@ def _build(raw):
     if (raw["action"] == "alarm") > (raw.get("field") in HOST_FIELDS):
         raise ValueError("an alarm is only for what happens inside a server")
     if "counter" in raw:
-        least = 1 if raw["counter"] in ("known_address", "flaws", "exploited_flaws") else 2
+        least = 1 if raw["counter"] in ("known_address", "flaws", "exploited_flaws", "network_alerts") else 2
         if raw["counter"] not in COUNTERS or raw["threshold"] < least or raw["window"] < 1:
             raise ValueError("invalid counter, threshold or window")
         if raw["action"] == "block" and raw["counter"] not in BLOCKING_COUNTERS:

@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="версия 0.7.0" src="https://img.shields.io/badge/версия-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="версия 0.8.0" src="https://img.shields.io/badge/версия-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="зависимости нет" src="https://img.shields.io/badge/зависимости-нет-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="языки 10" src="https://img.shields.io/badge/языки-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="правила 49" src="https://img.shields.io/badge/правила-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="правила 54" src="https://img.shields.io/badge/правила-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="лицензия MIT" src="https://img.shields.io/badge/лицензия-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="поиск уязвимостей зал славы" src="https://img.shields.io/badge/поиск%20уязвимостей-зал%20славы-b7770d"></a>
 </p>
@@ -87,6 +87,8 @@ python3 -m atalaya programs
 - **Учётные записи и файлы.** Сообщает о новых учётных записях и администраторах. `--files` проверяет папку каждую минуту.
 - **Программы.** `--programs` раз в день узнаёт об известных уязвимостях. Работает в Debian и Ubuntu и отправляет названия и версии программ на osv.dev.
 - **Другие серверы.** `ssh://сервер/путь` читает журнал по SSH, ничего там не устанавливая. Только наблюдает, не блокирует.
+
+Чтобы следить за всей сетью, Atalaya принимает решения по тому, что [Suricata](https://suricata.io) видит в каждом пакете: заражённые компьютеры, атаки изнутри и атаки по любому протоколу. См. [руководство по сети](docs/network.md) на английском.
 
 ## Спросите своего ассистента
 

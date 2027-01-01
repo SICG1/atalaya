@@ -77,8 +77,15 @@ class Flaws(unittest.TestCase):
         bot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
         pages = (GOFORM, UPLOAD, "/wp-content/plugins/woocommerce/readme.txt")
         self.assertEqual([ask(self.d, p, agent=bot) for p in pages], [None] * 3)
+        class Real:
+            def __call__(self, source, agent):
+                return False
+
+            def verified(self, source, agent):
+                return True
+        real = Detector(rules.load(), impostor=Real())
         for i, page in enumerate(pages):           # links with attacks, left by somebody for it to follow
-            self.assertNotEqual(getattr(ask(self.d, f"{page}?a=1+UNION+SELECT+{i}", agent=bot, t=i), "action", ""), "block")
+            self.assertNotEqual(getattr(ask(real, f"{page}?a=1+UNION+SELECT+{i}", agent=bot, t=i), "action", ""), "block")
         small = Detector(rules.load())
         self.assertEqual([ask(small, p, agent="anybot/1.0") for p in pages][-1].action, "block", "nobody can check this one")
         liar = Detector(rules.load(), impostor=lambda source, agent: True)

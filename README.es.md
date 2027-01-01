@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="versión 0.7.0" src="https://img.shields.io/badge/versión-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="versión 0.8.0" src="https://img.shields.io/badge/versión-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencias ninguna" src="https://img.shields.io/badge/dependencias-ninguna-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="idiomas 10" src="https://img.shields.io/badge/idiomas-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="reglas 49" src="https://img.shields.io/badge/reglas-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="reglas 54" src="https://img.shields.io/badge/reglas-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="licencia MIT" src="https://img.shields.io/badge/licencia-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programa de fallas muro de la fama" src="https://img.shields.io/badge/programa%20de%20fallas-muro%20de%20la%20fama-b7770d"></a>
 </p>
@@ -146,6 +146,14 @@ python3 -m atalaya programs
 
 Límites: no se ve un archivo que aparece y desaparece dentro del mismo minuto, y quien ya es root puede engañar a cualquier programa de ese servidor. Ejecútelo como root para leer esos registros.
 
+## Vigile toda la red
+
+```text
+python3 -m atalaya watch network:
+```
+
+Atalaya lee lo que [Suricata](https://suricata.io) ve en cada paquete, y decide con eso. Así nota también los equipos suyos que se comportan como si tuvieran un programa malicioso, los que atacan a otros, y los ataques por cualquier protocolo o en el cuerpo de una petición. Puede bloquear para todo lo que está detrás del equipo donde funciona. [Cómo instalarlo, y cómo detener un ataque antes de que llegue](docs/network.md), en inglés.
+
 ## Pregúntele a su asistente
 
 Cualquier asistente con MCP lee las alertas y responde preguntas como: ¿alguien entró al servidor anoche? Agréguele uno de los dos últimos comandos como servidor MCP:
@@ -221,7 +229,7 @@ Wazuh abarca mucho más: Windows y macOS, decenas de tipos de registro, revisió
 | Ataques dentro de HTTPS | **sí**, lee el registro | solo si otro equipo los descifra |
 | Protocolos | web y SSH | **decenas** |
 
-Suricata vigila toda la red, y Atalaya un servidor y su sitio web. Se complementan: Atalaya también lee sus alertas. [La tabla detallada](docs/comparison.md#next-to-suricata), en inglés.
+Suricata vigila toda la red y decenas de protocolos. Se complementan: [con sus ojos](docs/network.md), Atalaya también vigila toda la red. [La tabla detallada](docs/comparison.md#next-to-suricata), en inglés.
 
 <details>
 <summary><b>Otros doce proyectos, función por función</b></summary>
@@ -279,7 +287,7 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 |---|---|
 | Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Seis en la primera petición, dirsearch en la 17 y Nikto en la 37 |
 | 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 1 aviso |
-| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 173 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
+| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 179 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nginx 1.24 detrás de un proxy, con `--nginx` | Cuatro atacantes recibieron 403, el visitante siguió viendo la página y el desbloqueo funcionó |
 | 30 herramientas ofensivas contra un servidor local, una corrida de cada una con listas pequeñas | 22 bloqueadas, 4 con aviso (Arjun, Dalfox, dirsearch y un escáner de Metasploit) y 4 que no se distinguen de un visitante, porque solo hicieron de una a tres peticiones normales (EyeWitness, GoSpider, hakrawler y katana) |
 | Del ataque al bloqueo, con nginx | 26 milisegundos en el caso mediano y 34 en el peor de veinte |
@@ -299,7 +307,7 @@ Infórmela en privado y entre al [muro de la fama](HALL_OF_FAME.md). Qué cuenta
 
 ## Versiones
 
-La versión actual es **0.7.0**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
+La versión actual es **0.8.0**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
 
 ## Cómo está hecha
 
@@ -307,7 +315,7 @@ La versión actual es **0.7.0**. Los cambios de cada una están en [CHANGELOG.md
 |---|---|
 | Motor, 3.000 líneas | Python, solo con su biblioteca estándar |
 | Panel | JavaScript, HTML y CSS, sin frameworks |
-| 49 reglas y 10 idiomas | TOML, un archivo cada uno |
+| 54 reglas y 10 idiomas | TOML, un archivo cada uno |
 | 38.400 fallas publicadas | Una tabla, [flaws.tsv](atalaya/flaws.tsv) |
 | Alertas | SQLite |
 

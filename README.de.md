@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="Version 0.7.0" src="https://img.shields.io/badge/Version-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="Version 0.8.0" src="https://img.shields.io/badge/Version-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="Abhängigkeiten keine" src="https://img.shields.io/badge/Abhängigkeiten-keine-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="Sprachen 10" src="https://img.shields.io/badge/Sprachen-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="Regeln 49" src="https://img.shields.io/badge/Regeln-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="Regeln 54" src="https://img.shields.io/badge/Regeln-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="Bug Bounty Ruhmeshalle" src="https://img.shields.io/badge/Bug%20Bounty-Ruhmeshalle-b7770d"></a>
 </p>
@@ -87,6 +87,8 @@ python3 -m atalaya programs
 - **Konten und Dateien.** Neue Konten und Administratoren werden gemeldet. `--files` prüft einen Ordner jede Minute.
 - **Programme.** `--programs` fragt einmal täglich nach bekannten Lücken. Es funktioniert unter Debian und Ubuntu und sendet Namen und Versionen der Programme an osv.dev.
 - **Andere Server.** `ssh://server/pfad` liest ein Protokoll über SSH, ohne dort etwas zu installieren. Es überwacht nur und sperrt nicht.
+
+Um das ganze Netzwerk zu überwachen, entscheidet Atalaya anhand dessen, was [Suricata](https://suricata.io) in jedem Paket sieht: infizierte Rechner, Angriffe von innen und Angriffe über jedes Protokoll. Siehe die [Netzwerkanleitung](docs/network.md) auf Englisch.
 
 ## Fragen Sie Ihren Assistenten
 

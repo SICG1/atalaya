@@ -20,7 +20,11 @@ table inet {TABLE} {{
   set login4 {{ type ipv4_addr; flags timeout; size 65536; }}
   set login6 {{ type ipv6_addr; flags interval, timeout; size 65536; }}
   chain input {{ type filter hook input priority -10; policy accept; }}
+  chain forward {{ type filter hook forward priority -10; policy accept; }}
 }}
+flush chain inet {TABLE} forward
+add rule inet {TABLE} forward ip saddr @v4 drop comment "containers, and the computers behind this one"
+add rule inet {TABLE} forward ip6 saddr @v6 drop
 flush chain inet {TABLE} input
 add rule inet {TABLE} input ip saddr @login4 drop
 add rule inet {TABLE} input ip6 saddr @login6 drop

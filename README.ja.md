@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="バージョン 0.7.0" src="https://img.shields.io/badge/バージョン-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="バージョン 0.8.0" src="https://img.shields.io/badge/バージョン-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="依存 なし" src="https://img.shields.io/badge/依存-なし-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="言語 10" src="https://img.shields.io/badge/言語-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="ルール 49" src="https://img.shields.io/badge/ルール-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="ルール 54" src="https://img.shields.io/badge/ルール-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="ライセンス MIT" src="https://img.shields.io/badge/ライセンス-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="脆弱性報告 殿堂" src="https://img.shields.io/badge/脆弱性報告-殿堂-b7770d"></a>
 </p>
@@ -87,6 +87,8 @@ python3 -m atalaya programs
 - **アカウントとファイル。** 新しいアカウントと管理者を知らせます。`--files` はフォルダーを毎分確認します。
 - **プログラム。** `--programs` は既知の欠陥を 1 日 1 回調べます。Debian と Ubuntu で動作し、プログラム名とバージョンを osv.dev に送ります。
 - **ほかのサーバー。** `ssh://サーバー/パス` は SSH でログを読みます。相手側には何もインストールしません。見張るだけで、遮断はしません。
+
+ネットワーク全体を監視するには、[Suricata](https://suricata.io) が各パケットで見た内容をもとに Atalaya が判断します。感染したコンピューター、内部からの攻撃、あらゆるプロトコルの攻撃が分かります。英語の[ネットワークガイド](docs/network.md)をご覧ください。
 
 ## アシスタントに尋ねる
 

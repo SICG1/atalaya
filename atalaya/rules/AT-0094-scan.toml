@@ -1,0 +1,8 @@
+id = "AT-0094"
+title = "Tries many doors of the network"
+family = "automation"
+action = "observe"
+technique = "T1046"
+counter = "doors"
+threshold = 50
+window = 60

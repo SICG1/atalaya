@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (31 December 2026)
+
+- Watches the whole network: `network:` reads what Suricata sees and decides with it. [Guide](docs/network.md).
+- Alarms for computers of yours that behave as if they had malware, or that attack others. Notices who tries many doors.
+- With `--block` it also protects what is behind the computer where it runs, containers included.
+- A program that only says it is a search engine no longer hides its attacks while the DNS answers. In 150 days of real traffic it blocks 179 addresses.
+
 ## 0.7.0 (31 December 2026)
 
 - New rules for famous flaws of VPNs, firewalls and routers, of business programs and of web platforms, and for the doors that other attackers left.

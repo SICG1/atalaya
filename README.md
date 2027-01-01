@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencies none" src="https://img.shields.io/badge/dependencies-none-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="languages 10" src="https://img.shields.io/badge/languages-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="rules 49" src="https://img.shields.io/badge/rules-49-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="rules 54" src="https://img.shields.io/badge/rules-54-ff7a5c"></a>
 <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="bug bounty hall of fame" src="https://img.shields.io/badge/bug%20bounty-hall%20of%20fame-b7770d"></a>
 </p>
@@ -146,6 +146,14 @@ python3 -m atalaya programs
 
 Limits: a file that appears and disappears within a minute is not seen, and whoever is already root can deceive any program on that server. Run it as root to read those logs.
 
+## Watch the whole network
+
+```text
+python3 -m atalaya watch network:
+```
+
+Atalaya reads what [Suricata](https://suricata.io) sees in every packet, and decides with it. That way it also notices computers of yours that behave as if they had malware, computers that attack others, and attacks by any protocol or in the body of a request. It can block for all that is behind the computer where it runs. [How to install it, and how to stop an attack before it arrives](docs/network.md).
+
 ## Ask your assistant
 
 Any assistant with MCP reads the alerts and answers questions such as: did anybody enter the server last night? Add one of the last two commands to it, as an MCP server:
@@ -221,7 +229,7 @@ Wazuh covers far more: Windows and macOS, dozens of kinds of logs, configuration
 | Attacks inside HTTPS | **yes**, it reads the log | only if something else decrypts them |
 | Protocols | web and SSH | **dozens** |
 
-Suricata watches the whole network, and Atalaya one server and its website. They go well together: Atalaya also reads its alerts. [The detailed table](docs/comparison.md#next-to-suricata).
+Suricata watches the whole network and dozens of protocols. They go well together: [with its eyes](docs/network.md), Atalaya watches the whole network too. [The detailed table](docs/comparison.md#next-to-suricata).
 
 <details>
 <summary><b>Twelve other projects, feature by feature</b></summary>
@@ -279,7 +287,7 @@ These products do things that Atalaya does not: they stop a request before it ar
 |---|---|
 | Eight real tools against a test site, one short run each | All blocked. Six on the first request, dirsearch on the 17th, Nikto on the 37th |
 | 10,000 real requests to a public site (2015) | 0 blocked, 1 notice |
-| 237,184 real requests to another public site (2017 to 2022) | 173 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
+| 237,184 real requests to another public site (2017 to 2022) | 179 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
 | nginx 1.24 behind a proxy, with `--nginx` | Four attackers got 403, the visitor kept getting the page, and unblocking worked |
 | 30 offensive tools against a local server, one run each with small lists | 22 blocked, 4 noticed (Arjun, Dalfox, dirsearch and a Metasploit scanner) and 4 not told apart from a visitor, because they only made one to three ordinary requests (EyeWitness, GoSpider, hakrawler and katana) |
 | From the attack to the block, with nginx | 26 milliseconds in the middle case, 34 in the worst of twenty |
@@ -299,7 +307,7 @@ Report it in private and enter the [hall of fame](HALL_OF_FAME.md). What counts,
 
 ## Versions
 
-The current version is **0.7.0**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
+The current version is **0.8.0**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
 
 ## How it is made
 
@@ -307,7 +315,7 @@ The current version is **0.7.0**. The changes of each one are in [CHANGELOG.md](
 |---|---|
 | Engine, 3,000 lines | Python, standard library only |
 | Panel | JavaScript, HTML and CSS, without frameworks |
-| 49 rules and 10 languages | TOML, one file each |
+| 54 rules and 10 languages | TOML, one file each |
 | 38,400 published flaws | One table, [flaws.tsv](atalaya/flaws.tsv) |
 | Alerts | SQLite |
 

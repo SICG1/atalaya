@@ -1,0 +1,15 @@
+id = "AT-0092"
+title = "A computer of your network behaves as if it had malware"
+family = "network-inside"
+action = "alarm"
+technique = "T1071"
+field = "network"
+pattern = '''^malware: .*'''
+detects = [
+  '''malware: Example signature (203.0.113.9:443)''',
+  '''malware: Another signature ([2001:db8::1]:53)''',
+]
+ignores = [
+  '''inside: Example signature (203.0.113.9:443)''',
+  '''Example malware: signature''',
+]

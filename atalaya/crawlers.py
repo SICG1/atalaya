@@ -9,7 +9,7 @@ OWNERS = [(re.compile(name, re.IGNORECASE), domains) for name, domains in (
     (r"googlebot|google-inspectiontool|googleother", (".googlebot.com", ".google.com")),
     (r"bingbot|adidxbot|msnbot", (".search.msn.com",)),
     (r"applebot", (".applebot.apple.com",)),
-    (r"yandex", (".yandex.com", ".yandex.net", ".yandex.ru")),
+    (r"\byandex(?:(?:\w*bot)|images|video|media|blogs|favicons|webmaster|metrika|direct)\b", (".yandex.com", ".yandex.net", ".yandex.ru")),
     (r"baiduspider", (".crawl.baidu.com", ".crawl.baidu.jp")),
 )]
 
@@ -65,6 +65,10 @@ class Impostors:
             self.waiting.add(key)
             self.pool.submit(self._ask, key, agent)
         return verdict is False
+
+    def verified(self, address, agent):
+        """The DNS already said that it is the real one."""
+        return self.known.get((address, _owner(agent)), (None, 0))[0] is True
 
     def _ask(self, key, agent):
         try:

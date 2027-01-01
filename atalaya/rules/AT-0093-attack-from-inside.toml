@@ -1,0 +1,15 @@
+id = "AT-0093"
+title = "A computer of your network attacks another one"
+family = "network-inside"
+action = "alarm"
+technique = "T1210"
+field = "network"
+pattern = '''^inside: .*'''
+detects = [
+  '''inside: Example signature (203.0.113.9:443)''',
+  '''inside: Another signature ([2001:db8::1]:53)''',
+]
+ignores = [
+  '''malware: Example signature (203.0.113.9:443)''',
+  '''Example inside: signature''',
+]
