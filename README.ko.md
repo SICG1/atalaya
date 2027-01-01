@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="버전 0.5.0" src="https://img.shields.io/badge/버전-0.5.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="버전 0.5.1" src="https://img.shields.io/badge/버전-0.5.1-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="의존성 없음" src="https://img.shields.io/badge/의존성-없음-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="언어 10" src="https://img.shields.io/badge/언어-10-3f9c97"></a>
@@ -90,12 +90,12 @@ python3 -m atalaya programs
 
 ## 도우미에게 물어보기
 
-Claude 또는 MCP를 지원하는 다른 도우미가 경보를 읽고, "어젯밤 누가 서버에 들어왔나요?" 같은 질문에 답합니다.
+MCP를 지원하는 도우미라면 무엇이든 경보를 읽고, "어젯밤 누가 서버에 들어왔나요?" 같은 질문에 답합니다. 마지막 두 명령 중 하나를 MCP 서버로 추가하십시오.
 
 ```bash
 pipx install git+https://github.com/SICG1/atalaya
-claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
-claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+atalaya mcp --db /path/to/atalaya.db
+ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 ```
 
 두 번째 명령은 이 컴퓨터의 패널을, 세 번째 명령은 SSH로 서버의 패널을 사용합니다. 도우미는 읽기만 합니다. 차단하거나 경보를 닫거나 데이터를 바꾸지 않습니다. 도우미가 읽는 페이지와 이름은 공격자가 쓴 것이므로 행동하기 전에 확인하십시오. 읽은 내용은 도우미를 제공하는 회사로 전송됩니다.

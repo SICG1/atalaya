@@ -222,7 +222,7 @@ class Detection(unittest.TestCase):
     def test_no_request_can_freeze_it(self):
         hostile = ["/?q=union" + "/**/" * 2000, "/" + "<svg " * 1600, "/" + "../" * 2700, "/?q=" + "'or" * 2700,
                    "/?q=1 or " * 900, "/?q=" + "union(" * 1300, "/?q=" + "%252e" * 1600, "/?q=" + "{{ " * 2700,
-                   "/phpunit/" * 900, "/setup.cgi?" * 700, "/?q=<script " * 700, "/.claude/" + "a." * 4000,
+                   "/phpunit/" * 900, "/setup.cgi?" * 700, "/?q=<script " * 700, "/.cursor/" + "a." * 4000,
                    "(){" + " " * 8000, '" 200 1 "' * 900, "\\x22" * 24000, '"' * 8000]
         d = Detector(RULES)
         for path in hostile:
@@ -298,7 +298,7 @@ class Guarding(unittest.TestCase):
     def test_strange_characters_do_not_stop_it(self):
         out = io.TextIOWrapper(io.BytesIO(), encoding="latin-1")
         g = watch.Guard(Detector(RULES), False, out)
-        g.handle(g.detector.feed(ev("/.claude/\u6f22")))
+        g.handle(g.detector.feed(ev("/.cursor/\u6f22")))
 
 
 class Crawlers(unittest.TestCase):

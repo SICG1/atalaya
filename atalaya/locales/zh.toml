@@ -50,7 +50,7 @@ programs = "列出存在已知漏洞的已安装程序；会查询 osv.dev 和 g
 no_programs = "程序检查仅支持 Debian 和 Ubuntu"
 programs_summary = "{n} 个程序存在已知漏洞，{u} 个已有更新，{k} 个的漏洞正被利用"
 only_watched = "其他服务器的日志只能监视：要封锁，请在该服务器上运行 Atalaya"
-mcp = "让 Claude 等助手通过 MCP 读取警报；只能读取"
+mcp = "让助手通过 MCP 读取警报；只能读取"
 nginx_login = "该地址已无法访问网站，但服务器入口仍未关闭：请添加 --wall nftables"
 wall = "代替 nftables 执行封锁的地方，例如 apache=/etc/apache2/conf-enabled/atalaya.conf；可重复使用。参见：atalaya connectors"
 connectors = "列出可以通知和可以封锁的地方"

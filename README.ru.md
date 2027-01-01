@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="версия 0.5.0" src="https://img.shields.io/badge/версия-0.5.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="версия 0.5.1" src="https://img.shields.io/badge/версия-0.5.1-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="зависимости нет" src="https://img.shields.io/badge/зависимости-нет-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="языки 10" src="https://img.shields.io/badge/языки-10-3f9c97"></a>
@@ -90,12 +90,12 @@ python3 -m atalaya programs
 
 ## Спросите своего ассистента
 
-Claude или другой ассистент с MCP читает оповещения и отвечает на вопросы, например: вошёл ли кто-нибудь на сервер этой ночью?
+Любой ассистент с MCP читает оповещения и отвечает на вопросы, например: вошёл ли кто-нибудь на сервер этой ночью? Добавьте в него одну из двух последних команд как сервер MCP:
 
 ```bash
 pipx install git+https://github.com/SICG1/atalaya
-claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
-claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+atalaya mcp --db /path/to/atalaya.db
+ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 ```
 
 Вторая команда использует панель этого компьютера, третья — панель сервера по SSH. Ассистент может только читать: он не блокирует, не закрывает оповещения и не меняет базу. Страницы и имена, которые он читает, написаны атакующими, поэтому проверяйте, прежде чем действовать. Прочитанное отправляется компании, которая предоставляет ассистента.

@@ -1,4 +1,4 @@
-"""Let an assistant such as Claude read the alerts, through the Model Context Protocol. It can only read."""
+"""Let an assistant read the alerts, through the Model Context Protocol. It can only read."""
 import json
 import sys
 import time

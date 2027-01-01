@@ -50,7 +50,7 @@ programs = "listet installierte Programme mit bekannten Lücken; fragt osv.dev u
 no_programs = "die Programmprüfung funktioniert nur unter Debian und Ubuntu"
 programs_summary = "{n} Programme mit bekannten Lücken, {u} mit bereiter Aktualisierung, {k} mit ausgenutzten Lücken"
 only_watched = "das Protokoll eines anderen Servers wird nur überwacht: Zum Sperren Atalaya dort starten"
-mcp = "lässt einen Assistenten wie Claude die Warnungen über MCP lesen; nur lesend"
+mcp = "lässt einen Assistenten die Warnungen über MCP lesen; nur lesend"
 nginx_login = "die Website ist für diese Adresse gesperrt, der Zugang zum Server aber nicht: --wall nftables hinzufügen"
 wall = "wo statt nftables gesperrt wird, etwa apache=/etc/apache2/conf-enabled/atalaya.conf; für mehrere wiederholen. Siehe: atalaya connectors"
 connectors = "zeigt, wem gemeldet und wo gesperrt werden kann"

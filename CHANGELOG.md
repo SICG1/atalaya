@@ -1,12 +1,17 @@
 # Changelog
 
+## 0.5.1 (31 December 2026)
+
+- In the journal, `sudo` is believed only under its own name. Somebody with an account on the server could use it to pretend to be SSH and raise false alarms.
+- The guide explains how to connect any assistant with MCP.
+
 ## 0.5.0 (31 December 2026)
 
 - Watches the server too: passwords tried over SSH, who enters after many failures, new accounts and administrators.
 - `--files` tells which files are added, changed or deleted, and raises the alarm for a program among the uploads.
 - `--programs` lists installed programs with known flaws, on Debian and Ubuntu.
 - Reads the log of other servers with `ssh://server/path`, and the system journal with `journal:`.
-- `atalaya mcp` lets an assistant such as Claude read the alerts. It cannot change anything.
+- `atalaya mcp` lets an assistant read the alerts. It cannot change anything.
 - In the journal, only the system itself can announce a login or a new account.
 - 40 places to tell and 16 where to block, each one in a short file: `atalaya connectors`, `--notify` and `--wall`, which can be repeated.
 - Reads 19 kinds of log, also from Docker, Podman, Kubernetes and CloudWatch.

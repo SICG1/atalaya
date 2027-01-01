@@ -149,15 +149,13 @@ atalaya unblock 203.0.113.9 --wall nftables --wall cloudflare=ZONE
 
 ## Assistants
 
-Any assistant that supports MCP can read the alerts, and nothing else. This is the command for some of them:
+Any assistant that supports MCP can read the alerts, and nothing else. Add this command to it, as an MCP server that runs on your computer:
 
 ```text
-claude mcp add atalaya -- atalaya mcp --db /path/atalaya.db
-codex mcp add atalaya -- atalaya mcp --db /path/atalaya.db
-gemini mcp add atalaya atalaya mcp --db /path/atalaya.db
+atalaya mcp --db /path/to/atalaya.db
 ```
 
-For Visual Studio Code, Cursor and others, the command is `atalaya` and its arguments are `mcp --db /path/atalaya.db`. We tested it with Claude Code 2.1.346 and with the MCP Inspector.
+If it asks for the command and the arguments apart, the command is `atalaya` and the arguments are `mcp --db /path/to/atalaya.db`. We tested it with the MCP Inspector.
 
 ## Add another one
 

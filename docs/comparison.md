@@ -53,7 +53,7 @@ We installed the manager of Wazuh 4.14.12 from its official image in an isolated
 - **Most of the 165 alerts are not mistakes in the rules.** 161 are level 5 notices about pages that failed, and Wazuh does not block for them.
 - **Time.** We wrote one attack at a time and measured until the notice was in the output, and until the response started: a script in Wazuh, the `deny` file in Atalaya. Ten attacks for Wazuh, twelve for Atalaya. Wazuh reads each log every two seconds by default. With `logcollector.loop_timeout=1` it was faster, although two of the ten notices took more than four seconds to be written.
 
-**Feature by feature, with Atalaya 0.5.0.** We read the documentation of Wazuh; we did not measure these.
+**Feature by feature, with Atalaya 0.5.1.** We read the documentation of Wazuh; we did not measure these.
 
 | | Atalaya | Wazuh |
 |---|---|---|

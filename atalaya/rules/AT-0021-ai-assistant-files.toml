@@ -12,7 +12,7 @@ detects = [
   '''/.codex/auth.json''',
 ]
 ignores = [
-  '''/blog/claude-3''',
+  '''/blog/cursor-3''',
   '''/docs/mcp''',
   '''/cursor/hand.png''',
   '''/mcp.json-schema''',

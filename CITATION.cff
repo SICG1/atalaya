@@ -6,7 +6,7 @@ authors:
   - family-names: "Cifuentes Gómez"
     given-names: "Sebastián Ignacio"
     alias: SICG1
-version: 0.5.0
+version: 0.5.1
 date-released: 2026-12-31
 license: MIT
 repository-code: "https://github.com/SICG1/atalaya"

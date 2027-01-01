@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="バージョン 0.5.0" src="https://img.shields.io/badge/バージョン-0.5.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="バージョン 0.5.1" src="https://img.shields.io/badge/バージョン-0.5.1-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="依存 なし" src="https://img.shields.io/badge/依存-なし-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="言語 10" src="https://img.shields.io/badge/言語-10-3f9c97"></a>
@@ -90,12 +90,12 @@ python3 -m atalaya programs
 
 ## アシスタントに尋ねる
 
-Claude や MCP 対応のほかのアシスタントが警告を読み、「昨夜サーバーに侵入した人はいますか」のような質問に答えます。
+MCP 対応のアシスタントが警告を読み、「昨夜サーバーに侵入した人はいますか」のような質問に答えます。最後の 2 つのコマンドのどちらかを MCP サーバーとして追加してください。
 
 ```bash
 pipx install git+https://github.com/SICG1/atalaya
-claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
-claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+atalaya mcp --db /path/to/atalaya.db
+ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 ```
 
 2 番目のコマンドはこのコンピューターのパネル、3 番目は SSH 経由でサーバーのパネルを使います。アシスタントは読み取り専用です。遮断も、警告の終了も、データの変更もしません。読み取るページや名前は攻撃者が書いたものなので、行動する前に確認してください。読み取った内容は、アシスタントを提供する会社に送られます。

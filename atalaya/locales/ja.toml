@@ -50,7 +50,7 @@ programs = "既知の欠陥があるプログラムを一覧表示します。os
 no_programs = "プログラムの確認は Debian と Ubuntu でのみ動作します"
 programs_summary = "既知の欠陥があるプログラム {n} 件、更新あり {u} 件、悪用中の欠陥 {k} 件"
 only_watched = "別のサーバーのログは見張るだけです。遮断するにはそのサーバーで Atalaya を実行してください"
-mcp = "Claude などのアシスタントが MCP で警告を読めるようにします。読み取り専用です"
+mcp = "アシスタントが MCP で警告を読めるようにします。読み取り専用です"
 nginx_login = "サイトは閉じましたが、サーバーの入口は開いたままです。--wall nftables を追加してください"
 wall = "nftables の代わりに遮断する場所。例: apache=/etc/apache2/conf-enabled/atalaya.conf。複数指定できます。参照: atalaya connectors"
 connectors = "通知できる先と遮断できる場所を表示します"

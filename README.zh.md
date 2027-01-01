@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="版本 0.5.0" src="https://img.shields.io/badge/版本-0.5.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="版本 0.5.1" src="https://img.shields.io/badge/版本-0.5.1-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="依赖 无" src="https://img.shields.io/badge/依赖-无-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="语言 10" src="https://img.shields.io/badge/语言-10-3f9c97"></a>
@@ -90,12 +90,12 @@ python3 -m atalaya programs
 
 ## 向您的助手提问
 
-Claude 或其他支持 MCP 的助手可以读取警报，并回答这样的问题：昨晚有人进入服务器吗？
+任何支持 MCP 的助手都可以读取警报，并回答这样的问题：昨晚有人进入服务器吗？请将最后两条命令之一作为 MCP 服务器添加到助手中：
 
 ```bash
 pipx install git+https://github.com/SICG1/atalaya
-claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
-claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+atalaya mcp --db /path/to/atalaya.db
+ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 ```
 
 第二条命令使用本机的面板，第三条通过 SSH 使用服务器上的面板。助手只能读取：不会封禁、不会关闭警报，也不会修改数据库。它读到的页面和名称由攻击者写成，请先核实再行动。它读到的内容会发送给提供该助手的公司。

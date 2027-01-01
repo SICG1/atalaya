@@ -50,7 +50,7 @@ programs = "lista os programas instalados com falhas conhecidas; consulta osv.de
 no_programs = "a verificação de programas só funciona no Debian e no Ubuntu"
 programs_summary = "{n} programas com falhas conhecidas, {u} com atualização pronta, {k} com falhas em uso por atacantes"
 only_watched = "o registro de outro servidor só é vigiado: para bloquear, execute o Atalaya lá"
-mcp = "permite que um assistente como o Claude leia os alertas, com MCP; só pode ler"
+mcp = "permite que um assistente leia os alertas, com MCP; só pode ler"
 nginx_login = "o site ficou fechado para esse endereço, mas não a entrada do servidor: adicione --wall nftables"
 wall = "onde bloquear em vez do nftables, como apache=/etc/apache2/conf-enabled/atalaya.conf; repita para vários. Veja: atalaya connectors"
 connectors = "mostra a quem pode avisar e onde pode bloquear"

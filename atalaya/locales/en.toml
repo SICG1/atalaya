@@ -50,7 +50,7 @@ programs = "list installed programs with known flaws; it asks osv.dev and github
 no_programs = "checking programs only works on Debian and Ubuntu"
 programs_summary = "{n} programs with known flaws, {u} with an update ready, {k} with flaws that attackers are using"
 only_watched = "a log from another server is only watched: run Atalaya there to block"
-mcp = "let an assistant such as Claude read the alerts, with MCP; it can only read"
+mcp = "let an assistant read the alerts, with MCP; it can only read"
 nginx_login = "the website is closed to it, but not the door of the server: add --wall nftables"
 wall = "where to block instead of nftables, such as apache=/etc/apache2/conf-enabled/atalaya.conf; repeat it for several. See: atalaya connectors"
 connectors = "list the places that it can tell and where it can block"

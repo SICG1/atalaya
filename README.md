@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencies none" src="https://img.shields.io/badge/dependencies-none-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="languages 10" src="https://img.shields.io/badge/languages-10-3f9c97"></a>
@@ -39,7 +39,7 @@ It reads 19 kinds of log, tells 40 places and blocks in 16, several at once. Eac
 | **Tells your SIEM** | Splunk, Elasticsearch, OpenSearch, Loki, Graylog, Datadog, New Relic, Sumo Logic, Better Stack, Axiom, OpenTelemetry, and by syslog QRadar, ArcSight, Microsoft Sentinel, FortiSIEM and Wazuh |
 | **Opens cases** | TheHive, DFIR-IRIS, MISP, Jira, GitHub, GitLab, Linear |
 | **Blocks in** | nftables, nginx, Apache, HAProxy, Caddy, ipset, ufw, firewalld, Fail2ban, CrowdSec, pf, Windows Firewall, Cloudflare, AWS WAF, OPNsense, and a list that FortiGate, Palo Alto Networks, Check Point and pfSense can read |
-| **Answers** | Claude and any other assistant with MCP |
+| **Answers** | Any assistant with MCP |
 
 Not all of them were tested with the real service. [docs/connectors.md](docs/connectors.md) says which ones were, and how to write each one.
 
@@ -148,12 +148,12 @@ Limits: a file that appears and disappears within a minute is not seen, and whoe
 
 ## Ask your assistant
 
-Claude, or another assistant with MCP, reads the alerts and answers questions such as: did anybody enter the server last night?
+Any assistant with MCP reads the alerts and answers questions such as: did anybody enter the server last night? Add one of the last two commands to it, as an MCP server:
 
 ```bash
 pipx install git+https://github.com/SICG1/atalaya
-claude mcp add atalaya -- atalaya mcp --db "$PWD/atalaya.db"
-claude mcp add atalaya-web1 -- ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
+atalaya mcp --db /path/to/atalaya.db
+ssh you@your-server atalaya mcp --db /opt/atalaya/atalaya.db
 ```
 
 The second command uses the panel of this computer, and the third the one of a server over SSH. The assistant can only read: it does not block, close alerts or change the database. Two things to know:
@@ -279,7 +279,7 @@ Report it in private and enter the [hall of fame](HALL_OF_FAME.md). What counts,
 
 ## Versions
 
-The current version is **0.5.0**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
+The current version is **0.5.1**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
 
 ## How it is made
 
