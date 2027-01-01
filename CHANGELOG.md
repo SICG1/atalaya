@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2 (31 December 2026)
+
+- An incomplete event of the network sensor no longer stops the watch.
+- An alert whose sender may be false no longer adds up with other signs, the name of a program cannot make an attack count less, and a block of IPv6 never includes an address of this computer.
+
 ## 0.8.1 (31 December 2026)
 
 - With the network sensor, a false address can no longer have its real owner blocked, and neither can a link with attacks left for a search engine.

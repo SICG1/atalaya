@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="バージョン 0.8.1" src="https://img.shields.io/badge/バージョン-0.8.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="バージョン 0.8.2" src="https://img.shields.io/badge/バージョン-0.8.2-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="依存 なし" src="https://img.shields.io/badge/依存-なし-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="言語 10" src="https://img.shields.io/badge/言語-10-3f9c97"></a>

@@ -204,7 +204,7 @@ class Guard:
         if self.detector.allowed(d.source):       # a person can ask to block any address
             return {"applied": False, "why": "allowed"}
         net = ipaddress.ip_network(d.source)
-        if network.ours(str(net.network_address)) or any(net.version == n.version and net.subnet_of(n) for n in INTERNAL):
+        if network.touches_ours(net) or any(net.version == n.version and net.subnet_of(n) for n in INTERNAL):
             return {"applied": False, "why": t("internal")}
         if len(self.applied) >= MAX_PER_HOUR:
             return {"applied": False, "why": t("cap", n=MAX_PER_HOUR)}

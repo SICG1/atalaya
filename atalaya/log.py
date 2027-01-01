@@ -171,7 +171,7 @@ def _parse_json(line, inside=False):
             path += "?" + query.removeprefix("?")
         status = int(_first(d, f["status"]) or 0)
         agent, referer = (str(_first(d, f.get(x, ()))) for x in ("agent", "referer"))
-    except (ValueError, TypeError, AttributeError, RecursionError, OverflowError):
+    except (LookupError, ValueError, TypeError, AttributeError, RecursionError, OverflowError):
         return None
     if not path:
         return None

@@ -13,7 +13,6 @@ INFECTED = {"a network trojan was detected", "malware command and control activi
             "crypto currency mining activity detected", "targeted malicious activity was detected", "successful credential theft detected",
             "exploit kit activity detected"}
 SERIOUS = 2         # from 1 to 3; the third kind is mostly search engines and common programs
-SPOOFABLE = "spoofable"
 CURIOUS = ("ET INFO ", "ET POLICY ", "ET HUNTING ", "SURICATA ")       # curl, a strange packet: nobody is attacking
 
 
@@ -34,6 +33,12 @@ def _ours():
 def ours(address):
     ip = ipaddress.ip_address(address)
     return any(ip.version == n.version and ip in n for n in _ours())
+
+
+
+def touches_ours(net):
+    """A block of this network would also close the way to one of your computers."""
+    return any(net.version == n.version and net.overlaps(n) for n in _ours())
 
 
 def read(d):
@@ -66,5 +71,5 @@ def read(d):
         return ("@" + client, "NETWORK", "inside: " + text, "", "") if ours(server) else None
     # Any server answers the first packet of a false address. Only who received that answer can go on and speak a protocol.
     talked = d.get("proto") == "TCP" and flow.get("pkts_toclient", 0) > 0 and d.get("app_proto") not in (None, "", "failed")
-    return client, "NETWORK", text, *(str((d.get("http") or {}).get("http_user_agent", "")) if talked else SPOOFABLE,
-                                     f"{d.get('flow_id')}/{d.get('tx_id', 0)}")
+    return (client, "NETWORK" if talked else "UNCONFIRMED", text, str((d.get("http") or {}).get("http_user_agent", "")),
+            f"{d.get('flow_id')}/{d.get('tx_id', 0)}")

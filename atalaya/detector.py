@@ -6,7 +6,6 @@ from functools import lru_cache
 
 from . import crawlers, flaws, i18n
 from .addresses import Lookup
-from .network import SPOOFABLE
 from .rules import HOST_FIELDS, LOGIN_COUNTERS
 
 WINDOW = 600        # seconds that a signal is remembered
@@ -101,7 +100,7 @@ class Detector:
             self._count(s, "known_address", e.source, e.time)
         if e.method == "LOGIN":
             return self._login(e, s)
-        if e.method in ("NETWORK", "SCAN"):
+        if e.method in ("NETWORK", "UNCONFIRMED", "SCAN"):
             return self._network(e, s)
 
         agent = self._by_agent(e.agent) if len(e.agent) < 600 else self._agent_matches(e.agent)
@@ -162,7 +161,7 @@ class Detector:
                 del s.alerts[next(iter(s.alerts))]
             self._count(s, "network_alerts", name, e.time)
             # A page of another site can make a browser send attacks, and the sender of a lonely packet may be false.
-            if e.agent != SPOOFABLE and not BROWSER.search(e.agent):
+            if e.method == "NETWORK" and not BROWSER.search(e.agent):
                 # One request can raise many alerts. A search engine follows the links with attacks that others leave for it.
                 self._suspect(s, "network_attacks", e.referer, e, crawlers.verifiable(e.agent))
         self._counters(e, s)
@@ -271,6 +270,8 @@ class Detector:
         families = {v[1] for v in signals}
         if not any(abs(now - t) <= WINDOW for t in s.counters.get("program_flaws", {}).values()):
             families.discard("published-flaw")     # only from a browser: any page can make it ask for that
+        if not any(abs(now - t) <= WINDOW for t in s.counters.get("network_attacks", {}).values()):
+            families.discard("attack-network")     # the address may be false, or it is a browser
         paths = [t for t in s.counters.get("suspicious_paths", {}).values() if abs(now - t) <= WINDOW]
         attack = len(families) >= FAMILIES and any(f.startswith("attack-") for f in families)
         if attack and "known" in families:

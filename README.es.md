@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="versión 0.8.1" src="https://img.shields.io/badge/versión-0.8.1-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="versión 0.8.2" src="https://img.shields.io/badge/versión-0.8.2-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencias ninguna" src="https://img.shields.io/badge/dependencias-ninguna-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="idiomas 10" src="https://img.shields.io/badge/idiomas-10-3f9c97"></a>
@@ -307,7 +307,7 @@ Infórmela en privado y entre al [muro de la fama](HALL_OF_FAME.md). Qué cuenta
 
 ## Versiones
 
-La versión actual es **0.8.1**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
+La versión actual es **0.8.2**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
 
 ## Cómo está hecha
 

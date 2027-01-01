@@ -1,5 +1,9 @@
+import copy
+import ipaddress
 import json
+import random
 import unittest
+from unittest import mock
 
 from atalaya import log, network, rules, watch
 from atalaya.detector import Detector
@@ -45,6 +49,20 @@ class Network(unittest.TestCase):
         self.d = Detector(rules.load(), impostor=lambda source, agent: True)
         self.assertIn("block", [x[1] for x in self.feed(*lines) if x], "the DNS says that it is not Bing")
 
+    def test_the_name_of_the_program_changes_nothing(self):
+        self.assertIn("block", [x[1] for x in self.feed(*(eve(t=i, http={"http_user_agent": "spoofable"}) for i in range(4))) if x])
+
+    def test_an_alert_without_proof_does_not_add_up(self):
+        web = [eve("http", t=i, http={"url": f"/a{i}?a=1+UNION+SELECT+1,2", "http_method": "GET", "status": 200, "http_user_agent": "curl/8"}) for i in range(3)]
+        self.assertNotIn("block", [x[1] for x in self.feed(eve(proto="UDP", app_proto="failed"), *web) if x])
+
+    def test_it_never_blocks_a_network_with_one_of_its_computers(self):
+        mine = [ipaddress.ip_network("2001:db8:1::5"), ipaddress.ip_network("198.51.100.0/24")]
+        with mock.patch.object(network, "_ours", lambda: mine):
+            self.assertTrue(network.touches_ours(ipaddress.ip_network("2001:db8:1::/64")))
+            self.assertTrue(network.touches_ours(ipaddress.ip_network("198.51.100.7")))
+            self.assertFalse(network.touches_ours(ipaddress.ip_network("2001:db8:2::/64")))
+
     def test_an_infected_computer(self):
         home = dict(client=PC, server=OUT, name="ET MALWARE Example", category="Malware Command and Control Activity Detected")
         told = ("@" + PC, "alarm", ["AT-0092"])
@@ -78,6 +96,22 @@ class Network(unittest.TestCase):
         self.assertEqual(watch.command("network:/srv/eve.json")[1][-1], "/srv/eve.json")
         with self.assertRaises(ValueError):
             watch.command("network:--help")
+
+    def test_events_with_pieces_missing(self):
+        """Whatever arrives, it goes on watching."""
+        chance, whole = random.Random(7), [json.loads(x) for x in (eve(), eve("flow"), eve("http", http={"url": "/a", "http_method": "GET", "status": 200}))]
+        for _ in range(4000):
+            d = copy.deepcopy(chance.choice(whole))
+            for _ in range(chance.randint(1, 3)):
+                place = chance.choice([d, *(v for v in d.values() if isinstance(v, dict))])
+                if place:
+                    key = chance.choice(list(place))
+                    if chance.random() < .5:
+                        del place[key]
+                    else:
+                        place[key] = chance.choice((None, "", "x", -1, 10**30, [], {}, [1], {"a": 1}, True, 1.5, "::1", "999.1.1.1"))
+            if event := log.parse(json.dumps(d)):
+                self.d.feed(event)
 
     def test_broken_events(self):
         for line in ('{"event_type": "alert", "src_ip": "x", "dest_ip": "10.0.0.1", "timestamp": "a", "alert": {"signature": "a", "severity": 1}}',
