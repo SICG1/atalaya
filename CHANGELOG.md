@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0
+## 0.5.0 (31 December 2026)
 
 - Watches the server too: passwords tried over SSH, who enters after many failures, new accounts and administrators.
 - `--files` tells which files are added, changed or deleted, and raises the alarm for a program among the uploads.
