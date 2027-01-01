@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 (31 December 2026)
+
+- **Update, please.** A request with an invented method, such as `SCAN` or `LOGIN` instead of `GET`, was not looked at by the rules for websites. Now it is.
+
 ## 0.8.2 (31 December 2026)
 
 - An incomplete event of the network sensor no longer stops the watch.

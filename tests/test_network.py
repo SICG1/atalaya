@@ -52,6 +52,15 @@ class Network(unittest.TestCase):
     def test_the_name_of_the_program_changes_nothing(self):
         self.assertIn("block", [x[1] for x in self.feed(*(eve(t=i, http={"http_user_agent": "spoofable"}) for i in range(4))) if x])
 
+    def test_the_method_cannot_pass_for_an_event_of_ours(self):
+        attack = "/?a=1+UNION+SELECT+1,2"
+        for kind in log.KINDS:
+            for line in (f'203.0.113.9 - - [31/Dec/2026:20:00:00 -0300] "{kind} {attack} HTTP/1.1" 200 9 "-" "curl/8"',
+                         eve("http", http={"url": attack, "http_method": kind, "status": 200, "http_user_agent": "curl/8"}),
+                         f"2026-12-31 20:00:00 10.0.0.1 {kind} /a {attack[2:]} 443 - 203.0.113.9 curl/8 - 200 0 0 1"):
+                self.setUp()
+                self.assertEqual(self.feed(line)[0][2], ["AT-0030"], line)
+
     def test_an_alert_without_proof_does_not_add_up(self):
         web = [eve("http", t=i, http={"url": f"/a{i}?a=1+UNION+SELECT+1,2", "http_method": "GET", "status": 200, "http_user_agent": "curl/8"}) for i in range(3)]
         self.assertNotIn("block", [x[1] for x in self.feed(eve(proto="UDP", app_proto="failed"), *web) if x])

@@ -37,6 +37,12 @@ class Event(NamedTuple):
 
 
 NOTHING = Event("", 0.0, "", "", 0, "")      # it was read, and it says nothing for Atalaya
+KINDS = frozenset(("LOGIN", "SYSTEM", "FILE", "PROGRAM", "SCAN", "NETWORK", "UNCONFIRMED"))    # what is not a web request
+
+
+def _verb(method):
+    """The client writes the method: it must not pass for one of our own kinds of event, which other rules look at."""
+    return "HTTP " + method if method in KINDS else method
 
 
 # A line of the system log: when, server, program and text.
@@ -176,7 +182,7 @@ def _parse_json(line, inside=False):
     if not path:
         return None
     path, agent, referer = (_ends(x) for x in (path, agent, referer))
-    return Event(source, time, method, clean_path(path), status, agent, clean_path(referer),
+    return Event(source, time, _verb(method), clean_path(path), status, agent, clean_path(referer),
                  address if "/" in source else "")
 
 
@@ -253,7 +259,7 @@ def _web(address, time, method, url, status, agent, referer):
         source = source_of(address)
     except ValueError:
         return None
-    return Event(source, time, method, clean_path(_ends(url)), int(status), _ends(agent), clean_path(_ends(referer)),
+    return Event(source, time, _verb(method), clean_path(_ends(url)), int(status), _ends(agent), clean_path(_ends(referer)),
                  address if "/" in source else "")
 
 
@@ -338,5 +344,5 @@ def _access(line):
     request, agent, referer = (_ends(unescape(x or "")) for x in (request, agent, referer))
     method, _, rest = request.partition(" ")
     path = rest.rsplit(" HTTP/", 1)[0] if rest else request
-    return Event(source, time, method, clean_path(path), int(status), agent, clean_path(referer),
+    return Event(source, time, _verb(method), clean_path(path), int(status), agent, clean_path(referer),
                  address if "/" in source else "")
