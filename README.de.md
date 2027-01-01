@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="Version 0.6.0" src="https://img.shields.io/badge/Version-0.6.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="Version 0.7.0" src="https://img.shields.io/badge/Version-0.7.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="Abhängigkeiten keine" src="https://img.shields.io/badge/Abhängigkeiten-keine-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="Sprachen 10" src="https://img.shields.io/badge/Sprachen-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="Regeln 45" src="https://img.shields.io/badge/Regeln-45-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="Regeln 49" src="https://img.shields.io/badge/Regeln-49-ff7a5c"></a>
 <a href="LICENSE"><img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="Bug Bounty Ruhmeshalle" src="https://img.shields.io/badge/Bug%20Bounty-Ruhmeshalle-b7770d"></a>
 </p>

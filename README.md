@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencies none" src="https://img.shields.io/badge/dependencies-none-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="languages 10" src="https://img.shields.io/badge/languages-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="rules 45" src="https://img.shields.io/badge/rules-45-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="rules 49" src="https://img.shields.io/badge/rules-49-ff7a5c"></a>
 <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="bug bounty hall of fame" src="https://img.shields.io/badge/bug%20bounty-hall%20of%20fame-b7770d"></a>
 </p>
@@ -211,6 +211,18 @@ Atalaya was the only one that blocked nobody in the ordinary traffic. Of the fiv
 
 Wazuh covers far more: Windows and macOS, dozens of kinds of logs, configuration checks and compliance reports. Atalaya does not replace it. We chose part of our rules looking at some of these logs, so the first two rows favour us. [How we measured](docs/comparison.md#next-to-wazuh).
 
+**Next to Suricata.** Suricata 8.0.9 with its 53,338 open rules, receiving the same requests as network traffic.
+
+| | Atalaya | Suricata 8.0.9 |
+|---|---|---|
+| Offensive tools noticed, of 30 | **26** | 23 |
+| Ordinary traffic, 1,753 addresses | **1 notice** | 166 alerts about 39 addresses |
+| Memory | **36 MB** | 604 MB |
+| Attacks inside HTTPS | **yes**, it reads the log | only if something else decrypts them |
+| Protocols | web and SSH | **dozens** |
+
+Suricata watches the whole network, and Atalaya one server and its website. They go well together: Atalaya also reads its alerts. [The detailed table](docs/comparison.md#next-to-suricata).
+
 <details>
 <summary><b>Twelve other projects, feature by feature</b></summary>
 
@@ -267,7 +279,7 @@ These products do things that Atalaya does not: they stop a request before it ar
 |---|---|
 | Eight real tools against a test site, one short run each | All blocked. Six on the first request, dirsearch on the 17th, Nikto on the 37th |
 | 10,000 real requests to a public site (2015) | 0 blocked, 1 notice |
-| 237,184 real requests to another public site (2017 to 2022) | 149 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
+| 237,184 real requests to another public site (2017 to 2022) | 173 blocks. We read them all and every one was probing or attacking. Repeat it with `tests/real_traffic.py` |
 | nginx 1.24 behind a proxy, with `--nginx` | Four attackers got 403, the visitor kept getting the page, and unblocking worked |
 | 30 offensive tools against a local server, one run each with small lists | 22 blocked, 4 noticed (Arjun, Dalfox, dirsearch and a Metasploit scanner) and 4 not told apart from a visitor, because they only made one to three ordinary requests (EyeWitness, GoSpider, hakrawler and katana) |
 | From the attack to the block, with nginx | 26 milliseconds in the middle case, 34 in the worst of twenty |
@@ -287,7 +299,7 @@ Report it in private and enter the [hall of fame](HALL_OF_FAME.md). What counts,
 
 ## Versions
 
-The current version is **0.6.0**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
+The current version is **0.7.0**. The changes of each one are in [CHANGELOG.md](CHANGELOG.md). A new version is only published if it detects no later and raises no more false alarms than the last one.
 
 ## How it is made
 
@@ -295,7 +307,7 @@ The current version is **0.6.0**. The changes of each one are in [CHANGELOG.md](
 |---|---|
 | Engine, 3,000 lines | Python, standard library only |
 | Panel | JavaScript, HTML and CSS, without frameworks |
-| 45 rules and 10 languages | TOML, one file each |
+| 49 rules and 10 languages | TOML, one file each |
 | 38,400 published flaws | One table, [flaws.tsv](atalaya/flaws.tsv) |
 | Alerts | SQLite |
 

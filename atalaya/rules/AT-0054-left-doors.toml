@@ -1,0 +1,19 @@
+id = "AT-0054"
+title = "Looks for a door that another attacker left"
+family = "attack-component"
+action = "observe"
+technique = "T1505.003"
+field = "path"
+pattern = '''/(c99|r57|b374k|wso\d*|alfa(shell|_data)?|indoxploit|webshell|phpspy|90sec|antsword|behinder|godzilla|chopper|filesman|mini-?shell|cmd|up?shell)\.(php\d?|phtml|aspx?|jspx?)([?/]|$)|\.(asp|aspx|php|jsp);[\w.-]*\.(jpe?g|gif|png|txt)([?/]|$)|\.(jpe?g|gif|png|ico)/\.?[\w-]*\.php([?]|$)'''
+detects = [
+  '''//plus/90sec.php''',
+  '''/images/check.asp;.jpg''',
+  '''/uploads/a.jpg/x.php''',
+]
+ignores = [
+  '''/shell/index.php''',
+  '''/blog/c99-standard.html''',
+  '''/images/a.jpg''',
+  '''/cmd/''',
+  '''/index.php?file=a.jpg''',
+]

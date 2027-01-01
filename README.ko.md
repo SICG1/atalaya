@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="버전 0.6.0" src="https://img.shields.io/badge/버전-0.6.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="버전 0.7.0" src="https://img.shields.io/badge/버전-0.7.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="의존성 없음" src="https://img.shields.io/badge/의존성-없음-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="언어 10" src="https://img.shields.io/badge/언어-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="규칙 45" src="https://img.shields.io/badge/규칙-45-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="규칙 49" src="https://img.shields.io/badge/규칙-49-ff7a5c"></a>
 <a href="LICENSE"><img alt="라이선스 MIT" src="https://img.shields.io/badge/라이선스-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="버그 바운티 명예의 전당" src="https://img.shields.io/badge/버그%20바운티-명예의%20전당-b7770d"></a>
 </p>

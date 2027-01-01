@@ -1,10 +1,18 @@
 # Changelog
 
+## 0.7.0 (31 December 2026)
+
+- New rules for famous flaws of VPNs, firewalls and routers, of business programs and of web platforms, and for the doors that other attackers left.
+- Finds code hidden in the name of the program and in the referring page, and more forgotten keys and backups.
+- In 150 days of real traffic it blocks 173 addresses, 44 more than 0.5.1. We read every one, and none was an ordinary visitor.
+- The table of published flaws understands other ways to write the same page, and a page on another site can no longer use it to have a visitor blocked.
+- Compared with Suricata, in [docs/comparison.md](docs/comparison.md#next-to-suricata).
+
 ## 0.6.0 (31 December 2026)
 
 - Knows the page of 38,400 published flaws, among them those of 5,700 WordPress plugins. The alert gives the number of the flaw and says if attackers are using it.
 - Blocks who tries published flaws of several products that the site does not have.
-- In 150 days of real traffic it blocks 17 more attackers than 0.5.1, and we read every one. Each request costs half a microsecond more.
+- In 150 days of real traffic it blocks 20 more attackers than 0.5.1, and we read every one. Each request costs half a microsecond more.
 
 ## 0.5.1 (31 December 2026)
 

@@ -1,0 +1,27 @@
+id = "AT-0053"
+title = "Tries a famous flaw of a web platform"
+family = "attack-component"
+action = "observe"
+technique = "T1190"
+field = "path"
+pattern = '''/setup/setupadministrator\.action|/pages/createpage-entervariables\.action|/json/setup-restore\.action|/app/rest/users/id:1/tokens|/securityrealm/user/\w+/descriptorbyname/|/wls-wsat/\w+porttype|/_async/asyncresponseservice|/console/css/.{0,20}console\.portal|/ccversion/version|/fileupload/toolsany|/druid/indexer/v1/sampler|/invoker/(ejb|jmx)invokerservlet|/jbossmq-httpil/|/cfide/adminapi/|/actuator/gateway/routes|[?&].{0,10}[-\xad\ufffd]d.{0,3}(allow_url_include|auto_prepend_file)|/user/(password|register)\?.{0,200}\[#(post_render|type|markup)\]'''
+detects = [
+  '''/setup/setupadministrator.action''',
+  '''/app/rest/users/id:1/tokens/RPC2''',
+  '''/securityRealm/user/admin/descriptorByName/a''',
+  '''/wls-wsat/CoordinatorPortType''',
+  '''/console/css/%252e%252e%252fconsole.portal''',
+  '''/invoker/JMXInvokerServlet''',
+  '''/php-cgi/php-cgi.exe?%ADd+allow_url_include%3d1+%ADd+auto_prepend_file%3dphp://input''',
+  '''/?-d+allow_url_include%3d1''',
+  '''/user/password?name[%23post_render][]=passthru&name[%23markup]=id''',
+]
+ignores = [
+  '''/setup/''',
+  '''/console/css/site.css''',
+  '''/actuator/health''',
+  '''/user/password?name=ana''',
+  '''/user/register''',
+  '''/docs/php.ini?allow_url_include''',
+  '''/fileupload/''',
+]

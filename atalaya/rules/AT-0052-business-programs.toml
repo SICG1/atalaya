@@ -1,0 +1,25 @@
+id = "AT-0052"
+title = "Tries a famous flaw of a business program"
+family = "attack-component"
+action = "observe"
+technique = "T1190"
+field = "path"
+pattern = '''/ctcwebservice/ctcwebservicebean|/developmentserver/metadatauploader|/ecp/default\.flt|/autodiscover\.json\?.{0,200}@.{0,200}(powershell|mapi|/ews)|/_layouts/1[56]/toolpane\.aspx|/moveitisapi/moveitisapi\.dll|/guestaccess\.aspx|/setupwizard\.aspx/|/restapi/logoncustomization|/samlresponseservlet|/vropspluginui/rest/|/analytics/telemetry/ph/api/|/webtools/control/(\w+/)?programexport|/webinterface/function/|/goanywhere/(lic/accept|images/\.\.;)|/service/extension/backup/mboximport'''
+detects = [
+  '''/CTCWebService/CTCWebServiceBean?wsdl''',
+  '''/developmentserver/metadatauploader''',
+  '''/autodiscover/autodiscover.json?@example.org/powershell/?X-Rps-CAT=a''',
+  '''/_layouts/15/ToolPane.aspx?DisplayMode=Edit''',
+  '''/SetupWizard.aspx/a''',
+  '''/ui/vropspluginui/rest/services/uploadova''',
+  '''/webtools/control/forgotPassword/ProgramExport''',
+  '''/goanywhere/images/..;/wizard/InitialAccountSetup.xhtml''',
+]
+ignores = [
+  '''/autodiscover/autodiscover.json?Email=ana@example.org&Protocol=Autodiscoverv1''',
+  '''/_layouts/15/start.aspx''',
+  '''/ecp/''',
+  '''/webtools/control/main''',
+  '''/goanywhere/auth/Login.xhtml''',
+  '''/blog/setupwizard''',
+]

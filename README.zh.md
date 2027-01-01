@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="版本 0.6.0" src="https://img.shields.io/badge/版本-0.6.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="版本 0.7.0" src="https://img.shields.io/badge/版本-0.7.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="依赖 无" src="https://img.shields.io/badge/依赖-无-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="语言 10" src="https://img.shields.io/badge/语言-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="规则 45" src="https://img.shields.io/badge/规则-45-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="规则 49" src="https://img.shields.io/badge/规则-49-ff7a5c"></a>
 <a href="LICENSE"><img alt="许可证 MIT" src="https://img.shields.io/badge/许可证-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="漏洞奖励计划 名人堂" src="https://img.shields.io/badge/漏洞奖励计划-名人堂-b7770d"></a>
 </p>

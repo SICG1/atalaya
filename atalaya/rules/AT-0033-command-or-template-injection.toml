@@ -4,8 +4,11 @@ family = "attack-command"
 action = "observe"
 technique = "T1190"
 field = "path"
-pattern = '''(?:[;|`]|&&)\s*(?:id|ls|whoami|uname|cat|curl|wget|nc|bash|sh|ping|sleep)\b(?=\s|$|[;|`&])|\$\((?:id|ls|whoami|curl|wget|sleep|cat|uname)\b|\$\{(?:jndi|env|sys):|\{\{\s*\d+\s*\*\s*\d+\s*\}\}|\$\{\s*\d+\s*\*\s*\d+\s*\}'''
+pattern = '''\b(?:eval|assert|system|passthru|shell_exec|base64_decode|file_put_contents|call_user_func(?:_array)?)\s*\(\s*(?:\\?['"]|[$@]|\w{3,40}\()|\bphpinfo\(\)|#_memberaccess|@ognl\.|\bxwork2?\.|getruntime\(\)\.exec|\bjava\.lang\.(?:runtime|processbuilder)|[?&](?:page|file|path|include|inc|input_file|template|document)=(?:https?|ftp)://.{1,200}\.(?:txt|php)\b|(?:[;|`]|&&)\s*(?:id|ls|whoami|uname|cat|curl|wget|nc|bash|sh|ping|sleep)\b(?=\s|$|[;|`&])|\$\((?:id|ls|whoami|curl|wget|sleep|cat|uname)\b|\$\{(?:jndi|env|sys):|\{\{\s*\d+\s*\*\s*\d+\s*\}\}|\$\{\s*\d+\s*\*\s*\d+\s*\}'''
 detects = [
+  '''/a.php?x=base64_decode('YQ==')''',
+  '''/%25%7b%23_memberAccess%7d''',
+  '''/dompdf.php?input_file=http:%2f%2f203.0.113.9%2fl.txt''',
   '''/p?h=$(ls)''',
   '''/p?h=1&&id''',
   '''/p?h=1;ls''',
@@ -16,6 +19,10 @@ detects = [
   '''/p?h=$(curl x)''',
 ]
 ignores = [
+  '''/docs/php/assert()''',
+  '''/man/system(3)''',
+  '''/proxy?url=https://example.org/robots.txt''',
+  '''/view?file=https://cdn.example.org/a.jpg''',
   '''/a?x=1&id=5''',
   '''/s?q=cat+food''',
   '''/s?q=price;sort=id_asc''',

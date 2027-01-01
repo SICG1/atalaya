@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dépendances aucune" src="https://img.shields.io/badge/dépendances-aucune-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="langues 10" src="https://img.shields.io/badge/langues-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="règles 45" src="https://img.shields.io/badge/règles-45-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="règles 49" src="https://img.shields.io/badge/règles-49-ff7a5c"></a>
 <a href="LICENSE"><img alt="licence MIT" src="https://img.shields.io/badge/licence-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programme de failles tableau d’honneur" src="https://img.shields.io/badge/programme%20de%20failles-tableau%20d’honneur-b7770d"></a>
 </p>

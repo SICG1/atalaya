@@ -53,7 +53,7 @@ We installed the manager of Wazuh 4.14.12 from its official image in an isolated
 - **Most of the 165 alerts are not mistakes in the rules.** 161 are level 5 notices about pages that failed, and Wazuh does not block for them.
 - **Time.** We wrote one attack at a time and measured until the notice was in the output, and until the response started: a script in Wazuh, the `deny` file in Atalaya. Ten attacks for Wazuh, twelve for Atalaya. Wazuh reads each log every two seconds by default. With `logcollector.loop_timeout=1` it was faster, although two of the ten notices took more than four seconds to be written.
 
-**Feature by feature, with Atalaya 0.6.0.** We read the documentation of Wazuh; we did not measure these.
+**Feature by feature, with Atalaya 0.7.0.** We read the documentation of Wazuh; we did not measure these.
 
 | | Atalaya | Wazuh |
 |---|---|---|
@@ -68,6 +68,53 @@ We installed the manager of Wazuh 4.14.12 from its official image in an isolated
 | What you install | one program without dependencies | manager, indexer, dashboard and agents |
 
 If you already have Wazuh, keep it and use Atalaya next to it for the website.
+
+## Next to Suricata
+
+Suricata 8.0.9 from its official package, with every active rule of Emerging Threats Open (53,338, version 11368) and its own HTTP events. Suricata reads the network, not logs, so we turned each line of the logs into a complete HTTP connection. It received every request: 8,769, 10,000 and 237,184.
+
+**Measured**
+
+| | Atalaya 0.7.0 | Suricata 8.0.9 |
+|---|---|---|
+| Offensive tools noticed, of 30 | **26** | 23; 15 of them with its highest severity |
+| Noticed only by this one | gobuster, medusa, wfuzz and x8 | gospider, because of the generic name of its library |
+| Ordinary traffic, 1,753 addresses | **1 notice, 1 address** | 166 alerts, 39 addresses; almost all are search engines, with its lowest severity |
+| 150 days of a public site: addresses noticed | 473 | 132 with severity 1 or 2; 1,477 with any |
+| Of those 132, also noticed by the other | **123**. The 9 that are missing are common download programs | |
+| Noticed by Atalaya, without any alert in Suricata | 247 | |
+| Ready to work, and 10,000 requests read | **0.8 s** | 9.2 s, 8 of them loading its rules |
+| Memory | **36 MB** | 604 MB |
+
+**From the documentation and the rules**
+
+| | Atalaya | Suricata |
+|---|---|---|
+| What it reads | logs of 19 kinds, the system journal and files | every packet of the network |
+| Protocols | web and SSH | HTTP, HTTP/2, TLS, DNS, SMB, SMTP, FTP, SSH and dozens more, also industrial ones |
+| Attacks inside HTTPS | yes: the web server already decrypted them | no: it does not decrypt, so it needs something in front that does |
+| Body of the request, cookies and other headers | no | yes, when it is not encrypted |
+| Malware that calls home, and connections that leave | no | yes, a large part of its rules |
+| Rules | 49 of behaviour and attacks, and a table of 38,400 published flaws | 53,338; about 6,000 are for attacks on a web server that a log can show |
+| Notices behaviour without a known signature | yes: guessed pages, passwords, changes of name | in part, with rules that count |
+| Combines signals of different kinds before it blocks | yes | each rule decides alone; its rules can share marks |
+| Stops the attack | after the request was written in the log, in 16 places | before it arrives, when it is installed in the path of the traffic |
+| Files of the server, accounts and installed programs | yes | no |
+| Panel | included, in ten languages | not included; other products show its alerts |
+| MITRE ATT&CK in each alert | yes | in many rules |
+| Dependencies | Python | a compiled program and its libraries |
+| Systems | Linux to block; it reads on any | Linux, FreeBSD, OpenBSD, macOS and Windows |
+| Licence | MIT | GPL version 2 |
+
+**What these numbers do not say**
+
+- **The comparison favours Atalaya.** A log does not keep the body, the cookies or most headers, so Suricata received less than it would see on a real network.
+- **We learned from it.** In the first run Suricata noticed 29 addresses that Atalaya missed. We read those requests and wrote our own rules for them, without using the text of its rules. Before that, Atalaya had noticed 103 of the 132.
+- We left out its lists of addresses with a bad reputation, as we did with the one of CrowdSec.
+- Not every address noticed is an attacker. We read the 173 blocks, not all the notices.
+- We did not repeat the ARTEX sessions.
+
+If you can, use both. Atalaya reads the alerts of Suricata from its `eve.json`.
 
 ## The table of features
 

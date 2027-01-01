@@ -3,12 +3,15 @@
 Each line: page, "?" if asking for it is enough when the site does not have it, its parameters, who makes it, and the flaws.
 A flaw with "!" is in the CISA list of the ones that attackers are using.
 """
+import posixpath
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
 FILE = Path(__file__).parent / "flaws.tsv"
 PLUGINS = "/wp-content/plugins/"
+SETTINGS = re.compile(r";[^/]*")
 MISSING = (404, 410)
 MAX_DEPTH = 12
 
@@ -29,7 +32,8 @@ def table():
 def find(path, status, attack):
     """attack: another rule already saw an attack in this request, so the page and the parameter only say which one."""
     page, _, query = path.partition("?")
-    page = page.lower().rstrip("/")
+    # As the web server does: "//a/./b;x=1/../c" is "/a/c".
+    page = "/" + posixpath.normpath(SETTINGS.sub("", page.lower())).strip("/")
     plugin = page.find(PLUGINS)
     if plugin >= 0:
         slug = page[plugin + len(PLUGINS):].partition("/")[0]

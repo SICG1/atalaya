@@ -4,8 +4,10 @@ family = "attack-component"
 action = "observe"
 technique = "T1595.002"
 field = "path"
-pattern = '''/phpunit/.{0,200}eval-stdin\.php|/fckeditor\d*/editor/|/plus/(mytag_js|recommend|ajax_officebuilding)\.php|/hnap1(/|$)|think.app/invokefunction|/cgi-bin/luci/;|/(setup|goform)\.cgi\?.{0,300}(cmd|wget)|/_ignition/execute-solution'''
+pattern = '''/tinybrowser/(upload|tinybrowser|edit)|/kcfinder/(upload|browse)\.php|/jquery[.-]file-?upload/server/php|/elfinder/php/connector|/phpunit/.{0,200}eval-stdin\.php|/fckeditor\d*/editor/|/plus/(mytag_js|recommend|ajax_officebuilding)\.php|/hnap1(/|$)|think.app/invokefunction|/cgi-bin/luci/;|/(setup|goform)\.cgi\?.{0,300}(cmd|wget)|/_ignition/execute-solution'''
 detects = [
+  '''/tiny_mce/plugins/tinybrowser/upload.php?type=file''',
+  '''/plugins/jquery-file-upload/server/php/''',
   '''/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php''',
   '''//FCKeditor3/editor/filemanager/connectors/test.html''',
   '''/plus/mytag_js.php?aid=9090''',
@@ -13,6 +15,7 @@ detects = [
   '''/index.php?s=/Index/\think\app/invokefunction''',
 ]
 ignores = [
+  '''/js/tiny_mce/tiny_mce.js''',
   '''/docs/phpunit''',
   '''/editor''',
   '''/plus''',

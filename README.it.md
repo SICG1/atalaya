@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="versione 0.6.0" src="https://img.shields.io/badge/versione-0.6.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="versione 0.7.0" src="https://img.shields.io/badge/versione-0.7.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dipendenze nessuna" src="https://img.shields.io/badge/dipendenze-nessuna-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="lingue 10" src="https://img.shields.io/badge/lingue-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="regole 45" src="https://img.shields.io/badge/regole-45-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="regole 49" src="https://img.shields.io/badge/regole-49-ff7a5c"></a>
 <a href="LICENSE"><img alt="licenza MIT" src="https://img.shields.io/badge/licenza-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programma di falle albo d’onore" src="https://img.shields.io/badge/programma%20di%20falle-albo%20d’onore-b7770d"></a>
 </p>

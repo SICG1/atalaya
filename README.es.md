@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Atalaya" width="100%"></p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img alt="versión 0.6.0" src="https://img.shields.io/badge/versión-0.6.0-3f9c97"></a>
+<a href="CHANGELOG.md"><img alt="versión 0.7.0" src="https://img.shields.io/badge/versión-0.7.0-3f9c97"></a>
 <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB"></a>
 <a href="pyproject.toml"><img alt="dependencias ninguna" src="https://img.shields.io/badge/dependencias-ninguna-3f9c97"></a>
 <a href="CONTRIBUTING.md"><img alt="idiomas 10" src="https://img.shields.io/badge/idiomas-10-3f9c97"></a>
-<a href="atalaya/rules"><img alt="reglas 45" src="https://img.shields.io/badge/reglas-45-ff7a5c"></a>
+<a href="atalaya/rules"><img alt="reglas 49" src="https://img.shields.io/badge/reglas-49-ff7a5c"></a>
 <a href="LICENSE"><img alt="licencia MIT" src="https://img.shields.io/badge/licencia-MIT-3f9c97"></a>
 <a href="SECURITY.md"><img alt="programa de fallas muro de la fama" src="https://img.shields.io/badge/programa%20de%20fallas-muro%20de%20la%20fama-b7770d"></a>
 </p>
@@ -211,6 +211,18 @@ Atalaya fue el único que no bloqueó a nadie en el tráfico normal. De las cinc
 
 Wazuh abarca mucho más: Windows y macOS, decenas de tipos de registro, revisión de configuraciones e informes de cumplimiento. Atalaya no lo reemplaza. Elegimos parte de nuestras reglas mirando algunos de estos registros, así que las dos primeras filas nos favorecen. [Cómo medimos](docs/comparison.md#next-to-wazuh).
 
+**Junto a Suricata.** Suricata 8.0.9 con sus 53.338 reglas abiertas, recibiendo las mismas peticiones como tráfico de red.
+
+| | Atalaya | Suricata 8.0.9 |
+|---|---|---|
+| Herramientas ofensivas advertidas, de 30 | **26** | 23 |
+| Tráfico normal, 1.753 direcciones | **1 aviso** | 166 alertas sobre 39 direcciones |
+| Memoria | **36 MB** | 604 MB |
+| Ataques dentro de HTTPS | **sí**, lee el registro | solo si otro equipo los descifra |
+| Protocolos | web y SSH | **decenas** |
+
+Suricata vigila toda la red, y Atalaya un servidor y su sitio web. Se complementan: Atalaya también lee sus alertas. [La tabla detallada](docs/comparison.md#next-to-suricata), en inglés.
+
 <details>
 <summary><b>Otros doce proyectos, función por función</b></summary>
 
@@ -267,7 +279,7 @@ Estos productos hacen cosas que Atalaya no hace: detienen una petición antes de
 |---|---|
 | Ocho herramientas reales contra un sitio de prueba, una corrida breve cada una | Todas bloqueadas. Seis en la primera petición, dirsearch en la 17 y Nikto en la 37 |
 | 10.000 peticiones reales a un sitio público (2015) | 0 bloqueos y 1 aviso |
-| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 149 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
+| 237.184 peticiones reales a otro sitio público (2017 a 2022) | 173 bloqueos. Los leímos todos y cada uno sondeaba o atacaba. Se repite con `tests/real_traffic.py` |
 | nginx 1.24 detrás de un proxy, con `--nginx` | Cuatro atacantes recibieron 403, el visitante siguió viendo la página y el desbloqueo funcionó |
 | 30 herramientas ofensivas contra un servidor local, una corrida de cada una con listas pequeñas | 22 bloqueadas, 4 con aviso (Arjun, Dalfox, dirsearch y un escáner de Metasploit) y 4 que no se distinguen de un visitante, porque solo hicieron de una a tres peticiones normales (EyeWitness, GoSpider, hakrawler y katana) |
 | Del ataque al bloqueo, con nginx | 26 milisegundos en el caso mediano y 34 en el peor de veinte |
@@ -287,7 +299,7 @@ Infórmela en privado y entre al [muro de la fama](HALL_OF_FAME.md). Qué cuenta
 
 ## Versiones
 
-La versión actual es **0.6.0**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
+La versión actual es **0.7.0**. Los cambios de cada una están en [CHANGELOG.md](CHANGELOG.md). Una versión nueva solo se publica si no detecta más tarde ni da más falsas alarmas que la anterior.
 
 ## Cómo está hecha
 
@@ -295,7 +307,7 @@ La versión actual es **0.6.0**. Los cambios de cada una están en [CHANGELOG.md
 |---|---|
 | Motor, 3.000 líneas | Python, solo con su biblioteca estándar |
 | Panel | JavaScript, HTML y CSS, sin frameworks |
-| 45 reglas y 10 idiomas | TOML, un archivo cada uno |
+| 49 reglas y 10 idiomas | TOML, un archivo cada uno |
 | 38.400 fallas publicadas | Una tabla, [flaws.tsv](atalaya/flaws.tsv) |
 | Alertas | SQLite |
 

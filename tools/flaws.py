@@ -144,6 +144,10 @@ if __name__ == "__main__":
     with Pool(4) as pool:
         rows = [r for part in pool.imap(year, sorted(directory.glob("2*.gz"))) for r in part]
     exploited = {v["cveID"] for v in json.loads((directory / "kev.json").read_text(encoding="utf-8"))["vulnerabilities"]}
-    lines = sorted("\t".join(r) for r in table(rows, exploited))
+    found = {r[0]: r for r in table(rows, exploited)}
+    for line in (ROOT / "tools" / "pages.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+        page, maker, code = line.split("\t")
+        found[page] = (page, "?", "", maker, newest({code}, exploited))
+    lines = sorted("\t".join(r) for r in found.values())
     (ROOT / "atalaya" / "flaws.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(len(lines), "pages,", len({c.rstrip("!") for l in lines for c in l.split("\t")[4].split()}), "flaws")

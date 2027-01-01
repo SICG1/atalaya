@@ -141,19 +141,24 @@ class Detector:
 
     def _flaw(self, e, s, attack):
         flaw = flaws.find(e.path, e.status, attack)
-        # A search engine still asks for the pages of a program that the site had.
-        if not flaw or not attack and CRAWLER.search(e.agent) and not self.impostor(e.address or e.source, e.agent):
+        if not flaw:
             return
-        for code in flaw.codes.split()[:1]:
-            s.flaws.pop(code, None)
-            s.flaws[code] = None
+        browser, crawler = BROWSER.search(e.agent), crawlers.verifiable(e.agent)
+        self._suspect(s, "browser_flaws" if browser and not crawler else "flaw_makers", flaw.maker, e, crawler)
+        # A search engine still asks for the pages of a program that the site had.
+        if crawler and not self.impostor(e.address or e.source, e.agent):
+            return
+        code = flaw.codes.split()[0]
+        s.flaws.pop(code, None)
+        s.flaws[code] = None
         if len(s.flaws) > 5:
             del s.flaws[next(iter(s.flaws))]
-        self._count(s, "suspicious_paths", e.path, e.time)
         self._count(s, "flaws", flaw.codes, e.time)
         if flaw.exploited:
             self._count(s, "exploited_flaws", flaw.codes, e.time)
-        self._count(s, "browser_flaws" if BROWSER.search(e.agent) else "flaw_makers", flaw.maker, e.time)
+        if not browser or crawler:
+            self._count(s, "program_flaws", flaw.codes, e.time)
+            self._count(s, "suspicious_paths", e.path, e.time)
 
     def _inside(self, e):
         """Something that happened in a server. Nobody to block, so each match is told."""
@@ -225,6 +230,8 @@ class Detector:
         A page on another site can make an innocent browser send one bad request, so one is never enough.
         """
         families = {v[1] for v in signals}
+        if not any(abs(now - t) <= WINDOW for t in s.counters.get("program_flaws", {}).values()):
+            families.discard("published-flaw")     # only from a browser: any page can make it ask for that
         paths = [t for t in s.counters.get("suspicious_paths", {}).values() if abs(now - t) <= WINDOW]
         attack = len(families) >= FAMILIES and any(f.startswith("attack-") for f in families)
         if attack and "known" in families:

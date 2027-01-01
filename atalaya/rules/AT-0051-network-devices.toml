@@ -1,0 +1,25 @@
+id = "AT-0051"
+title = "Tries a famous flaw of a VPN, a firewall or a router"
+family = "attack-component"
+action = "observe"
+technique = "T1190"
+field = "path"
+pattern = '''/dana-na/.{0,80}\.\./|/dana-ws/saml20\.ws|/totp/user-backup-code/|/mifs/(aad|rs)/api/v2/|/ztp_gate\.php/|/vpn/\.\./vpns/|/gwtest/formssso|/tmui/login\.jsp/\.\.;|/mgmt/tm/util/bash|/mgmt/shared/authn/login|/clients/mycrl|/[+ ]cscot[+ ]/translation-table|/[+ ]cscou[+ ]/\.\.|/webui/logoutconfirm\.html\?logon_hash|/ztp/cgi-bin/handler|/cgi-bin/(nas_sharing|account_mgr)\.cgi|/gponform/diag_form|/sdk/weblanguage'''
+detects = [
+  '''/dana-na/../dana/html5acc/guacamole/../../../etc/passwd?/dana/html5acc/guacamole/''',
+  '''/vpn/../vpns/cfg/smb.conf''',
+  '''/tmui/login.jsp/..;/tmui/locallb/workspace/fileRead.jsp''',
+  '''/mgmt/tm/util/bash''',
+  '''/clients/MyCRL''',
+  '''/+CSCOT+/translation-table?type=mst''',
+  '''/php/ztp_gate.php/.js.map''',
+  '''/cgi-bin/nas_sharing.cgi?user=messagebus''',
+]
+ignores = [
+  '''/vpn/index.html''',
+  '''/dana-na/auth/url_default/welcome.cgi''',
+  '''/tmui/login.jsp''',
+  '''/webui/''',
+  '''/clients/acme''',
+  '''/blog/clients/''',
+]

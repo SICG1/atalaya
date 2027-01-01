@@ -62,10 +62,25 @@ class Flaws(unittest.TestCase):
         self.assertEqual({x.action for x in seen if x}, {"observe"})
         self.assertIn("AT-0049", told(seen[-1]))
 
+    def test_two_forged_images_do_not_block_a_visitor(self):
+        seen = [ask(self.d, "/plus/mytag_js.php?aid=" + str(i), agent=BROWSER, t=i) for i in range(3)]
+        self.assertEqual({x.action for x in seen if x}, {"observe"})
+        self.assertIn("AT-0037", told(seen[0]))
+
+    def test_other_ways_to_write_the_same_page(self):
+        for path in ("//goform//set_prohibiting", "/goform/./set_prohibiting", "/x/../goform/set_prohibiting", "/goform/set_prohibiting;a=1", "/GOFORM/Set_Prohibiting/",
+                     "/goform;x/set_prohibiting"):
+            self.assertTrue(flaws.find(path, 404, False), path)
+        self.assertTrue(flaws.find("/wp-content//plugins/./woocommerce/readme.txt", 404, False))
+
     def test_a_search_engine_asks_for_old_pages(self):
         bot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
         pages = (GOFORM, UPLOAD, "/wp-content/plugins/woocommerce/readme.txt")
         self.assertEqual([ask(self.d, p, agent=bot) for p in pages], [None] * 3)
+        for i, page in enumerate(pages):           # links with attacks, left by somebody for it to follow
+            self.assertNotEqual(getattr(ask(self.d, f"{page}?a=1+UNION+SELECT+{i}", agent=bot, t=i), "action", ""), "block")
+        small = Detector(rules.load())
+        self.assertEqual([ask(small, p, agent="anybot/1.0") for p in pages][-1].action, "block", "nobody can check this one")
         liar = Detector(rules.load(), impostor=lambda source, agent: True)
         self.assertEqual([ask(liar, p, agent=bot) for p in pages][-1].action, "block")
 

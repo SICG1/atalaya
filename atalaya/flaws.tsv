@@ -161,6 +161,7 @@
 /_api/replication/batch	?			CVE-2026-161282
 /_api/user-collection/create-first-user	?		json	CVE-2026-45332
 /_api/v3/revisions		but,path,without	get	CVE-2026-84205
+/_async/asyncresponseservice	?		oracle	CVE-2019-2725!
 /_authors_list.php		searchfield	john_geo	CVE-2011-5110
 /_basicfunctions.php		dir	aigaion	CVE-2006-5930
 /_blogadata/include/init_pass2.php	?		blogator-script	CVE-2008-6473
@@ -190,6 +191,7 @@
 /_get_all_file_server_paths.ajax.php		fileids	mfscripts	CVE-2019-19733
 /_head.php		_zb_path,dir	zeroboard	CVE-2005-0379
 /_hr_soft/assets/uploadimage/profile	?		mayurik	CVE-2025-1593
+/_ignition/execute-solution	?		facade	CVE-2021-3129!
 /_inc/header.php	?	func_prog,header_prog,mod_root,php_ext,theme_root	harpia	CVE-2006-7024
 /_inc/web_statsconfig.php	?	func_prog,header_prog,mod_root,php_ext,theme_root	harpia	CVE-2006-7024
 /_includes/inc_routines.asp	?	kwrd	realm_project	CVE-2008-2679
@@ -206,6 +208,7 @@
 /_internal/redirect.php	?		eveo	CVE-2025-36845
 /_internal/runcmd.php	?		urve	CVE-2020-29551
 /_internal/uploader.php	?		eveo	CVE-2022-2420
+/_layouts/15/toolpane.aspx	?		microsoft	CVE-2025-53770!
 /_layouts/15/virto.kanbantaskmanager/api/kanbandata.ashx	?		virtosoftware_virto_kanban_board_web_part	CVE-2024-34400
 /_layouts/download.aspx	?	source	microsoft	CVE-2009-3830
 /_layouts/help.aspx	?	cid0	microsoft	CVE-2010-0817
@@ -544,6 +547,7 @@
 /actor.php		actor		CVE-2018-25414
 /actor/inbox		keyid	httpsignatureservice	CVE-2026-116825 CVE-2026-52769
 /actualpic.asp		biz_id	enthrallweb	CVE-2006-6802
+/actuator/gateway/routes	?		vmware	CVE-2022-22947!
 /acweb/admin_index.php	?	mm_globals[home]	mindmeld	CVE-2008-0572
 /ad.asp		ad_id,cid,sid	enthrallweb	CVE-2006-6208
 /ad.php		adid,ipath	php_web_scripts	CVE-2008-3025 CVE-2006-3192
@@ -4590,6 +4594,7 @@
 /analyse/index.php		date,found	spideranalyse_project	CVE-2021-38350
 /analysisproject/pagingquerydata		queryorder	datagear	CVE-2023-1571
 /analytics.php		from_time,order_col,pageno,to_time	seopanel	CVE-2021-39413
+/analytics/telemetry/ph/api/hyper/send	?		vmware	CVE-2021-22005!
 /ancestry.php		newpid,rootid	phpgedview	CVE-2007-5051
 /anchor/admin/categories/delete/2	?		anchorcms	CVE-2024-29338
 /anchor/admin/users/delete/2	?		anchorcms	CVE-2024-29499
@@ -5216,6 +5221,7 @@
 /api/json/device/setmanaged	?	name	zohocorp	CVE-2018-17283
 /api/json/user/password/update	?	reset		CVE-2026-107640
 /api/json/v2/admin/adduser	?	name	zohocorp	CVE-2018-17283
+/api/jsonws/invoke	?		liferay	CVE-2020-7961!
 /api/keys		userid		CVE-2026-121729 CVE-2026-56679 CVE-2026-31942
 /api/knowledge/query	?			CVE-2026-121558
 /api/knowledgebases		knowledgebaseid	post	CVE-2026-111702
@@ -6588,6 +6594,7 @@
 /app/register.php		firstname,image	sourcecodester_simple_crud	CVE-2026-124571 CVE-2026-0643 CVE-2022-27352
 /app/repositories/absentpermissionrepository.php	?	photo		CVE-2026-154880
 /app/request.php	?	interpolated,latitude,positional,under	get	CVE-2026-146604
+/app/rest/users/id:1/tokens/rpc2	?		jetbrains	CVE-2023-42793!
 /app/restapi.php	?	secret		CVE-2026-6456
 /app/rules/noprivateiprule.php	?		linkace	CVE-2026-30953
 /app/rules/photourlrule.php	?			CVE-2026-57569
@@ -8684,6 +8691,7 @@
 /catageory.php		cat		CVE-2026-6163
 /catagorie.php		cat_id	scripts4you	CVE-2008-5287
 /catagory_data.php		columns[1][data	mayurik	CVE-2023-4199
+/catalog-portal/ui/oauth/verify	?		vmware	CVE-2022-22954!
 /catalog.asp		cid	asp_product_catalog	CVE-2007-5220
 /catalog/admin/administrators.php	?		oscommerce	CVE-2020-23360
 /catalog/admin/categories.php	?		oscommerce	CVE-2018-18573 CVE-2018-18572
@@ -8798,6 +8806,7 @@
 /ccode.php		path_simpgb	simpgb	CVE-2007-2859
 /cconn.jsp		ur	quest	CVE-2020-35206
 /ccontactus.php		com	kjetiltroan	CVE-2010-1267
+/ccversion/version	?		forgerock	CVE-2021-35464!
 /cdemos/echs/api/v2/patient-records	?		picotronica	CVE-2026-8031
 /cdemos/echs/priv/echs.js	?	admin_key	picotronica	CVE-2026-8032
 /cdg.inc.php		config[root_dir]	amember	CVE-2005-2865
@@ -8833,10 +8842,12 @@
 /certs-x.php		fname	titanhq	CVE-2020-11700 CVE-2020-11699
 /cesnet/core/lostpassword/templates/resetpassword.php	?		cesnet	CVE-2016-15014
 /cetak.php		id,pilih	auracms	CVE-2007-4804
+/cf_scripts/scripts/ajax/ckeditor/plugins/filemanager/upload.cfm	?		adobe	CVE-2018-15961!
 /cfg/appearence.inc.php	?	darkcolor	shop-script	CVE-2007-4933
 /cfgfile/1/download		name	h3c	CVE-2025-5159
 /cfgfile/downloadsoftware		filename	h3c	CVE-2025-5158
 /cfgfile/filecontent		filepath	h3c	CVE-2025-5157
+/cfide/administrator/enter.cfm	?		adobe	CVE-2010-2861!
 /cfide/administrator/settings/mappings.cfm	?	locale	adobe	CVE-2010-2861!
 /cfide/probe.cfm	?		macromedia	CVE-2003-1469
 /cflogon/cflogon.asp	?	sleusername	cezannesw	CVE-2008-1967
@@ -8854,7 +8865,7 @@
 /cgi-bin-igd/netcore_get.cgi	?			CVE-2025-3758
 /cgi-bin-igd/netcore_set.cgi	?			CVE-2025-3759
 /cgi-bin-igd/sys_log_clean.cgi	?	log_3g_type	netis-systems	CVE-2020-8946
-/cgi-bin/account_mgr.cgi	?	group,name,read_list	dlink	CVE-2026-5214 CVE-2026-5213 CVE-2026-4209
+/cgi-bin/account_mgr.cgi	?		dlink	CVE-2024-10914
 /cgi-bin/action		because	vimicro	CVE-2025-53702 CVE-2025-53701
 /cgi-bin/activate.cgi	?	ticket,var	draytek	CVE-2020-10826 CVE-2020-10825 CVE-2020-10824
 /cgi-bin/addon_center.cgi	?	f_name	d_link_dns_340l	CVE-2026-85222
@@ -9099,7 +9110,7 @@
 /cgi-bin/mt/mt-wizard.cgi	?	dbuser	movabletype	CVE-2012-1262
 /cgi-bin/mymusic.cgi	?		dell	CVE-2024-7922
 /cgi-bin/nas.cgi	?	content-length,user1passwd	wavlink	CVE-2026-4861 CVE-2026-2567
-/cgi-bin/nas_sharing.cgi	?	system	dlink	CVE-2024-3273! CVE-2024-3272!
+/cgi-bin/nas_sharing.cgi	?		dlink	CVE-2024-3273!
 /cgi-bin/nasset.cgi	?		planex	CVE-2017-12573
 /cgi-bin/net-routeadd.asp	?		skyworthdigital	CVE-2021-25327
 /cgi-bin/net_ping.cgi	?	malicious	qvidium	CVE-2025-63213
@@ -9786,6 +9797,7 @@
 /clients/index.php		src	dieselscripts	CVE-2006-4357
 /clients/listclients.php	?		webtareas_project	CVE-2022-44957
 /clients/modifier_client.php	?	date,id_cat,id_client,id_pays,id_remise,id_stock,id_taux,modified	phpmyfactures	CVE-2006-3092 CVE-2006-3090
+/clients/mycrl	?		checkpoint	CVE-2024-24919!
 /clients/resources/ajax/ajax_new_admin.php	?		photography_cms_project	CVE-2018-5969
 /clients/save_contact		contact_id,first_name	codecanyon_timecamp_integration	CVE-2026-19966 CVE-2025-41106
 /clients/view_client.php	?	id	online_diagnostic_lab_management_system_project	CVE-2022-43163
@@ -11224,6 +11236,7 @@
 /ctcms/libs/ct_app.php	?	ct_app_paytype	ctcms_project	CVE-2025-14729
 /ctcms/libs/ct_config.php	?	cj_add	ctcms_project	CVE-2025-14730
 /ctcprotocol/protocol		wsdllib,wsdlpath	sap	CVE-2018-17865 CVE-2018-17861
+/ctcwebservice/ctcwebservicebean	?		sap	CVE-2020-6287!
 /ctl/main/json.php	?	because,limit	arcms_project	CVE-2018-19558
 /ctl/main/service/data.php	?	because,limit	arcms_project	CVE-2018-19558
 /ctpms/admin/applications/update_status.php	?		covid_19_travel_pass_management_system_project	CVE-2022-30415
@@ -11414,6 +11427,7 @@
 /daloradius-users/login.php		error	liran_tal	CVE-2009-4347
 /dana-admin/user/update.cgi	?		pulsesecure	CVE-2018-20193
 /dana-na/auth/rdremediate.cgi	?	delivery_mode	juniper	CVE-2008-1180
+/dana-ws/saml20.ws	?		ivanti	CVE-2024-21893!
 /dana/home/homepage.cgi	?	location	juniper	CVE-2010-2289
 /dana/nc/ncrun.cgi	?		juniper	CVE-2010-2288
 /dandyid-services.php		sidebartitle	dandyid_services_project	CVE-2014-9335
@@ -12105,6 +12119,7 @@
 /develop/systparam/softlogo/upload.jsp	?		metasoft	CVE-2026-10205
 /developer/xslt/xsltvisualize.aspx	?		umbraco	CVE-2019-25137
 /development.php		root_prefix	david_branco	CVE-2007-2947
+/developmentserver/metadatauploader	?		sap	CVE-2025-31324!
 /developreport/generate.html	?			CVE-2026-155808
 /developreport/hql.html	?			CVE-2026-155808
 /devform.php		message	tenable	CVE-2013-5911
@@ -12114,6 +12129,7 @@
 /device-list.asp		action,dn,id,sel,siteid,submit,type	tembria	CVE-2011-3684
 /device-monitors.asp		action,dn,id,sel,siteid,submit,type	tembria	CVE-2011-3684
 /device-views.asp		action,dn,id,sel,siteid,submit,type	tembria	CVE-2011-3684
+/device.rsp	?		tbkvision	CVE-2024-3721
 /device/device/getdeviceinfolist	?	groupid	xiamen_four_faith_rmp_router_management_platform	CVE-2024-3688
 /device/deviceaudio/use	?		petlibro	CVE-2025-3652
 /device/devicepetrelation/getbounddevices	?		petlibro	CVE-2025-3654
@@ -12583,6 +12599,7 @@
 /drug_recommender/admin/change_password	?	txtoldpassword	sourcecodester_drug_recommendation_system	CVE-2026-94034
 /drug_recommender/admin/edit_user.php	?	id	sourcecodester_drug_recommendation_system	CVE-2026-94015
 /drug_recommender/index.php		full	sourcecodester_drug_recommendation_system	CVE-2026-94035
+/druid/indexer/v1/sampler	?		apache	CVE-2021-25646
 /ds.jsp		structure_id	beijing_shenzhou_shihan_technology_multimedia_integrated	CVE-2026-16252
 /ds/lm_api/api/configurationservice/getimages	?		simmeth	CVE-2022-44016
 /ds/lm_api/api/selectionservice/getpaggedtab	?		simmeth	CVE-2022-44014
@@ -12710,6 +12727,7 @@
 /ecommerce/popup_item.php	?	id	janobe	CVE-2024-8087
 /ecommerce/products.php	?	id	learnwithfair	CVE-2025-63879
 /ecommerce/support_ticket		details	activeitzone	CVE-2023-3506
+/ecp/default.flt	?		microsoft	CVE-2021-26855!
 /ecrire.php		lang	mcguestbook	CVE-2006-3175
 /ecrire/action/logout.php	?		spip	CVE-2013-4555
 /ecrire/balise/formulaire_.php	?		spip	CVE-2021-44122
@@ -13888,6 +13906,7 @@
 /filestore.php		_env[asicms][path]	asicms	CVE-2008-4529
 /filesystem.do		actionpath,path,return-to	barracudanetworks	CVE-2012-4739 CVE-2007-5831
 /filesystem/file.php	?	filename	silverstripe	CVE-2010-5091 CVE-2009-1433
+/fileupload/toolsany	?		wso2	CVE-2022-29464!
 /fileupload/upload.cfm	?		daemon_pty_limited_farcry_core	CVE-2024-35527
 /fileuploadanddownload/breakpointcontinuefinish		filename,through	gin-vue-admin_project	CVE-2026-22786
 /fileuploadhandler.ashx		guid	broadcom	CVE-2011-1654
@@ -14730,6 +14749,7 @@
 /genrequest.jsp		skin		CVE-2023-46948
 /geoserver/gwc/rest.html	?		geoserver	CVE-2023-5786
 /geoserver/rest/about/status	?		geosolutionsgroup	CVE-2023-28442
+/geoserver/wfs	?		geoserver	CVE-2024-36401!
 /geral/documentos_funcionario.php	?	id	wegia	CVE-2024-57030
 /gerar_pdf.php		cid		CVE-2019-25433
 /gesfil.php		including,repertorylevel	forum82	CVE-2006-5148
@@ -14885,6 +14905,7 @@
 /go/src/amf/ngap/handler.go	?			CVE-2026-14624 CVE-2026-9299
 /go_login.php		user_pass	goautodial	CVE-2015-2843
 /go_target.php		kontent_id	dev4u	CVE-2010-0951
+/goanywhere/lic/accept	?		fortra	CVE-2025-10035!
 /goform/accesscontroladd	?	rulename	linksys	CVE-2025-9360
 /goform/activate_process	?	akey,count	reprisesoftware	CVE-2025-25939 CVE-2021-45422
 /goform/add_white_node	?		tenda	CVE-2023-24167
@@ -15412,6 +15433,7 @@
 /gpg_keyring.php		fpr,keyserver	squirrelmail	CVE-2005-1924
 /gpg_options.php		fpr,keyserver	squirrelmail	CVE-2005-1924
 /gpg_pop_init.php		mod	squirrelmail	CVE-2007-3779
+/gponform/diag_form	?		dasannetworks	CVE-2018-10561!
 /grab_globals.lib.php		__redirect	phpmyadmin	CVE-2007-5589 CVE-2005-3299
 /grab_globals.php		_files[db][tmp_name]	net_portal_dynamic_system	CVE-2007-1634 CVE-2005-4079 CVE-2005-3300
 /grabnext.php		main,message,number,posted,year	ubbcentral	CVE-2005-2058
@@ -15491,6 +15513,7 @@
 /guest/s/default/login	?	byfree	ui	CVE-2018-5264
 /guest/update.php	?	image	janobe	CVE-2024-10413
 /guest_auth/cfg/uploadcfg.php	?	filename	ruijienetworks	CVE-2022-27982
+/guestaccess.aspx	?		progress	CVE-2023-34362!
 /guestbook.cfm		startrow	axent	CVE-2006-3077
 /guestbook.cgi		template	cpanel	CVE-2005-4222 CVE-2003-1425 CVE-2003-1348
 /guestbook.js.php		link	mdsjack	CVE-2008-3404
@@ -18059,6 +18082,7 @@
 /invoke.cfm		bauthenticated	allaire	CVE-2000-0120
 /invoke/vm.server/login	?		integration_server	CVE-2024-23733
 /invoke/wm.server/connect	?		softwareag	CVE-2023-6578
+/invoker/jmxinvokerservlet	?		redhat	CVE-2017-12149!
 /ionize-master/themes/admin/javascript/tinymce/jscripts/tiny_mce/plugins/codemirror/dialog.php	?		ionizecms	CVE-2017-5961
 /iord.asp		lngid	reddot	CVE-2008-1613
 /ip.inc.php		cgipath	ee_tool	CVE-2006-5623
@@ -18218,6 +18242,7 @@
 /jax_petitionbook.php		languagepack	jax_scripts	CVE-2007-0335
 /jaxrpc/smsobjectif		constructor		CVE-2026-145777
 /jbig2dec/jbig2.c	?		artifex	CVE-2023-46361
+/jbossmq-httpil/httpserverilservlet	?		redhat	CVE-2017-7504
 /jbshop.php		item_id	burnsy	CVE-2011-5186
 /jc6/platform/sys/login	?	account	jinher	CVE-2025-9931
 /jce.php		mosconfig_live_site	ryan_demmer	CVE-2006-6420 CVE-2006-6419 CVE-2006-6166
@@ -18407,6 +18432,7 @@
 /json/fe/activeuserfinder.do	?		atlassian	CVE-2020-4015
 /json/friendsearch.php	?		mahara	CVE-2011-1404
 /json/profile/removestarajax.do	?		atlassian	CVE-2019-15009
+/json/setup-restore.action	?		atlassian	CVE-2023-22518!
 /json/usersearch.php	?		mahara	CVE-2011-1404
 /json_scorm.php		ks	beakon	CVE-2025-46101
 /jsp/adddc.jsp	?	domainname,operation	manageengine	CVE-2012-1049
@@ -19919,6 +19945,7 @@
 /maincal.cfm		eventid,newsid,thisdate	benson_it_solutions	CVE-2006-1372
 /maincore.php		_server[remote_addr],allows,enable,folder_level,sort_order,user_theme	php-fusion	CVE-2020-12461 CVE-2013-1806 CVE-2010-4931
 /maindocfile.php		root_path	realink	CVE-2007-1721
+/mainfunction.cgi/cvmcfgupload	?		draytek	CVE-2020-15415!
 /mainfunctions.php		cat,jokeid		CVE-2004-2009
 /mainlayout.do		hostname	manageengine	CVE-2008-2797
 /mainmenu.php		playerid	webchess_project	CVE-2023-39851 CVE-2023-22959
@@ -20514,6 +20541,8 @@
 /mfa/register		next		CVE-2026-145793 CVE-2026-145788
 /mfa/validate		form,next,without		CVE-2026-145793 CVE-2026-145792 CVE-2026-145788
 /mfsnotice/page		gsdwid	tianwell_fire_intelligent_command_platform	CVE-2024-3720
+/mgmt/shared/authn/login	?		f5	CVE-2021-22986!
+/mgmt/tm/util/bash	?		f5	CVE-2022-1388!
 /mgr.login.php		email	ktools	CVE-2016-4337
 /mgr/upload		picture	poco-z	CVE-2024-10412
 /mgrdiagnostictools.php		section	sophos	CVE-2016-9554
@@ -20528,6 +20557,7 @@
 /microstrategyws/happyaxis.jsp	?		microstrategy	CVE-2020-11450
 /middleware/sessioncookie.php	?		slimframework	CVE-2015-2171
 /midroll.php		ch	clip-share	CVE-2014-8339
+/mifs/rs/api/v2/featureusage	?		ivanti	CVE-2025-4427!
 /migrate/templates/main.php	?			CVE-2024-13913
 /migratene2tone3.php		_ne[abspath]	comscripts	CVE-2006-4678
 /mikiurl.php		twitter_sifre	mikiurl_wordpress_eklentisi_project	CVE-2014-9337
@@ -21468,6 +21498,7 @@
 /move_attachments_page.php		type	mantisbt	CVE-2017-7241
 /move_messages.php		script_path	hotscripts	CVE-2008-3707
 /move_old_stats.php		cfg[path][contenido],cfg[path][templates],cfg[templates][right_top_blank],contenido_path	contenido	CVE-2008-2912
+/moveitisapi/moveitisapi.dll	?		progress	CVE-2023-34362!
 /moveto.php		groupe,select	softbb	CVE-2006-4632
 /movie.php		id	ambit	CVE-2017-20141 CVE-2017-20140 CVE-2017-17588
 /movie_cls.php		full_path	built2go	CVE-2006-2008
@@ -22062,6 +22093,7 @@
 /oauth/authorized_applications.json	?		doorkeeper_project	CVE-2020-10187
 /oauth/callback		redirect_uri		CVE-2026-149207
 /oauth/curl.php	?		owncloud	CVE-2015-4715
+/oauth/idp/.well-known/openid-configuration	?		citrix	CVE-2023-4966!
 /oauth/token/refresh	?			CVE-2026-161360
 /oauth/token/request	?		redhat	CVE-2019-3876
 /oauth2.php		attacker-controlled,error_description,state		CVE-2026-126542 CVE-2026-29782 CVE-2023-38878
@@ -22667,6 +22699,7 @@
 /pages/content_timeline_edit.php	?	id,timeline	shindiristudio	CVE-2017-14507
 /pages/content_timeline_index.php	?	id,timeline	shindiristudio	CVE-2017-14507
 /pages/crc_handler.php	?	password	freesms_project	CVE-2019-25506
+/pages/createpage-entervariables.action	?		atlassian	CVE-2021-26084!
 /pages/credit_transaction_add.php	?	prod_name	campcodes	CVE-2025-4716
 /pages/creditor_add.php	?		campcodes	CVE-2025-4502
 /pages/cust_del.php	?	id		CVE-2026-114251 CVE-2026-78656
@@ -23314,6 +23347,7 @@
 /php/user_account.php	?	user_id	silver-peak	CVE-2014-2975 CVE-2014-2974
 /php/video.php	?			CVE-2026-149680
 /php/xlogin.php	?	charset,lang,language,super	maia_mailguard	CVE-2007-3620
+/php/ztp_gate.php/.js.map	?		paloaltonetworks	CVE-2024-0012!
 /php121db.php		php121dir	osdate	CVE-2008-0230 CVE-2007-1908
 /php121language.php		cookie	php121	CVE-2006-1828
 /php121login.php		cookie	php121	CVE-2006-1828
@@ -25390,12 +25424,14 @@
 /rest/staffresource/update		id,name	academiaerp	CVE-2025-27585 CVE-2025-27584 CVE-2025-25950
 /rest/storefile		filename		CVE-2026-110116
 /rest/synchronizer/1.0/technicaluser	?		deviniti	CVE-2023-30285
+/rest/tinymce/1/macro/preview	?		atlassian	CVE-2019-3396!
 /rest/user/getauthoritybyuserid	?	userid	tiandy_integrated_management_platform	CVE-2026-4232
 /rest/user/passwordreset	?		userrest_buildemailcontent	CVE-2026-144954
 /rest/user/updateuserpassword	?		tiandy_easy7_integrated_management_platform	CVE-2026-9466
 /rest/usercontroller.java	?			CVE-2026-8127
 /rest/v0/users/me/authentication_tokens	?		xen-orchestra	CVE-2026-133469!
 /rest/v1/global_stats	?		supabase_postgrest	CVE-2026-56238
+/rest/v1/guest-carts/1/estimate-shipping-methods	?		adobe	CVE-2024-34102!
 /rest/v1/rpc/exist_app_v2	?	appid		CVE-2026-56337
 /rest/v1/rpc/find_apikey_by_value	?			CVE-2026-56303
 /rest/v1/rpc/get_orgs_v6	?			CVE-2026-56226
@@ -25405,6 +25441,7 @@
 /rest/v2/system/settings	?		rest_api	CVE-2026-10056
 /rest/wikis/xwiki/spaces	?		xwiki	CVE-2025-66473
 /rest/zaken/besluit/zaakuuid	?			CVE-2026-55551
+/restapi/logoncustomization	?		zohocorp	CVE-2021-40539!
 /restapi/objects/obj-groups	?	objectid	geo_ritm	CVE-2026-100903
 /restaurant-menu.php		resid	zomato_clone_script_project	CVE-2017-15993
 /restaurants-details.php		srch	citysearch_\/_hotfrog_\/_gelbeseiten_clone_script_project	CVE-2019-6248
@@ -25734,6 +25771,7 @@
 /saml/acs		directly,relaystate	snipeitapp	CVE-2026-145619 CVE-2026-116201 CVE-2026-86756
 /saml/login		idp		CVE-2026-63398 CVE-2020-5304
 /saml/relaysinglelogoutpost		relay	html	CVE-2026-156983
+/samlresponseservlet	?		zohocorp	CVE-2022-47966!
 /sample.php		yapig_path	wikidsystems	CVE-2008-4763 CVE-2007-4951
 /sample_ext_php/mail_file_form.php		email_eventonome_evento,nome_evento	oliver_georgi	CVE-2006-7020 CVE-2006-7019 CVE-2006-7018
 /sampleblogger.php		path[docroot]	comdev	CVE-2007-3084
@@ -25979,6 +26017,7 @@
 /sddonedetail.jsp		flowid	esafenet	CVE-2025-0791
 /sdk/blanks/file_modules.php	?		exponent	CVE-2007-2253
 /sdk/blanks/formcontrol.php	?		exponent	CVE-2007-2253
+/sdk/weblanguage	?		hikvision	CVE-2021-36260!
 /sdtododetail.jsp		flowid	esafenet	CVE-2025-0792
 /sdv_infos.php		categories,image_subject,language,lettre,sitename,title	net_portal_dynamic_system	CVE-2005-1803
 /se/v42300/generic/gn_defaultframe/2.0/defaultframe_filter.php	?		softexpert	CVE-2023-30330
@@ -26333,6 +26372,7 @@
 /service.do		path	streamax	CVE-2025-11913
 /service/books/123		_jsonp	apache_cxf	CVE-2026-118950
 /service/calendrier.php	?	annee	clanlite	CVE-2008-5214
+/service/extension/backup/mboximport	?		zimbra	CVE-2022-27925!
 /service/extension/graphql	?		synacor	CVE-2025-32354
 /service/filehandler.ashx	?	userfile	cdwanjiang	CVE-2023-3804
 /service/graph_html.php	?	gtitle	litespeedtech	CVE-2012-4871
@@ -26544,6 +26584,7 @@
 /setup/setup-datasource-standard.jsp	?	driver,password,serverurl,username	igniterealtime	CVE-2019-20528 CVE-2019-20527 CVE-2019-20526
 /setup/setup-host-settings.jsp	?		igniterealtime	CVE-2017-15911
 /setup/setup2.php	?	ado_inc_php,base_language,base_path,globals[user_session_path]	secureideas	CVE-2012-1199
+/setup/setupadministrator.action	?		atlassian	CVE-2023-22515!
 /setup/src/mageos/installer/model/stage/magentoinstallationstage.php	?		magento_open_source_from	CVE-2026-77594
 /setup/temp/database.php	?		doorgets	CVE-2019-11616
 /setup/templates/findcore.php	?	core_path	modx	CVE-2017-7324
@@ -26553,6 +26594,7 @@
 /setup_mysql.php		xtr	minibb	CVE-2008-2029
 /setup_options.php		xtr	minibb	CVE-2008-2029
 /setupcontroller.php		basedir	getmiro	CVE-2026-24421 CVE-2021-21276 CVE-2008-6287
+/setupwizard.aspx	?		connectwise	CVE-2024-1709!
 /setuser.php		user_pass	php_fusion	CVE-2005-0829
 /setvirtualserversettings.php		descriptor	dlink	CVE-2022-29778
 /setwebpagepic.jsp		targetpath	technologies_integrated_management_platform	CVE-2026-4220
@@ -27106,6 +27148,7 @@
 /sog_save.php		classpath	freeschool	CVE-2009-4471
 /sol_menu.php		kuladi,misafir[],uye_klasor	pehepe	CVE-2006-1022 CVE-2006-1021
 /solic_display.php		arbitrary,name,orden,q_registros	p-hd	CVE-2009-4047
+/solr/admin/cores	?		apache	CVE-2019-17558!
 /solutionsearch.do		searchtext	manageengine	CVE-2019-12541 CVE-2011-1510 CVE-2008-1432
 /some/outside/dir/pwn.txt	?			CVE-2026-50162
 /sommaire_admin.php		chemin	phpalbum.net	CVE-2006-4498
@@ -27543,6 +27586,7 @@
 /ssh/file_manager/ssh/resolvepath	?	path	termix	CVE-2026-45750 CVE-2026-45744
 /ssh/tunnel/disconnect	?			CVE-2026-53545
 /ssi.php		id_member,sourcedir	simplemachines	CVE-2011-1127 CVE-2004-2754 CVE-2003-0275
+/ssl-vpn/hipreport.esp	?		paloaltonetworks	CVE-2024-3400!
 /sslapp.cgi		sappname	draytek	CVE-2024-46566
 /sslvpn/applet_agent.jsp	?	error,lang,location,secureloggingserversa	microfocus	CVE-2014-5216
 /sslvpn/sslvpn_client.php	?	img	volans_ngfw_next_generation_firewall	CVE-2026-135797
@@ -29308,6 +29352,7 @@
 /ui/rest-proxy/campaign/statistic	?		nokia	CVE-2021-35484
 /ui/rest-proxy/entity/import	?		nokia	CVE-2021-35486
 /ui/sys_ui_extend/sysuiextend.do	?			CVE-2023-41566
+/ui/vropspluginui/rest/services/uploadova	?		vmware	CVE-2021-21972!
 /ulisting/includes/route.php	?		stylemixthemes	CVE-2021-4339
 /uload/index-uplog.php	?		earcms	CVE-2020-18912
 /ulocateus.php		doctorname	anisha	CVE-2025-7515
@@ -29323,6 +29368,7 @@
 /ums-sp/admin/index.php		username	phpgurukul_user_management_system	CVE-2026-150637
 /ums-sp/admin/registered-users.php	?		phpgurukul	CVE-2024-50991
 /unapi.php		id,stylesheet	refbase	CVE-2015-6011
+/unauth/php/ztp_gate.php	?		paloaltonetworks	CVE-2025-0108!
 /unavailable.php		bibtexrootrel	bibtex	CVE-2007-2260
 /unb_lib/abbc.conf.php	?	abbc[config][smileset]	unclassified_newsboard	CVE-2006-2405
 /unb_lib/abbc.css.php	?	abbc[config][smileset]	unclassified_newsboard	CVE-2006-2405
@@ -31258,10 +31304,13 @@
 /websites.php		name	seopanel	CVE-2018-14384
 /websites/fetchfolderdetails		completestartingpath	post	CVE-2021-47949
 /websocket/exec		id	portainer	CVE-2018-12678
+/webtools/control/forgotpassword/programexport	?		apache	CVE-2024-38856!
 /webtools/control/httpservice	?	servicecontent,servicename,three	apache	CVE-2018-17200 CVE-2018-8033
+/webtools/control/programexport	?		apache	CVE-2023-51467
 /webtools/control/xmlrpc	?		apache	CVE-2011-3600
 /webtop/eventviewer/eventviewer.jsp	?		ibm	CVE-2014-0942 CVE-2014-0941
 /webtop/help/en/default.htm		startat	opentext	CVE-2019-7416
+/webui/logoutconfirm.html	?		cisco	CVE-2023-20198!
 /webui/modules/log/operate.mds	?	start_code	bdcom_behavior_management	CVE-2025-1546
 /webupgrade/webupgrade.php	?	password	netsweeper	CVE-2014-9605
 /webutility/get_find_condiction.aspx	?	pageid	ruvar	CVE-2024-25530
@@ -31433,6 +31482,7 @@
 /wlanprimarynetwork.asp		might,ssid	castlenet	CVE-2025-2213
 /wlcms-plugin.php		wlcms_o_developer_name	videousermanuals	CVE-2012-5388 CVE-2012-5387
 /wlg_adv.cgi		apmode_dns1_sec,apmode_gateway	netgear	CVE-2024-52022 CVE-2024-52016
+/wls-wsat/coordinatorporttype	?		oracle	CVE-2017-10271!
 /wmcomments.php		artcat,artid,ctrrowcol	mikael_software	CVE-2006-1233
 /wmi.php		controller	paysyspro	CVE-2010-1607
 /wml_contrib/wmg.cgi	?		website_meta_language	CVE-2008-0666
@@ -37936,6 +37986,7 @@
 /zpro.php		zproidpro		CVE-2018-25429
 /zs/zs_list.php	?		zzcms	CVE-2018-18792
 /ztemp/view_compiled/theme/theme_admin_setasdefault.php	?	themename	zikula	CVE-2011-3979
+/ztp/cgi-bin/handler	?		zyxel	CVE-2022-30525!
 /ztree/inserttree		name	xujiangfei	CVE-2025-3253
 /zufallscodepart.php		phpbb_root_path	phpbb	CVE-2006-6593
 /zyapi.php		ids	seacms	CVE-2026-82600
