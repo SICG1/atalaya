@@ -185,7 +185,7 @@ class Guard:
     def _already(self, source):
         try:
             return hasattr(self.fw, "expire") and source in dict(self.fw.blocked())
-        except OSError:
+        except (RuntimeError, OSError):
             return False
 
     def expire(self):

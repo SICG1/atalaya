@@ -1,4 +1,5 @@
 """Where to block. nftables is the usual one; the others are files in connectors/, and several can be used at once."""
+import hashlib
 import ipaddress
 import json
 import os
@@ -24,7 +25,9 @@ class Wall:
         self.spec, self.c, self.clock, self._run, self.opener = spec, spec.does, clock, run, opener
         self.door = self.c.get("door", False)              # does it also close the port of SSH?
         self.file = Path(spec.value) if self.c.get("kind") == "file" else None
-        self.state = Path(str(self.file) + ".json") if self.file else Path(os.environ.get("ATALAYA_STATE", ""), f"atalaya.{spec.name}.json")
+        # Two zones of Cloudflare are two walls: what one blocked says nothing about the other.
+        which = hashlib.sha256(json.dumps([spec.value, sorted(spec.options.items())]).encode()).hexdigest()[:8]
+        self.state = Path(str(self.file) + ".json") if self.file else Path(os.environ.get("ATALAYA_STATE", ""), f"atalaya.{spec.name}.{which}.json")
 
     def _read(self):
         try:

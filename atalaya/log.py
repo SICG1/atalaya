@@ -35,7 +35,7 @@ class Event(NamedTuple):
 
 
 # A line of the system log: when, server, program and text.
-SYSTEM = re.compile(r"(\d{4}-\d\d-\d\dT\S+|[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d) (\S+) ([^\s\[:]+)(?:\[\d+\])?: (.*)")
+SYSTEM = re.compile(r"(\d{4}-\d\d-\d\dT\S+|[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d) ([\w.:@%-]+) ([^\s\[:{]+)(?:\[\d+\])?: (.*)")
 SYSTEM_START = re.compile(r"\d{4}-\d\d-\d\dT|[A-Z][a-z]{2} [ \d]\d \d\d:")
 SSH = ("sshd", "sshd-session")
 SUDO = ("/usr/bin/sudo", "/usr/lib/cargo/bin/sudo")          # it runs as the person who calls it; any other "sudo" is a copy
@@ -114,7 +114,7 @@ def _load(line):
 
 with (resources.files(__package__) / "formats.toml").open("rb") as _f:
     FORMATS = list(tomllib.load(_f).values())
-WHOLE = re.compile(r"[A-Za-z][\w+.-]*://[^/?#]*")
+WHOLE = re.compile(r"\A[A-Za-z][\w+.-]*://[^/?#]*")
 
 
 def _moment(when):
@@ -123,6 +123,8 @@ def _moment(when):
         time = float(when)
     except ValueError:
         return (datetime.fromisoformat(when) if when[:4].isdigit() else datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z")).timestamp()
+    if not 0 <= time < 1e20:                 # also "inf" and "nan"
+        raise ValueError(when)
     while time > 1e11:
         time /= 1000
     return time
@@ -135,13 +137,13 @@ def _without_port(address):
     return address.partition(":")[0] if address.count(":") == 1 else address
 
 
-def _parse_json(line):
+def _parse_json(line, inside=False):
     try:
         d = _load(line)
         if "__REALTIME_TIMESTAMP" in d:
             return _parse_journal(d)
         if isinstance(d.get("log"), str) and "stream" in d:      # Docker keeps each line of a container inside another one
-            return None if d["log"].startswith("{") and '"stream"' in d["log"] else parse(d["log"])
+            return None if inside else parse(d["log"], inside=True)
         for f in FORMATS:
             if address := str(_first(d, f["address"])):
                 break
@@ -292,18 +294,18 @@ class Reader:
         return parse(line, self.fields)
 
 
-def parse(line, fields=IIS):
+def parse(line, fields=IIS, inside=False):
     if SYSTEM_START.match(line):                  # first: a user name may contain a whole line of a web log
+        container = CONTAINER.match(line)
+        if container and line[container.end()] == "{":
+            return _parse_json(line[container.end():][:MAX_JSON], inside)
         line = line[:MAX_LINE]
         m = SYSTEM.fullmatch(line.rstrip("\n"))
-        if m and m[3] in WEB:
-            return _access(m[4])
         if m:
-            return _parse_system(line)
-        m = CONTAINER.match(line)
-        return _parse_json(line[m.end():]) if m and line[m.end()] == "{" else _access(line[m.end():]) if m else None
+            return _access(m[4]) if m[3] in WEB else _parse_system(line)
+        return _access(line[container.end():]) if container else None
     if line.startswith("{"):
-        return _parse_json(line[:MAX_JSON])
+        return _parse_json(line[:MAX_JSON], inside)
     line = line[:MAX_LINE]
     return _parse_w3c(line, fields) if W3C.match(line) else _access(line)
 

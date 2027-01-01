@@ -252,7 +252,7 @@ class Blocking(unittest.TestCase):
                     self.now += 100
                     w.expire()
                     self.assertEqual(len(self.ran) > done, not ALL[name].get("forgets"))
-                    self.assertEqual(json.loads(Path(self.tmp.name, f"atalaya.{name}.json").read_text()), {})
+                    self.assertEqual(json.loads(w.walls[0].state.read_text()), {})
                     w.block("203.0.113.9", 90, login)
                     w.unblock("203.0.113.9")
                     self.assertEqual(w.blocked(), [])
@@ -312,6 +312,7 @@ class Blocking(unittest.TestCase):
         w.block("2001:db8::/64", 60)
         w.unblock("203.0.113.9")
         self.assertEqual([x["configuration"]["target"] for _, _, x, _ in asked if x], ["ip", "ip_range"])
+        self.assertEqual(self.wall("cloudflare=zone2", opener=opener).blocked(), [], "another zone is another wall")
         self.assertEqual(asked[-1], ("DELETE", "https://api.cloudflare.com/client/v4/zones/zone1/firewall/access_rules/rules/abc", None, "Bearer k"))
 
     def test_aws_keeps_the_addresses_of_others(self):
@@ -331,6 +332,15 @@ class Blocking(unittest.TestCase):
         self.now += 61
         w.expire()
         self.assertEqual(found, ["198.51.100.0/24"])
+
+    def test_a_wall_that_does_not_answer_does_not_stop_the_watcher(self):
+        class Broken(FakeFirewall):
+            expire = None
+
+            def blocked(self):
+                raise RuntimeError("no table")
+        guard = watch.Guard(Detector(rules.load()), True, io.StringIO(), lambda: 0, Broken())
+        self.assertTrue(guard.handle(Decision("203.0.113.9", 0, "block", REASONS))["applied"])
 
     def test_several_at_once(self):
         w = self.wall(f"list={self.tmp.name}/l", "ufw")
@@ -436,6 +446,16 @@ class Reading(unittest.TestCase):
             with gzip.open(Path(tmp, "u.gz"), "wt") as f:
                 f.write("\n".join(W3C))
             self.assertEqual(__main__.scan([str(Path(tmp, "u.gz"))])[0][0].action, "block")
+
+    def test_an_attacker_cannot_hide_a_line(self):
+        for path in ("/a?id=1+UNION+SELECT+1&u=x://y/z", "/a?u=http://b.example/?id=1+UNION+SELECT+1"):
+            d = {**JSON["Cloudflare"], "ClientRequestURI": path}
+            self.assertIn("UNION SELECT", log.parse(json.dumps(d)).path.replace("+", " "), path)
+        nested = {**JSON["Cloudflare"], "ClientRequestUserAgent": 'sqlmap/1.10 "stream" nginx: a'}
+        for line in (json.dumps({"log": json.dumps(nested), "stream": "stdout"}), "2026-12-31T12:00:01Z " + json.dumps(nested),
+                     "2026-12-31T12:00:01.5Z stdout F " + json.dumps(nested, separators=(",", ":"))):
+            self.assertIn("sqlmap/1.10", log.parse(line).agent)
+        self.assertIsNone(log.parse('{"remote_addr": "203.0.113.9", "time": "inf", "request": "GET / HTTP/1.1", "status": 200}'))
 
     def test_a_log_inside_a_log_inside_a_log(self):
         line = COMBINED
